@@ -39,6 +39,14 @@ report.components = report.components.filter((c: any) => inScope(c.preview?.rel_
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(join(outDir, "__dslinter"), { recursive: true });
 
+/** A JS literal for generated code, safe inside an HTML <script> too. */
+function literal(value: unknown): string {
+  return JSON.stringify(value).replace(
+    /[<>\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
 function staticModules(app: PreviewApp): Plugin {
   const abs = (rel: string) => (rel.startsWith("/") ? rel : `${scanRoot}/${rel}`);
   return {
@@ -75,7 +83,7 @@ function staticModules(app: PreviewApp): Plugin {
           if (binding.importer && binding.specifier) await add(binding.importer, binding.specifier);
       }
       return `globalThis.__dslinterStaticModules = {\n${[...entries]
-        .map(([key, file]) => `  ${JSON.stringify(key)}: () => import(${JSON.stringify(file)}),`)
+        .map(([key, file]) => `  ${literal(key)}: () => import(${literal(file)}),`)
         .join("\n")}\n};`;
     },
   };
@@ -181,7 +189,7 @@ writeFileSync(
   join(outDir, "__dslinter/frame.html"),
   `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>
 (function () {
-  var frames = ${JSON.stringify(frames)};
+  var frames = ${literal(frames)};
   var params = new URLSearchParams(location.search);
   var theme = params.get("theme") === "dark" ? "dark" : "light";
   var root = document.documentElement;
@@ -212,7 +220,7 @@ const explorer: Plugin = {
   load(id) {
     if (id === "\0dslinter-legacy-modules") return "export const scanPlaygroundModules = {};";
     if (id === "\0dslinter-explorer")
-      return `export default ${JSON.stringify({ apps, selectedApp, root: scanRoot, static: true })};`;
+      return `export default ${literal({ apps, selectedApp, root: scanRoot, static: true })};`;
   },
 };
 const shellCache = join(outDir, "..", ".dslinter-export-cache");
