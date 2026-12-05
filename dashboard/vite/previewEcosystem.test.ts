@@ -33,5 +33,7 @@ it("leaves Nuxt apps to their own plugins", () => {
 it("registers lazy loaders", () => {
   const source = ecosystemModule({ pinia: "pinia" });
   expect(source).toContain('"pinia": () => import("pinia")');
+  expect(ecosystemModule({ "react-router": "@tanstack/react-query" })).not.toContain("import");
+  expect(ecosystemModule({ pinia: '"); alert(1); ("' } as never)).not.toContain("alert");
   expect(ecosystemModule({})).toBe("globalThis.__dslinterEcosystem = {\n\n};\n");
 });

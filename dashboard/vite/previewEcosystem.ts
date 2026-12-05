@@ -45,10 +45,30 @@ export function detectEcosystem(
   return detected;
 }
 
+/**
+ * Generated source for each loader, written out in full so no value read from the app's
+ * package.json is ever placed into code.
+ */
+const LOADERS: Record<EcosystemId, Record<string, string>> = {
+  "react-router": {
+    "react-router-dom": '  "react-router": () => import("react-router-dom"),',
+    "react-router": '  "react-router": () => import("react-router"),',
+  },
+  "tanstack-query": {
+    "@tanstack/react-query": '  "tanstack-query": () => import("@tanstack/react-query"),',
+  },
+  pinia: { pinia: '  "pinia": () => import("pinia"),' },
+  "vue-router": { "vue-router": '  "vue-router": () => import("vue-router"),' },
+  "vue-i18n": { "vue-i18n": '  "vue-i18n": () => import("vue-i18n"),' },
+};
+
 /** Registers lazy loaders; a library is only imported once a preview needs it. */
 export function ecosystemModule(detected: Partial<Record<EcosystemId, string>>): string {
-  const entries = Object.entries(detected).map(
-    ([id, specifier]) => `  ${JSON.stringify(id)}: () => import(${JSON.stringify(specifier)}),`,
-  );
+  const entries = Object.entries(detected).flatMap(([id, specifier]) => {
+    const line = Object.hasOwn(LOADERS, id)
+      ? LOADERS[id as EcosystemId][specifier as string]
+      : undefined;
+    return typeof line === "string" ? [line] : [];
+  });
   return `globalThis.__dslinterEcosystem = {\n${entries.join("\n")}\n};\n`;
 }
