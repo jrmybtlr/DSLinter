@@ -153,6 +153,14 @@ export function boot(context: Context): void {
       modulePath +
       (/\.(css|scss|less|sass)$/.test(path) ? "?import" : "");
     const key = `${path}:${specifier || ""}`;
+    // Static exports bundle every previewable module ahead of time, keyed by absolute path.
+    const bundled = (
+      globalThis as { __dslinterStaticModules?: Record<string, () => Promise<Record<string, any>>> }
+    ).__dslinterStaticModules?.[`${normalized}:${specifier || ""}`];
+    if (bundled) {
+      if (!modules.has(key)) modules.set(key, bundled());
+      return modules.get(key)!;
+    }
     const entry = context.moduleLoader
       ? new URL(import.meta.url).origin +
         "/__dslinter/module.js?" +

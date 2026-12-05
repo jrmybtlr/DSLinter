@@ -74,16 +74,18 @@ export function previewSafePlugins(plugins: any[]): any[] {
     );
 }
 
-export async function createPreviewServer(
+/** The preview host's Vite setup for one app, shared by the dev server and static builds. */
+export async function previewHostConfig(
   app: PreviewApp,
   scanRoot: string,
-): Promise<ViteDevServer> {
+  command: "serve" | "build" = "serve",
+) {
   const nuxt = isNuxtApp(app.root) ? await loadNuxtPreviewConfig(app.root) : undefined;
   const vite = await import(pathToFileURL(nuxt?.viteEntry ?? resolveVite(app.root)).href);
   const loaded = nuxt
     ? { config: nuxt.config }
     : await vite.loadConfigFromFile(
-        { command: "serve", mode: "development" },
+        command === "build" ? { command, mode: "production" } : { command, mode: "development" },
         app.config,
         app.root,
         "warn",
@@ -203,7 +205,7 @@ export async function createPreviewServer(
       });
     },
   };
-  const server = await createServer(vite, nuxt, {
+  const options = {
     ...config,
     configFile: false,
     root: config.root ? resolve(app.root, config.root) : app.root,
@@ -277,7 +279,16 @@ export async function createPreviewServer(
       fs: { allow: [scanRoot, app.root, packageRoot, workspaceCacheDir(scanRoot)] },
       watch: { ignored: ["**/.git/**", "**/vendor/**"] },
     },
-  });
+  } satisfies Parameters<typeof import("vite").createServer>[0];
+  return { vite, nuxt, options };
+}
+
+export async function createPreviewServer(
+  app: PreviewApp,
+  scanRoot: string,
+): Promise<ViteDevServer> {
+  const { vite, nuxt, options } = await previewHostConfig(app, scanRoot);
+  const server = await createServer(vite, nuxt, options);
   await server.listen().catch(async (error: unknown) => {
     await server.close();
     throw error;
