@@ -95,6 +95,27 @@ export default function Explorer() {
     if (component) navigate({ view: "component", componentId: component.id });
   }, [catalog, navigate]);
 
+  // A component from another framework previews in an app that can render it, preferring
+  // the app whose folder holds it, so React and Vue components can be browsed side by side.
+  const routedId = route.view === "component" ? route.componentId : undefined;
+  useEffect(() => {
+    const component = catalog.find(
+      (item) =>
+        item.id === routedId ||
+        (item.name === routedId && catalog.filter((other) => other.name === routedId).length === 1),
+    );
+    if (!component) return;
+    if (context.apps.find((candidate) => candidate.id === app)?.framework === component.framework)
+      return;
+    const matching = context.apps.filter(
+      (candidate) => candidate.framework === component.framework,
+    );
+    const next =
+      matching.find((candidate) => component.id.startsWith(`${candidate.id}/`)) || matching[0];
+    if (next) chooseApp(next.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routedId, catalog, app]);
+
   function chooseApp(value: string) {
     setApp(value);
     const url = new URL(location.href);
