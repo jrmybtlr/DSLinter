@@ -1,0 +1,1 @@
+import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{c as a,az as o,a8 as t,o as n}from"./frame-C3SJs8bu.js";const s={};function c(r,p){return n(),a("input",o(t(r.$attrs)),null,16)}const i=e(s,[["render",c]]);export{i as default};

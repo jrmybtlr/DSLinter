@@ -1,0 +1,1 @@
+import{T as r}from"./TooltipProvider-B92b0Pob.js";import{d as a,z as e,bJ as t,az as s,a8 as p,bk as i,o as n,r as l}from"./frame-C3SJs8bu.js";import"./index-VdkDKm9a.js";import"./useForwardExpose-BcWsr-S4.js";const P=a({__name:"TooltipProvider",setup(d){return(o,m)=>(n(),e(i(r),s(p(o.$attrs)),{default:t(()=>[l(o.$slots,"default")]),_:3},16))}});export{P as default};

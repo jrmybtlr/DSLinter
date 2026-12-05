@@ -1,0 +1,1 @@
+import{c as t}from"./index-VdkDKm9a.js";import{d as r,r as p,b as a}from"./frame-C3SJs8bu.js";const[f,n]=t("PopperRoot");var s=r({inheritAttrs:!1,__name:"PopperRoot",setup(_){const o=a();return n({anchor:o,onAnchorChange:e=>o.value=e}),(e,u)=>p(e.$slots,"default")}}),l=s;export{l as P,f as i};

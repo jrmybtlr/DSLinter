@@ -1,0 +1,1788 @@
+{
+  "../../dashboard/dslinter-axe": {
+    "file": "assets/_dslinter-axe--8gOBCBq.js",
+    "name": "_dslinter-axe",
+    "src": "../../dashboard/dslinter-axe",
+    "isDynamicEntry": true
+  },
+  "../../dashboard/dslinter-static-entry": {
+    "file": "assets/frame-CcSAGQ9G.js",
+    "name": "frame",
+    "src": "../../dashboard/dslinter-static-entry",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/App.tsx",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "_DashboardLayout-CKHeDPN6.js",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/components/ScoreGauge.tsx",
+      "../../dashboard/src/components/Section.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "../../dashboard/src/components/ui/button.tsx",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "../../dashboard/src/components/ui/command.tsx",
+      "_dialog-DgHnUJX8.js",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "_DashboardLayout-CKHeDPN6.js",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "../../dashboard/src/index.ts",
+      "src/playground/buildRegistry.ts",
+      "src/tokenCatalog.ts",
+      "_AvatarImage-b3stuc_Y.js",
+      "_Button-ricJobyd.js",
+      "_CalloutPanel-CGc6wN1y.js",
+      "_ChaosGrid-DikySAcz.js",
+      "_ContentCard-WqrEN0WJ.js",
+      "_DeprecatedChip-WoNCmkH4.js",
+      "_FeatureGrid-DBlEhdE2.js",
+      "_FlashBanner-Cxy2Nvaj.js",
+      "_FlexStack-5-PtOLZR.js",
+      "_FormField-CeLlI_PN.js",
+      "_InconsistentToggle-CG9Qp5JM.js",
+      "_InlineAlert-DS-_Pt8P.js",
+      "_InlineCode-30PdRDk5.js",
+      "_InlinePaint-CaaofRq4.js",
+      "_KitchenSinkModal-BEbrp9ll.js",
+      "_LoadingSkeleton-CWicGjDb.js",
+      "_MysteryImage-BYz0WFA7.js",
+      "_NavLink-B8dTtQ-N.js",
+      "_PageHero-DON2SfR-.js",
+      "_ProgressBar-DcAvQsDi.js",
+      "_PromoBanner-DoZVS10u.js",
+      "_SegmentedPill-ppZ00cHR.js",
+      "_SelectField-DdPeeZeb.js",
+      "_SemanticButton-DCubFFLZ.js",
+      "_SettingsDialog-KnDiwdTr.js",
+      "_SmellyInput-DZElQcKC.js",
+      "_TestingButton-CFNoNaN_.js",
+      "_KitchenSinkModal-BEbrp9ll.js",
+      "_TestingButton-CFNoNaN_.js",
+      "_Spinner-BrJUizXc.js",
+      "_StatusBadge-DKpkfk_B.js",
+      "_Tag-CsV8QgIt.js",
+      "_TextField-BztUJ86o.js",
+      "_TextLink-CYC8jZb3.js",
+      "_TextareaField-C42JHcU2.js",
+      "_UserAvatar-LllqSNGz.js",
+      "_DuplicateCardA-C_nja4Kg.js",
+      "_DuplicateCardB-r3_o7IOt.js",
+      "../shared/src/SharedButton.tsx",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/dslinter-axe"
+    ],
+    "css": [
+      "assets/frame-CtROXq_y.css"
+    ]
+  },
+  "../../dashboard/src/components/CatalogPane.tsx": {
+    "file": "assets/CatalogPane-DZF6cHte.js",
+    "name": "CatalogPane",
+    "src": "../../dashboard/src/components/CatalogPane.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_index-PvSNdSNi.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-BMIh_-C7.js",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_index-CsAKGBeV.js",
+      "_index-DFvpgG6I.js",
+      "_paths-hc6GFLIr.js",
+      "../../dashboard/src/components/TruncatedPath.tsx"
+    ]
+  },
+  "../../dashboard/src/components/DashboardCommandPalette.tsx": {
+    "file": "assets/DashboardCommandPalette-Bt-CrhUm.js",
+    "name": "DashboardCommandPalette",
+    "src": "../../dashboard/src/components/DashboardCommandPalette.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/command.tsx",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_dialog-DgHnUJX8.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_index-B6hNA13s.js",
+      "_Combination-CX8hf0He.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js"
+    ]
+  },
+  "../../dashboard/src/components/EmptyCard.tsx": {
+    "file": "assets/EmptyCard-EPH2aoO-.js",
+    "name": "EmptyCard",
+    "src": "../../dashboard/src/components/EmptyCard.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/GovernanceInventoryFilter.tsx": {
+    "file": "assets/GovernanceInventoryFilter-BQqWTRKF.js",
+    "name": "GovernanceInventoryFilter",
+    "src": "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js",
+      "_index-CcM8PDFs.js",
+      "_index-B2OCba7Q.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_index-CjsbR0NN.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx"
+    ]
+  },
+  "../../dashboard/src/components/GovernancePane.tsx": {
+    "file": "assets/GovernancePane-CRqySi1o.js",
+    "name": "GovernancePane",
+    "src": "../../dashboard/src/components/GovernancePane.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "_index-B6hNA13s.js",
+      "_index-CcM8PDFs.js",
+      "_index-B2OCba7Q.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_index-CjsbR0NN.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/Section.tsx",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_index-CsAKGBeV.js",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx"
+    ]
+  },
+  "../../dashboard/src/components/OpenInEditorButton.tsx": {
+    "file": "assets/OpenInEditorButton-CZYPK68A.js",
+    "name": "OpenInEditorButton",
+    "src": "../../dashboard/src/components/OpenInEditorButton.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_editorLink-BJ3rfV_c.js",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_paths-hc6GFLIr.js",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/PlaygroundControlField.tsx": {
+    "file": "assets/PlaygroundControlField-oTNr04Dh.js",
+    "name": "PlaygroundControlField",
+    "src": "../../dashboard/src/components/PlaygroundControlField.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_index-B6hNA13s.js",
+      "_index-CjsbR0NN.js",
+      "_index-Ba2Dc4eo.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "_index-CsAKGBeV.js",
+      "_index-CcM8PDFs.js",
+      "_index-BMIh_-C7.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js"
+    ]
+  },
+  "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx": {
+    "file": "assets/PlaygroundPreviewErrorBoundary-GoMfJZNo.js",
+    "name": "PlaygroundPreviewErrorBoundary",
+    "src": "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "../../dashboard/src/components/ScoreGauge.tsx": {
+    "file": "assets/ScoreGauge-C3jsws4l.js",
+    "name": "ScoreGauge",
+    "src": "../../dashboard/src/components/ScoreGauge.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/Section.tsx": {
+    "file": "assets/Section-Dbxx9dC_.js",
+    "name": "Section",
+    "src": "../../dashboard/src/components/Section.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/Sidebar.tsx": {
+    "file": "assets/Sidebar-DmzqCywA.js",
+    "name": "Sidebar",
+    "src": "../../dashboard/src/components/Sidebar.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/icons.tsx",
+      "_aggregate-DbvkSrmb.js",
+      "_a11yScoring-CnozwYDi.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/SourcePathActions.tsx": {
+    "file": "assets/SourcePathActions-D2H_VPr2.js",
+    "name": "SourcePathActions",
+    "src": "../../dashboard/src/components/SourcePathActions.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "../../dashboard/src/components/icons.tsx",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_dialog-DgHnUJX8.js",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-CcM8PDFs.js",
+      "_index-BMIh_-C7.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_paths-hc6GFLIr.js",
+      "_index-CsAKGBeV.js",
+      "_index-CjsbR0NN.js"
+    ]
+  },
+  "../../dashboard/src/components/TokensPane.tsx": {
+    "file": "assets/TokensPane-C2NlUFPd.js",
+    "name": "TokensPane",
+    "src": "../../dashboard/src/components/TokensPane.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_index-PvSNdSNi.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-BMIh_-C7.js",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "_pathUtils-r3YQksuj.js"
+    ]
+  },
+  "../../dashboard/src/components/TruncatedPath.tsx": {
+    "file": "assets/TruncatedPath-o-iRowiO.js",
+    "name": "TruncatedPath",
+    "src": "../../dashboard/src/components/TruncatedPath.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_paths-hc6GFLIr.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/icons.tsx": {
+    "file": "assets/icons-CLbT0xqf.js",
+    "name": "icons",
+    "src": "../../dashboard/src/components/icons.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/badge.tsx": {
+    "file": "assets/badge-MOLeY053.js",
+    "name": "badge",
+    "src": "../../dashboard/src/components/ui/badge.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/button.tsx": {
+    "file": "assets/button-CaEc1uzv.js",
+    "name": "button",
+    "src": "../../dashboard/src/components/ui/button.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/checkbox.tsx": {
+    "file": "assets/checkbox-B-WlQ2K4.js",
+    "name": "checkbox",
+    "src": "../../dashboard/src/components/ui/checkbox.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_index-B6hNA13s.js",
+      "_index-CjsbR0NN.js",
+      "_index-Ba2Dc4eo.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx"
+    ]
+  },
+  "../../dashboard/src/components/ui/command.tsx": {
+    "file": "assets/command-Da_6AMh6.js",
+    "name": "command",
+    "src": "../../dashboard/src/components/ui/command.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_dialog-DgHnUJX8.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-Ba2Dc4eo.js",
+      "_Combination-CX8hf0He.js",
+      "_index-B2OCba7Q.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_index-CsAKGBeV.js",
+      "_index-B6hNA13s.js",
+      "_index-BMIh_-C7.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/hover-card.tsx": {
+    "file": "assets/hover-card-Bsj6zp4_.js",
+    "name": "hover-card",
+    "src": "../../dashboard/src/components/ui/hover-card.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_index-PvSNdSNi.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-CjsbR0NN.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/input.tsx": {
+    "file": "assets/input-uR6z9KjW.js",
+    "name": "input",
+    "src": "../../dashboard/src/components/ui/input.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/label.tsx": {
+    "file": "assets/label-Lgk_oxFb.js",
+    "name": "label",
+    "src": "../../dashboard/src/components/ui/label.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-Ba2Dc4eo.js",
+      "_index-CsAKGBeV.js",
+      "_utils-fQo1XpY3.js",
+      "_index-B2OCba7Q.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/select.tsx": {
+    "file": "assets/select-BzP_qzjz.js",
+    "name": "select",
+    "src": "../../dashboard/src/components/ui/select.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js",
+      "_index-CcM8PDFs.js",
+      "_index-B2OCba7Q.js",
+      "_index-BMIh_-C7.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_index-Ba2Dc4eo.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "_index-CjsbR0NN.js"
+    ]
+  },
+  "../../dashboard/src/components/ui/table.tsx": {
+    "file": "assets/table-Qu-LDK--.js",
+    "name": "table",
+    "src": "../../dashboard/src/components/ui/table.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/ComponentCatalog.tsx": {
+    "file": "assets/ComponentCatalog-DViWpb_l.js",
+    "name": "ComponentCatalog",
+    "src": "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "_paths-hc6GFLIr.js",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_index-PvSNdSNi.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-BMIh_-C7.js",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_index-CsAKGBeV.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx": {
+    "file": "assets/ComponentPropUsageDetail-BBNhBqCq.js",
+    "name": "ComponentPropUsageDetail",
+    "src": "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/ComponentUsageDetails.tsx": {
+    "file": "assets/ComponentUsageDetails-BSnMjBrc.js",
+    "name": "ComponentUsageDetails",
+    "src": "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/DashboardBody.tsx": {
+    "file": "assets/DashboardBody-BbRGRTFW.js",
+    "name": "DashboardBody",
+    "src": "../../dashboard/src/dashboard/DashboardBody.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/components/Section.tsx",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "_index-B6hNA13s.js",
+      "_index-CcM8PDFs.js",
+      "_index-B2OCba7Q.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_index-CjsbR0NN.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_index-CsAKGBeV.js",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_index-DFvpgG6I.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/FindingsList.tsx": {
+    "file": "assets/FindingsList-Bg3zvd-a.js",
+    "name": "FindingsList",
+    "src": "../../dashboard/src/dashboard/FindingsList.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_index-B6hNA13s.js",
+      "_index-CcM8PDFs.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/ScoreStrip.tsx": {
+    "file": "assets/ScoreStrip-CeW_DhTs.js",
+    "name": "ScoreStrip",
+    "src": "../../dashboard/src/dashboard/ScoreStrip.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/SourceLocationLink.tsx": {
+    "file": "assets/SourceLocationLink-DutYdjAB.js",
+    "name": "SourceLocationLink",
+    "src": "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_editorLink-BJ3rfV_c.js",
+      "_paths-hc6GFLIr.js",
+      "_utils-fQo1XpY3.js",
+      "_modulePathMatch-Cp2TsTf9.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/TokenCandidatesList.tsx": {
+    "file": "assets/TokenCandidatesList-B9iJGgG9.js",
+    "name": "TokenCandidatesList",
+    "src": "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "_index-DFvpgG6I.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/TokenWall.tsx": {
+    "file": "assets/TokenWall-I-RtXUoe.js",
+    "name": "TokenWall",
+    "src": "../../dashboard/src/dashboard/TokenWall.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "../../dashboard/src/dashboard/UnusedComponentsList.tsx": {
+    "file": "assets/UnusedComponentsList-62Nx0oGr.js",
+    "name": "UnusedComponentsList",
+    "src": "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_index-DFvpgG6I.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "../../dashboard/src/index.ts": {
+    "file": "assets/src-C8O9lIFP.js",
+    "name": "src",
+    "src": "../../dashboard/src/index.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "_aggregate-DbvkSrmb.js",
+      "_createPlaygroundRegistry-Y4hSu7Us.js",
+      "_usePlaygroundFromReport-PZGZVRuY.js",
+      "_playgroundSpecsKey-Cy162svb.js",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "_defaultTailwindTypography-CTonRqoS.js",
+      "_useWorkspaceReport--7wxe5r6.js",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_jsx-runtime-u17CrQMm.js",
+      "_a11yScoring-CnozwYDi.js",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "../../dashboard/src/components/ui/button.tsx",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "_index-B6hNA13s.js",
+      "_index-CjsbR0NN.js",
+      "_index-Ba2Dc4eo.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "_index-CcM8PDFs.js",
+      "_index-BMIh_-C7.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/components/Section.tsx",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "_pathUtils-r3YQksuj.js",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "../../dashboard/src/components/ui/command.tsx",
+      "_dialog-DgHnUJX8.js",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "../../dashboard/src/components/ScoreGauge.tsx"
+    ]
+  },
+  "../../dashboard/src/playground/scanVariantA11y.ts": {
+    "file": "assets/scanVariantA11y-CPaxP56z.js",
+    "name": "scanVariantA11y",
+    "src": "../../dashboard/src/playground/scanVariantA11y.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_a11yScoring-CnozwYDi.js"
+    ],
+    "dynamicImports": [
+      "_axe-BHije_2J.js"
+    ]
+  },
+  "../../dashboard/src/shell/DashboardLayoutAuto.tsx": {
+    "file": "assets/DashboardLayoutAuto-DJyfH8Ev.js",
+    "name": "DashboardLayoutAuto",
+    "src": "../../dashboard/src/shell/DashboardLayoutAuto.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_usePlaygroundFromReport-PZGZVRuY.js",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "_DashboardLayout-CKHeDPN6.js",
+      "../../dashboard/dslinter-static-entry",
+      "_playgroundSpecsKey-Cy162svb.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "../../dashboard/src/components/ui/select.tsx",
+      "_index-B6hNA13s.js",
+      "_index-CcM8PDFs.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "_Combination-CX8hf0He.js",
+      "_index-PvSNdSNi.js",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/icons.tsx",
+      "_pathUtils-r3YQksuj.js",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_dialog-DgHnUJX8.js",
+      "../../dashboard/src/components/Section.tsx",
+      "_a11yScoring-CnozwYDi.js",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "../../dashboard/src/components/ui/command.tsx",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "../../dashboard/src/components/ScoreGauge.tsx"
+    ]
+  },
+  "../../dashboard/src/shell/DashboardTheme.tsx": {
+    "file": "assets/DashboardTheme-CzxO-_VR.js",
+    "name": "DashboardTheme",
+    "src": "../../dashboard/src/shell/DashboardTheme.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "../shared/src/SharedButton.tsx": {
+    "file": "assets/SharedButton-Cs38LyjI.js",
+    "name": "SharedButton",
+    "src": "../shared/src/SharedButton.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_AvatarImage-b3stuc_Y.js": {
+    "file": "assets/AvatarImage-b3stuc_Y.js",
+    "name": "AvatarImage",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_Button-ricJobyd.js": {
+    "file": "assets/Button-ricJobyd.js",
+    "name": "Button",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_CalloutPanel-CGc6wN1y.js": {
+    "file": "assets/CalloutPanel-CGc6wN1y.js",
+    "name": "CalloutPanel",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_ChaosGrid-DikySAcz.js": {
+    "file": "assets/ChaosGrid-DikySAcz.js",
+    "name": "ChaosGrid",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_Combination-CX8hf0He.js": {
+    "file": "assets/Combination-CX8hf0He.js",
+    "name": "Combination",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js"
+    ]
+  },
+  "_ComponentInspectPane-CRIeUu5P.js": {
+    "file": "assets/ComponentInspectPane-CRIeUu5P.js",
+    "name": "ComponentInspectPane",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "_paths-hc6GFLIr.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_pathUtils-r3YQksuj.js",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/Section.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "../../dashboard/src/components/ui/table.tsx"
+    ]
+  },
+  "_ContentCard-WqrEN0WJ.js": {
+    "file": "assets/ContentCard-WqrEN0WJ.js",
+    "name": "ContentCard",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_DashboardLayout-CKHeDPN6.js": {
+    "file": "assets/DashboardLayout-CKHeDPN6.js",
+    "name": "DashboardLayout",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_jsx-runtime-u17CrQMm.js",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "_a11yScoring-CnozwYDi.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "../../dashboard/src/components/ui/button.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "_pathUtils-r3YQksuj.js",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/Section.tsx",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "../../dashboard/src/components/ScoreGauge.tsx",
+      "_editorLink-BJ3rfV_c.js",
+      "../../dashboard/src/components/ui/select.tsx"
+    ],
+    "dynamicImports": [
+      "../../dashboard/src/shell/DashboardLayoutAuto.tsx"
+    ]
+  },
+  "_DeprecatedChip-WoNCmkH4.js": {
+    "file": "assets/DeprecatedChip-WoNCmkH4.js",
+    "name": "DeprecatedChip",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_DuplicateCardA-C_nja4Kg.js": {
+    "file": "assets/DuplicateCardA-C_nja4Kg.js",
+    "name": "DuplicateCardA",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_DuplicateCardB-r3_o7IOt.js": {
+    "file": "assets/DuplicateCardB-r3_o7IOt.js",
+    "name": "DuplicateCardB",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_FeatureGrid-DBlEhdE2.js": {
+    "file": "assets/FeatureGrid-DBlEhdE2.js",
+    "name": "FeatureGrid",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_FlashBanner-Cxy2Nvaj.js": {
+    "file": "assets/FlashBanner-Cxy2Nvaj.js",
+    "name": "FlashBanner",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_FlexStack-5-PtOLZR.js": {
+    "file": "assets/FlexStack-5-PtOLZR.js",
+    "name": "FlexStack",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_FormField-CeLlI_PN.js": {
+    "file": "assets/FormField-CeLlI_PN.js",
+    "name": "FormField",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_HideFromCatalogButton-DOljTf8E.js": {
+    "file": "assets/HideFromCatalogButton-DOljTf8E.js",
+    "name": "HideFromCatalogButton",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_dialog-DgHnUJX8.js"
+    ]
+  },
+  "_InconsistentToggle-CG9Qp5JM.js": {
+    "file": "assets/InconsistentToggle-CG9Qp5JM.js",
+    "name": "InconsistentToggle",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_InlineAlert-DS-_Pt8P.js": {
+    "file": "assets/InlineAlert-DS-_Pt8P.js",
+    "name": "InlineAlert",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_InlineCode-30PdRDk5.js": {
+    "file": "assets/InlineCode-30PdRDk5.js",
+    "name": "InlineCode",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_InlinePaint-CaaofRq4.js": {
+    "file": "assets/InlinePaint-CaaofRq4.js",
+    "name": "InlinePaint",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_KitchenSinkModal-BEbrp9ll.js": {
+    "file": "assets/KitchenSinkModal-BEbrp9ll.js",
+    "name": "KitchenSinkModal",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_LoadingSkeleton-CWicGjDb.js": {
+    "file": "assets/LoadingSkeleton-CWicGjDb.js",
+    "name": "LoadingSkeleton",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_MysteryImage-BYz0WFA7.js": {
+    "file": "assets/MysteryImage-BYz0WFA7.js",
+    "name": "MysteryImage",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_NavLink-B8dTtQ-N.js": {
+    "file": "assets/NavLink-B8dTtQ-N.js",
+    "name": "NavLink",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_PageHero-DON2SfR-.js": {
+    "file": "assets/PageHero-DON2SfR-.js",
+    "name": "PageHero",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_PlaygroundAppThemeWrapper-wXTHY3BL.js": {
+    "file": "assets/PlaygroundAppThemeWrapper-wXTHY3BL.js",
+    "name": "PlaygroundAppThemeWrapper",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "_PlaygroundVariantMatrix-D_tmebGN.js": {
+    "file": "assets/PlaygroundVariantMatrix-D_tmebGN.js",
+    "name": "PlaygroundVariantMatrix",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/src/components/ui/badge.tsx"
+    ]
+  },
+  "_ProgressBar-DcAvQsDi.js": {
+    "file": "assets/ProgressBar-DcAvQsDi.js",
+    "name": "ProgressBar",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_PromoBanner-DoZVS10u.js": {
+    "file": "assets/PromoBanner-DoZVS10u.js",
+    "name": "PromoBanner",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_ScannedTokenWall-bL-LpaHU.js": {
+    "file": "assets/ScannedTokenWall-bL-LpaHU.js",
+    "name": "ScannedTokenWall",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/icons.tsx",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_appPreviewTheme-B8UNq9Lz.js"
+    ]
+  },
+  "_SegmentedPill-ppZ00cHR.js": {
+    "file": "assets/SegmentedPill-ppZ00cHR.js",
+    "name": "SegmentedPill",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_SelectField-DdPeeZeb.js": {
+    "file": "assets/SelectField-DdPeeZeb.js",
+    "name": "SelectField",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_SemanticButton-DCubFFLZ.js": {
+    "file": "assets/SemanticButton-DCubFFLZ.js",
+    "name": "SemanticButton",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_SettingsDialog-KnDiwdTr.js": {
+    "file": "assets/SettingsDialog-KnDiwdTr.js",
+    "name": "SettingsDialog",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_SmellyInput-DZElQcKC.js": {
+    "file": "assets/SmellyInput-DZElQcKC.js",
+    "name": "SmellyInput",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_KitchenSinkModal-BEbrp9ll.js",
+      "_TestingButton-CFNoNaN_.js"
+    ]
+  },
+  "_Spinner-BrJUizXc.js": {
+    "file": "assets/Spinner-BrJUizXc.js",
+    "name": "Spinner",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_StatusBadge-DKpkfk_B.js": {
+    "file": "assets/StatusBadge-DKpkfk_B.js",
+    "name": "StatusBadge",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_Tag-CsV8QgIt.js": {
+    "file": "assets/Tag-CsV8QgIt.js",
+    "name": "Tag",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_TestingButton-CFNoNaN_.js": {
+    "file": "assets/TestingButton-CFNoNaN_.js",
+    "name": "TestingButton",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_TextField-BztUJ86o.js": {
+    "file": "assets/TextField-BztUJ86o.js",
+    "name": "TextField",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_TextLink-CYC8jZb3.js": {
+    "file": "assets/TextLink-CYC8jZb3.js",
+    "name": "TextLink",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_TextareaField-C42JHcU2.js": {
+    "file": "assets/TextareaField-C42JHcU2.js",
+    "name": "TextareaField",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_UserAvatar-LllqSNGz.js": {
+    "file": "assets/UserAvatar-LllqSNGz.js",
+    "name": "UserAvatar",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_a11yScoring-CnozwYDi.js": {
+    "file": "assets/a11yScoring-CnozwYDi.js",
+    "name": "a11yScoring"
+  },
+  "_aggregate-DbvkSrmb.js": {
+    "file": "assets/aggregate-DbvkSrmb.js",
+    "name": "aggregate"
+  },
+  "_appPreviewTheme-B8UNq9Lz.js": {
+    "file": "assets/appPreviewTheme-B8UNq9Lz.js",
+    "name": "appPreviewTheme",
+    "imports": [
+      "_pathUtils-r3YQksuj.js"
+    ]
+  },
+  "_axe-BHije_2J.js": {
+    "file": "assets/axe-BHije_2J.js",
+    "name": "axe",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_createPlaygroundRegistry-Y4hSu7Us.js": {
+    "file": "assets/createPlaygroundRegistry-Y4hSu7Us.js",
+    "name": "createPlaygroundRegistry",
+    "imports": [
+      "_DashboardLayout-CKHeDPN6.js",
+      "_ComponentInspectPane-CRIeUu5P.js"
+    ]
+  },
+  "_defaultTailwindTypography-CTonRqoS.js": {
+    "file": "assets/defaultTailwindTypography-CTonRqoS.js",
+    "name": "defaultTailwindTypography"
+  },
+  "_dialog-DgHnUJX8.js": {
+    "file": "assets/dialog-DgHnUJX8.js",
+    "name": "dialog",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "_utils-fQo1XpY3.js",
+      "../../dashboard/src/components/icons.tsx",
+      "../../dashboard/src/components/ui/button.tsx",
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_Combination-CX8hf0He.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js"
+    ]
+  },
+  "_editorLink-BJ3rfV_c.js": {
+    "file": "assets/editorLink-BJ3rfV_c.js",
+    "name": "editorLink",
+    "imports": [
+      "_modulePathMatch-Cp2TsTf9.js",
+      "_paths-hc6GFLIr.js"
+    ]
+  },
+  "_index-B2OCba7Q.js": {
+    "file": "assets/index-B2OCba7Q.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_index-B6hNA13s.js": {
+    "file": "assets/index-B6hNA13s.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_index-BMIh_-C7.js": {
+    "file": "assets/index-BMIh_-C7.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-B2OCba7Q.js",
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_index-Ba2Dc4eo.js": {
+    "file": "assets/index-Ba2Dc4eo.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_index-CcM8PDFs.js": {
+    "file": "assets/index-CcM8PDFs.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js",
+      "_index-B2OCba7Q.js",
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_index-CjsbR0NN.js": {
+    "file": "assets/index-CjsbR0NN.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_index-B6hNA13s.js"
+    ]
+  },
+  "_index-CsAKGBeV.js": {
+    "file": "assets/index-CsAKGBeV.js",
+    "name": "index",
+    "imports": [
+      "_utils-fQo1XpY3.js"
+    ]
+  },
+  "_index-DFvpgG6I.js": {
+    "file": "assets/index-DFvpgG6I.js",
+    "name": "index"
+  },
+  "_index-PvSNdSNi.js": {
+    "file": "assets/index-PvSNdSNi.js",
+    "name": "index",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_index-B2OCba7Q.js",
+      "_index-B6hNA13s.js",
+      "_index-Ba2Dc4eo.js",
+      "_index-BMIh_-C7.js",
+      "_index-CjsbR0NN.js",
+      "_jsx-runtime-u17CrQMm.js"
+    ]
+  },
+  "_jsx-runtime-u17CrQMm.js": {
+    "file": "assets/jsx-runtime-u17CrQMm.js",
+    "name": "jsx-runtime"
+  },
+  "_modulePathMatch-Cp2TsTf9.js": {
+    "file": "assets/modulePathMatch-Cp2TsTf9.js",
+    "name": "modulePathMatch"
+  },
+  "_pathUtils-r3YQksuj.js": {
+    "file": "assets/pathUtils-r3YQksuj.js",
+    "name": "pathUtils"
+  },
+  "_paths-hc6GFLIr.js": {
+    "file": "assets/paths-hc6GFLIr.js",
+    "name": "paths"
+  },
+  "_playgroundSpecsKey-Cy162svb.js": {
+    "file": "assets/playgroundSpecsKey-Cy162svb.js",
+    "name": "playgroundSpecsKey"
+  },
+  "_usePlaygroundFromReport-PZGZVRuY.js": {
+    "file": "assets/usePlaygroundFromReport-PZGZVRuY.js",
+    "name": "usePlaygroundFromReport",
+    "imports": [
+      "../../dashboard/dslinter-static-entry",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_playgroundSpecsKey-Cy162svb.js"
+    ]
+  },
+  "_useWorkspaceReport--7wxe5r6.js": {
+    "file": "assets/useWorkspaceReport--7wxe5r6.js",
+    "name": "useWorkspaceReport",
+    "imports": [
+      "../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_utils-fQo1XpY3.js": {
+    "file": "assets/utils-fQo1XpY3.js",
+    "name": "utils"
+  },
+  "src/App.tsx": {
+    "file": "assets/App-B3tth9i0.js",
+    "name": "App",
+    "src": "src/App.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "_playgroundSpecsKey-Cy162svb.js",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_useWorkspaceReport--7wxe5r6.js",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "src/playground/buildRegistry.ts",
+      "src/tokenCatalog.ts",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "_pathUtils-r3YQksuj.js",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_dialog-DgHnUJX8.js",
+      "../../dashboard/src/components/icons.tsx",
+      "_index-B6hNA13s.js",
+      "_Combination-CX8hf0He.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "../../dashboard/src/components/Section.tsx",
+      "_a11yScoring-CnozwYDi.js",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "_index-PvSNdSNi.js",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "../../dashboard/src/components/ui/command.tsx",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "_index-CcM8PDFs.js",
+      "../../dashboard/src/components/ScoreGauge.tsx",
+      "_AvatarImage-b3stuc_Y.js",
+      "_Button-ricJobyd.js",
+      "_CalloutPanel-CGc6wN1y.js",
+      "_ChaosGrid-DikySAcz.js",
+      "_ContentCard-WqrEN0WJ.js",
+      "_DeprecatedChip-WoNCmkH4.js",
+      "_FeatureGrid-DBlEhdE2.js",
+      "_FlashBanner-Cxy2Nvaj.js",
+      "_FlexStack-5-PtOLZR.js",
+      "_FormField-CeLlI_PN.js",
+      "_InconsistentToggle-CG9Qp5JM.js",
+      "_InlineAlert-DS-_Pt8P.js",
+      "_InlineCode-30PdRDk5.js",
+      "_InlinePaint-CaaofRq4.js",
+      "_KitchenSinkModal-BEbrp9ll.js",
+      "_LoadingSkeleton-CWicGjDb.js",
+      "_MysteryImage-BYz0WFA7.js",
+      "_NavLink-B8dTtQ-N.js",
+      "_PageHero-DON2SfR-.js",
+      "_ProgressBar-DcAvQsDi.js",
+      "_PromoBanner-DoZVS10u.js",
+      "_SegmentedPill-ppZ00cHR.js",
+      "_SelectField-DdPeeZeb.js",
+      "_SemanticButton-DCubFFLZ.js",
+      "_SettingsDialog-KnDiwdTr.js",
+      "_SmellyInput-DZElQcKC.js",
+      "_TestingButton-CFNoNaN_.js",
+      "_Spinner-BrJUizXc.js",
+      "_StatusBadge-DKpkfk_B.js",
+      "_Tag-CsV8QgIt.js",
+      "_TextField-BztUJ86o.js",
+      "_TextLink-CYC8jZb3.js",
+      "_TextareaField-C42JHcU2.js",
+      "_UserAvatar-LllqSNGz.js",
+      "_DuplicateCardA-C_nja4Kg.js",
+      "_DuplicateCardB-r3_o7IOt.js",
+      "_createPlaygroundRegistry-Y4hSu7Us.js",
+      "_defaultTailwindTypography-CTonRqoS.js"
+    ]
+  },
+  "src/playground/buildRegistry.ts": {
+    "file": "assets/buildRegistry-BoCCvjAw.js",
+    "name": "buildRegistry",
+    "src": "src/playground/buildRegistry.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_AvatarImage-b3stuc_Y.js",
+      "_Button-ricJobyd.js",
+      "_CalloutPanel-CGc6wN1y.js",
+      "_ChaosGrid-DikySAcz.js",
+      "_ContentCard-WqrEN0WJ.js",
+      "_DeprecatedChip-WoNCmkH4.js",
+      "_FeatureGrid-DBlEhdE2.js",
+      "_FlashBanner-Cxy2Nvaj.js",
+      "_FlexStack-5-PtOLZR.js",
+      "_FormField-CeLlI_PN.js",
+      "_InconsistentToggle-CG9Qp5JM.js",
+      "_InlineAlert-DS-_Pt8P.js",
+      "_InlineCode-30PdRDk5.js",
+      "_InlinePaint-CaaofRq4.js",
+      "_KitchenSinkModal-BEbrp9ll.js",
+      "_LoadingSkeleton-CWicGjDb.js",
+      "_MysteryImage-BYz0WFA7.js",
+      "_NavLink-B8dTtQ-N.js",
+      "_PageHero-DON2SfR-.js",
+      "_ProgressBar-DcAvQsDi.js",
+      "_PromoBanner-DoZVS10u.js",
+      "_SegmentedPill-ppZ00cHR.js",
+      "_SelectField-DdPeeZeb.js",
+      "_SemanticButton-DCubFFLZ.js",
+      "_SettingsDialog-KnDiwdTr.js",
+      "_SmellyInput-DZElQcKC.js",
+      "_Spinner-BrJUizXc.js",
+      "_StatusBadge-DKpkfk_B.js",
+      "_Tag-CsV8QgIt.js",
+      "_TestingButton-CFNoNaN_.js",
+      "_TextField-BztUJ86o.js",
+      "_TextLink-CYC8jZb3.js",
+      "_TextareaField-C42JHcU2.js",
+      "_UserAvatar-LllqSNGz.js",
+      "_DuplicateCardA-C_nja4Kg.js",
+      "_DuplicateCardB-r3_o7IOt.js",
+      "_createPlaygroundRegistry-Y4hSu7Us.js",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "_pathUtils-r3YQksuj.js",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_dialog-DgHnUJX8.js",
+      "../../dashboard/src/components/icons.tsx",
+      "_index-B6hNA13s.js",
+      "_Combination-CX8hf0He.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "../../dashboard/src/components/Section.tsx",
+      "_a11yScoring-CnozwYDi.js",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "_index-PvSNdSNi.js",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "../../dashboard/src/components/ui/command.tsx",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "_index-CcM8PDFs.js",
+      "../../dashboard/src/components/ScoreGauge.tsx"
+    ]
+  },
+  "src/tokenCatalog.ts": {
+    "file": "assets/tokenCatalog-CpOCiHzh.js",
+    "name": "tokenCatalog",
+    "src": "src/tokenCatalog.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_defaultTailwindTypography-CTonRqoS.js",
+      "_DashboardLayout-CKHeDPN6.js",
+      "_jsx-runtime-u17CrQMm.js",
+      "../../dashboard/dslinter-static-entry",
+      "../../dashboard/src/components/ui/select.tsx",
+      "../../dashboard/src/components/ui/badge.tsx",
+      "_ComponentInspectPane-CRIeUu5P.js",
+      "_aggregate-DbvkSrmb.js",
+      "../../dashboard/src/dashboard/ComponentPropUsageDetail.tsx",
+      "../../dashboard/src/components/ui/table.tsx",
+      "_utils-fQo1XpY3.js",
+      "_index-DFvpgG6I.js",
+      "../../dashboard/src/dashboard/ComponentUsageDetails.tsx",
+      "../../dashboard/src/components/EmptyCard.tsx",
+      "../../dashboard/src/dashboard/SourceLocationLink.tsx",
+      "../../dashboard/src/components/TruncatedPath.tsx",
+      "_paths-hc6GFLIr.js",
+      "_editorLink-BJ3rfV_c.js",
+      "_modulePathMatch-Cp2TsTf9.js",
+      "../../dashboard/src/dashboard/FindingsList.tsx",
+      "_pathUtils-r3YQksuj.js",
+      "_HideFromCatalogButton-DOljTf8E.js",
+      "../../dashboard/src/components/ui/button.tsx",
+      "_index-B2OCba7Q.js",
+      "_index-CsAKGBeV.js",
+      "_dialog-DgHnUJX8.js",
+      "../../dashboard/src/components/icons.tsx",
+      "_index-B6hNA13s.js",
+      "_Combination-CX8hf0He.js",
+      "_index-BMIh_-C7.js",
+      "_index-Ba2Dc4eo.js",
+      "../../dashboard/src/components/Section.tsx",
+      "_a11yScoring-CnozwYDi.js",
+      "../../dashboard/src/components/PlaygroundControlField.tsx",
+      "../../dashboard/src/components/ui/checkbox.tsx",
+      "_index-CjsbR0NN.js",
+      "../../dashboard/src/components/ui/input.tsx",
+      "../../dashboard/src/components/ui/label.tsx",
+      "../../dashboard/src/components/CatalogPane.tsx",
+      "../../dashboard/src/dashboard/ComponentCatalog.tsx",
+      "../../dashboard/src/components/ui/hover-card.tsx",
+      "_index-PvSNdSNi.js",
+      "../../dashboard/src/components/GovernancePane.tsx",
+      "../../dashboard/src/dashboard/DashboardBody.tsx",
+      "../../dashboard/src/components/GovernanceInventoryFilter.tsx",
+      "../../dashboard/src/dashboard/ScoreStrip.tsx",
+      "../../dashboard/src/dashboard/TokenCandidatesList.tsx",
+      "../../dashboard/src/dashboard/UnusedComponentsList.tsx",
+      "../../dashboard/src/components/Sidebar.tsx",
+      "../../dashboard/src/components/TokensPane.tsx",
+      "../../dashboard/src/dashboard/TokenWall.tsx",
+      "_ScannedTokenWall-bL-LpaHU.js",
+      "_appPreviewTheme-B8UNq9Lz.js",
+      "../../dashboard/src/components/DashboardCommandPalette.tsx",
+      "../../dashboard/src/components/ui/command.tsx",
+      "../../dashboard/src/shell/DashboardTheme.tsx",
+      "_PlaygroundAppThemeWrapper-wXTHY3BL.js",
+      "../../dashboard/src/components/PlaygroundPreviewErrorBoundary.tsx",
+      "_PlaygroundVariantMatrix-D_tmebGN.js",
+      "../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../dashboard/src/components/OpenInEditorButton.tsx",
+      "../../dashboard/src/components/SourcePathActions.tsx",
+      "_index-CcM8PDFs.js",
+      "../../dashboard/src/components/ScoreGauge.tsx"
+    ]
+  }
+}

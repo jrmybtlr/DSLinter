@@ -1,0 +1,1 @@
+import{P as a}from"./PopoverRoot-DEZipy8z.js";import{d as e,z as r,bJ as t,az as s,a8 as p,bk as n,o as m,r as f}from"./frame-C3SJs8bu.js";import"./index-VdkDKm9a.js";import"./PopperRoot-DBprAaTl.js";const P=e({__name:"Popover",setup(i){return(o,l)=>(m(),r(n(a),s(p(o.$attrs)),{default:t(()=>[f(o.$slots,"default")]),_:3},16))}});export{P as default};

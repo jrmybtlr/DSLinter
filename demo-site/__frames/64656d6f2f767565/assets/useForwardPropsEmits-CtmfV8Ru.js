@@ -1,0 +1,1 @@
+import{u as t}from"./Teleport-M7saRARR.js";import{u}from"./PopperContent-DE9Ld0SV.js";import{x as m}from"./frame-C3SJs8bu.js";function n(s,r){const o=u(s),p=r?t(r):{};return m(()=>({...o.value,...p}))}export{n as u};

@@ -1,0 +1,1 @@
+import{j as o}from"./jsx-runtime-u17CrQMm.js";function t({src:e,name:r}){return o.jsx("img",{src:e,alt:`Avatar of ${r}`,className:"h-12 w-12 rounded-full border-2 border-surface-border object-cover"})}const l=Object.freeze(Object.defineProperty({__proto__:null,UserAvatar:t},Symbol.toStringTag,{value:"Module"}));export{l as _};
