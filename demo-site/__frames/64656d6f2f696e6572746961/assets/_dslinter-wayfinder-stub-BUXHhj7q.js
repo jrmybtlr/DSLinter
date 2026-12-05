@@ -1,0 +1,1 @@
+var e=()=>{},t={url:`#`,method:`get`},n={get(e,n){if(n===Symbol.toPrimitive||n===`toString`)return()=>`#`;if(n in t)return t[n];if(n!==`then`)return r()},apply(){return{...t,toString:()=>`#`}}};function r(){return new Proxy(e,n)}export{r as t};

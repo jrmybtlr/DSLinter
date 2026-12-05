@@ -1,0 +1,1 @@
+function e(e){let t=0;for(let n of e)t+=n===`error`?25:n===`warning`?10:3;return Math.max(0,Math.min(100,Math.round(100-t)))}function t(t){return e(t.map(e=>e.severity))}export{t};

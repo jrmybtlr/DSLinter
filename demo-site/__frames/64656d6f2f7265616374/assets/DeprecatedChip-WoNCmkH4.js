@@ -1,0 +1,1 @@
+import{j as t}from"./jsx-runtime-u17CrQMm.js";function r({label:e}){return t.jsx("span",{className:"rounded-full bg-amber-100 px-3 py-1 text-xs text-amber-900",children:e})}const n=Object.freeze(Object.defineProperty({__proto__:null,DeprecatedChip:r},Symbol.toStringTag,{value:"Module"}));export{n as _};

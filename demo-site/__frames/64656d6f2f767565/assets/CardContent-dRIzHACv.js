@@ -1,0 +1,1 @@
+import{_ as r}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{c as o,r as t,o as n}from"./frame-C3SJs8bu.js";const c={};function s(e,a){return n(),o("div",null,[t(e.$slots,"default")])}const _=r(c,[["render",s]]);export{_ as default};

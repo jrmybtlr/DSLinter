@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{t}from"./react-j87DBpjS.js";import{d as n}from"./ComponentPlaygroundPane-DwLT_Ce-.js";var r=e(t(),1);function i(e){return JSON.stringify(e?.playgrounds??[])}var a={};function o(e){let t=i(e);return(0,r.useMemo)(()=>n(e,a),[t])}export{i as n,o as t};

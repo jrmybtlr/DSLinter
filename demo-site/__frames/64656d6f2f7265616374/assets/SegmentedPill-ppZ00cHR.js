@@ -1,0 +1,1 @@
+import{j as r}from"./jsx-runtime-u17CrQMm.js";function n({pressedTone:e,children:o}){const t=e==="on";return r.jsx("button",{type:"button","aria-pressed":t,className:`rounded px-3 py-1 text-sm ${t?"bg-gray-900 text-white":"bg-gray-200"}`,children:o})}const a=Object.freeze(Object.defineProperty({__proto__:null,SegmentedPill:n},Symbol.toStringTag,{value:"Module"}));export{a as _};

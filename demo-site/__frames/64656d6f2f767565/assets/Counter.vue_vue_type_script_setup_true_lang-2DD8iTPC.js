@@ -1,0 +1,1 @@
+import{d as r,o as u,c,a as n,t as a,r as l,b as f}from"./frame-C3SJs8bu.js";const d=r({__name:"Counter",props:{label:{default:"Counter"}},setup(s){const e=f(0);return(o,t)=>(u(),c("section",null,[n("button",{onClick:t[0]||(t[0]=p=>e.value++)},a(s.label)+": "+a(e.value),1),l(o.$slots,"default"),n("footer",null,[l(o.$slots,"footer")])]))}});export{d as _};

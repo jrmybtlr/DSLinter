@@ -1,0 +1,1 @@
+import{j as o}from"./jsx-runtime-u17CrQMm.js";function r({children:e}){return o.jsx("code",{className:"rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-800 ring-1 ring-surface-border",children:e})}const n=Object.freeze(Object.defineProperty({__proto__:null,InlineCode:r},Symbol.toStringTag,{value:"Module"}));export{n as _};

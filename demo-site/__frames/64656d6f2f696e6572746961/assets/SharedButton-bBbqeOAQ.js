@@ -1,0 +1,1 @@
+import{d as e,n as t}from"./frame-PofxuMHO.js";var n=e(),r=t();function i(e){let t=(0,n.c)(2),{label:i}=e,a;return t[0]===i?a=t[1]:(a=(0,r.jsx)(`button`,{children:i}),t[0]=i,t[1]=a),a}export{i as SharedButton};
