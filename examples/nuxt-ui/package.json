@@ -1,0 +1,16 @@
+{
+  "name": "example-nuxt-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.0",
+    "@nuxt/ui": "^4.13.1",
+    "nuxt": "^4.2.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
