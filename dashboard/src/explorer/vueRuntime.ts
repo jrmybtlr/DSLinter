@@ -1,8 +1,75 @@
-import { createApp, h, shallowRef, nextTick, type Component } from "vue";
+import { createApp, h, shallowRef, nextTick, type App, type Component } from "vue";
 import type { CatalogComponent } from "../types/report";
 import type { DemoNode } from "./recipes";
 import type { FrameworkMount, PreviewAdapter } from "./protocol";
 import { isMissingInjectionWarning, contextRequirement } from "./providerRecovery";
+import {
+  ECOSYSTEM,
+  ecosystemLabels,
+  ecosystemLoaders,
+  missingEcosystem,
+  type EcosystemId,
+} from "./ecosystem";
+
+type Install = (app: App) => void | Promise<void>;
+
+async function ecosystemInstall(id: EcosystemId): Promise<Install> {
+  const library = await ecosystemLoaders()[id]!();
+  if (id === "pinia")
+    return (app) => {
+      const pinia = library.createPinia();
+      app.use(pinia);
+      library.setActivePinia?.(pinia);
+    };
+  if (id === "vue-router")
+    return async (app) => {
+      const router = library.createRouter({
+        history: library.createMemoryHistory(),
+        routes: [{ path: "/:pathMatch(.*)*", component: { render: () => null } }],
+      });
+      app.use(router);
+      await router.push("/");
+      await router.isReady();
+    };
+  return (app) => {
+    app.use(
+      library.createI18n({
+        legacy: false,
+        globalInjection: true,
+        locale: "en",
+        missingWarn: false,
+        fallbackWarn: false,
+        messages: { en: {} },
+      }),
+    );
+  };
+}
+
+/** Mounts, supplying a declared library's setup when the failure shows it is missing. */
+export async function mount(
+  ...args: Parameters<typeof mountWith> extends [...infer Rest, unknown] ? Rest : never
+): Promise<FrameworkMount> {
+  const active: EcosystemId[] = [];
+  const installs: Install[] = [];
+  for (;;) {
+    try {
+      const session = await mountWith(...args, installs);
+      return active.length ? { ...session, environment: ecosystemLabels(active) } : session;
+    } catch (error) {
+      const missing = missingEcosystem(error, "vue", active);
+      if (!missing) throw error;
+      active.push(missing);
+      installs.push(await ecosystemInstall(missing));
+    }
+  }
+}
+
+/** Unresolved router components only warn; they are failures when a router is available. */
+function isEcosystemWarning(message: string): boolean {
+  return Object.values(ECOSYSTEM).some(
+    (signature) => signature.framework === "vue" && signature.match.test(message),
+  );
+}
 
 function isPreviewDefinition(value: unknown): value is {
   component: Component;
@@ -16,7 +83,7 @@ function isPreviewDefinition(value: unknown): value is {
   );
 }
 
-export async function mount(
+async function mountWith(
   container: HTMLElement,
   tree: DemoNode | string,
   components: Record<string, any>,
@@ -24,7 +91,8 @@ export async function mount(
   initialValues: Record<string, unknown>,
   adapter: PreviewAdapter,
   emit: (event: string, value: unknown) => void,
-  override?: Component,
+  override: Component | undefined,
+  environment: Install[],
 ): Promise<FrameworkMount> {
   const values = shallowRef(initialValues);
   let failure: Error | undefined;
@@ -91,6 +159,8 @@ export async function mount(
     await (
       globalThis as { __dslinterVueSetup?: (app: unknown) => Promise<void> }
     ).__dslinterVueSetup?.(app);
+    // Supplied library setup runs first so the consumer's own setup can replace it.
+    for (const install of environment) await install(app);
     adapter.vue?.setup?.(app);
     const previousError = app.config.errorHandler;
     const previousWarning = app.config.warnHandler;
@@ -99,7 +169,11 @@ export async function mount(
       previousError?.(error, instance, info);
     };
     app.config.warnHandler = (message, instance, trace) => {
-      if (isMissingInjectionWarning(message)) capture(new Error(message));
+      if (
+        isMissingInjectionWarning(message) ||
+        (isEcosystemWarning(message) && missingEcosystem(message, "vue", []) !== undefined)
+      )
+        capture(new Error(message));
       if (previousWarning) previousWarning(message, instance, trace);
       else if (!isMissingInjectionWarning(message)) console.warn(`[Vue warn]: ${message}${trace}`);
     };

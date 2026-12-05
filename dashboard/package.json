@@ -85,6 +85,7 @@
     "prepublishOnly": "vitest run && vite build"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-label": "^2.1.17",

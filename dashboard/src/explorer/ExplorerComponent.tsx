@@ -206,7 +206,10 @@ export function ExplorerComponent({ component, catalog, report, app, onHide }: P
       }
       suppliedProviders={
         status?.type === "rendered"
-          ? status.suppliedProviders?.map((provider) => provider.name)
+          ? [
+              ...(status.suppliedProviders || []).map((provider) => provider.name),
+              ...(status.environment || []),
+            ]
           : undefined
       }
       renderVariantPreview={renderVariant}

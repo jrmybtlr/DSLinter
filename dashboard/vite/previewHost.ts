@@ -10,6 +10,7 @@ import { workspaceCacheDir } from "../bin/lib/cache.mjs";
 import { loadConsumerAliases } from "./loadConsumerAliases";
 import { findPreviewAdapter, type PreviewApp } from "./previewAdapter";
 import { isNuxtApp, loadNuxtPreviewConfig } from "./nuxtConfig";
+import { detectEcosystem, ecosystemModule } from "./previewEcosystem";
 
 export type { PreviewApp } from "./previewAdapter";
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -92,6 +93,7 @@ export async function createPreviewServer(
   const config: UserConfig = loaded?.config || {};
   const styles = nuxt ? nuxt.styles : detectPreviewStyles(app, config);
   const adapter = findPreviewAdapter(app.root, scanRoot);
+  const ecosystem = detectEcosystem(app.root, app.framework, Boolean(nuxt));
   const frameworkFile = resolve(packageRoot, "src/explorer", `${app.framework}Runtime.ts`);
   const runtimeFile = resolve(packageRoot, "src/explorer/runtime.ts");
   const shimFile = resolve(
@@ -111,6 +113,9 @@ export async function createPreviewServer(
     resolveId(id, importer) {
       if (id === "./providerRecovery" && importer === "\0dslinter-framework.ts")
         return resolve(packageRoot, "src/explorer/providerRecovery.ts");
+      if (id === "./ecosystem" && importer === "\0dslinter-framework.ts")
+        return resolve(packageRoot, "src/explorer/ecosystem.ts");
+      if (id === "virtual:dslinter/ecosystem") return "\0dslinter-ecosystem";
       if (id === "./inertiaShared" && importer === "\0dslinter-inertia.ts")
         return resolve(packageRoot, "src/explorer/inertiaShared.ts");
       if (id === "virtual:dslinter/framework") return "\0dslinter-framework.ts";
@@ -140,6 +145,7 @@ export async function createPreviewServer(
           format: "esm",
         });
       }
+      if (id === "\0dslinter-ecosystem") return ecosystemModule(ecosystem);
       if (id === "\0dslinter-legacy-modules") return "export const scanPlaygroundModules = {};";
       if (id === "\0dslinter-nuxt" && nuxt)
         // A Nuxt app instance and the app's client plugins, so components can call
@@ -171,6 +177,7 @@ export async function createPreviewServer(
                 "globalThis.__dslinterVueSetup = setupNuxt;",
               ]
             : []),
+          'import "virtual:dslinter/ecosystem";',
           `import { boot } from ${JSON.stringify(runtimeFile)};`,
           `boot(${JSON.stringify({ root: scanRoot, moduleRoot: config.root ? resolve(app.root, config.root) : app.root, app: app.id, framework: app.framework, styles, moduleLoader: true, adapterRoot: realpathSync(adapter ? dirname(adapter) : app.root) })});`,
         ].join("\n");
@@ -236,6 +243,8 @@ export async function createPreviewServer(
             name,
           ),
         ),
+        // Pre-bundled so supplying a router or store never triggers a mid-preview reload.
+        ...Object.values(ecosystem),
         ...(app.framework === "vue"
           ? ["vue"]
           : [

@@ -31,6 +31,8 @@ export type PreviewResponse = {
   value?: unknown;
   snippet?: string;
   substitutedContext?: boolean;
+  /** Library setup supplied automatically, such as a memory router. */
+  environment?: string[];
   synthetic?: boolean;
   styles?: string[];
   controls?: import("../types/controls").PlaygroundControl[];
@@ -52,4 +54,6 @@ export type PreviewAdapter = {
 export type FrameworkMount = {
   update: (props: Record<string, unknown>) => void | Promise<void>;
   unmount: () => void;
+  /** Library setup (router, query client, store) supplied for this mount. */
+  environment?: string[];
 };

@@ -1,4 +1,5 @@
 import type { CatalogComponent } from "../types/report";
+import { isSampleMarker } from "./sampleValues";
 
 const SKIPPED_KINDS = new Set(["function", "node", "icon"]);
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
@@ -12,6 +13,11 @@ function literal(value: unknown, depth: number): string {
   const pad = "  ".repeat(depth + 1);
   const close = "  ".repeat(depth);
   if (value === null) return "null";
+  if (isSampleMarker(value)) {
+    if (value.$dslinter === "date") return `new Date(${JSON.stringify(value.value)})`;
+    if (value.label) return '(item) => item?.label ?? "Example"';
+    return `() => ${value.returns === undefined ? "undefined" : literal(value.returns, depth)}`;
+  }
   if (typeof value === "string") return JSON.stringify(value);
   if (typeof value === "number") return Number.isFinite(value) ? String(value) : "0";
   if (typeof value === "boolean") return String(value);

@@ -8,6 +8,7 @@ import {
   extractFiniteStringUnion,
 } from "./infer-prop-types-from-ts.mjs";
 import { discoverApps } from "./workspace.mjs";
+import { sampleDate, sampleNumber, sampleString } from "./sample-values.mjs";
 
 function compilerFor(path, root) {
   try {
@@ -24,35 +25,6 @@ function compilerFor(path, root) {
 
 /** Arrays get a few rows so lists, separators and "first item" logic all have something to show. */
 const SAMPLE_ROWS = 3;
-/** Fixed so snapshots and previews stay stable between runs. */
-const SAMPLE_EPOCH = Date.UTC(2025, 5, 2, 9);
-
-function sampleString(key, index) {
-  const suffix = index ? ` ${index + 1}` : "";
-  if (/email/i.test(key)) return `example${suffix.trim()}@example.test`;
-  if (/url|href|src|link/i.test(key)) return "#";
-  if (/^id$|Id$|uuid|slug/i.test(key)) return `example-${index + 1}`;
-  if (/date|time|At$|timestamp|day$/i.test(key)) {
-    // Local ISO without a zone so `slice(11, 13)` style parsing and `new Date()` both work.
-    const iso = new Date(SAMPLE_EPOCH + index * 3_600_000).toISOString().slice(0, 19);
-    return /date|day$/i.test(key) && !/time/i.test(key) ? iso.slice(0, 10) : iso;
-  }
-  if (/colou?r/i.test(key)) return ["#2563eb", "#16a34a", "#d97706"][index % 3];
-  return `Example ${key.replace(/([A-Z])/g, " $1").toLowerCase()}${suffix}`;
-}
-
-function sampleNumber(key, index) {
-  if (/temp/i.test(key)) return 18 + index;
-  if (/chance|percent|pct|progress|probability|ratio/i.test(key))
-    return Math.min(100, 30 + index * 20);
-  if (/^lat/i.test(key)) return 51.5;
-  if (/^(lon|lng)/i.test(key)) return -0.12;
-  if (/year/i.test(key)) return 2025;
-  if (/hour/i.test(key)) return 9 + index;
-  if (/price|amount|cost|total|balance/i.test(key)) return 12.5 * (index + 1);
-  if (/^code$|Code$/.test(key)) return 0;
-  return index + 1;
-}
 
 export function sampleForType(
   checker,
@@ -63,29 +35,46 @@ export function sampleForType(
   index = 0,
 ) {
   type = checker.getNonNullableType(type);
+  // Generic components (`<script setup generic="T extends Row">`, `List<T extends Row>`).
+  if (type.flags & ts.TypeFlags.TypeParameter) {
+    const constraint = checker.getBaseConstraintOfType(type);
+    if (!constraint || constraint === type || constraint.flags & ts.TypeFlags.Unknown)
+      return undefined;
+    type = checker.getNonNullableType(constraint);
+  }
   if (depth > 3 || seen.has(type.id)) return undefined;
   // `boolean` is the union `true | false`; decide by name before the union branch picks `false`.
   if (type.flags & ts.TypeFlags.Boolean)
     return /^(is|has)?(day|visible|active|enabled|available|online|open|shown)$/i.test(key);
-  if (type.isUnion())
+  if (type.isUnion()) {
+    const members = type.types.filter(
+      (member) => !(member.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)),
+    );
+    // `number | string` usually means "a number, possibly preformatted"; a number works for both.
+    const plain = (flag) => members.find((member) => member.flags === flag);
+    const preferred =
+      plain(ts.TypeFlags.Number) && plain(ts.TypeFlags.String)
+        ? plain(ts.TypeFlags.Number)
+        : undefined;
     return sampleForType(
       checker,
-      type.types.find((member) => !(member.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null))) ||
-        type.types[0],
+      preferred || members[0] || type.types[0],
       key,
       depth,
       seen,
       index,
     );
+  }
   if (type.isStringLiteral() || type.isNumberLiteral()) return type.value;
   if (type.flags & ts.TypeFlags.BooleanLiteral) return type.intrinsicName === "true";
   if (type.flags & ts.TypeFlags.NumberLike) return sampleNumber(key, index);
   if (type.flags & ts.TypeFlags.StringLike) return sampleString(key, index);
-  if (type.getCallSignatures().length) return undefined;
-  // JSON fixtures cannot carry class instances; an empty object would only crash `.getTime()`.
-  if (["Date", "Map", "Set", "Promise", "RegExp"].includes(type.getSymbol()?.getName()))
-    return undefined;
   const next = new Set(seen).add(type.id);
+  if (type.getCallSignatures().length)
+    return sampleFunction(checker, type, key, depth, next, index);
+  // JSON cannot carry a Date; the marker is revived to a real Date in the preview frame.
+  if (type.getSymbol()?.getName() === "Date") return sampleDate(index);
+  if (["Map", "Set", "Promise", "RegExp"].includes(type.getSymbol()?.getName())) return undefined;
   const element = checker.getElementTypeOfArrayType(type);
   if (element)
     return Array.from({ length: SAMPLE_ROWS }, (_, row) =>
@@ -111,7 +100,42 @@ export function sampleForType(
   );
 }
 
+/**
+ * Render props and formatters (`renderItem`, `getLabel`) are called while rendering, so a missing
+ * function crashes the preview. The marker becomes a stub in the frame: functions that return
+ * content show a label taken from their first argument; others return a sample of their type.
+ */
+function sampleFunction(checker, type, key, depth, seen, index) {
+  const signature = type.getCallSignatures()[0];
+  const result = signature.getReturnType();
+  const returned = checker.getNonNullableType(result);
+  if (
+    returned.flags &
+    (ts.TypeFlags.Void | ts.TypeFlags.Undefined | ts.TypeFlags.Any | ts.TypeFlags.Unknown)
+  )
+    return { $dslinter: "fn" };
+  const kind = classifyPropType(checker, result);
+  if (kind === "node" || kind === "string" || kind === "icon")
+    return { $dslinter: "fn", label: true };
+  const returns = sampleForType(checker, returned, key, depth + 1, seen, index);
+  return returns === undefined ? { $dslinter: "fn" } : { $dslinter: "fn", returns };
+}
+
+/** A discriminated-union props type exposes only shared keys; sample its first variant. */
+function propsVariant(checker, type) {
+  type = checker.getNonNullableType(type);
+  if (!type.isUnion()) return type;
+  return (
+    type.types.find(
+      (member) =>
+        !(member.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) &&
+        member.getProperties().length,
+    ) || type
+  );
+}
+
 function applyType(spec, checker, type, location) {
+  type = propsVariant(checker, type);
   const props = type
     .getProperties()
     .filter(
@@ -286,6 +310,41 @@ function vueCompilerConfig(paths, projectRoot) {
   return fallback || parsed;
 }
 
+/** Top-level comma split that ignores commas nested in `<>`, `{}`, `()` and `[]`. */
+function splitTopLevel(source) {
+  const parts = [];
+  let depth = 0;
+  let current = "";
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index];
+    if ("<{([".includes(char)) depth++;
+    // `=>` in a function type is not a closing bracket.
+    else if (">})]".includes(char) && !(char === ">" && source[index - 1] === "=")) depth--;
+    if (char === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+    } else current += char;
+  }
+  return [...parts, current].map((part) => part.trim()).filter(Boolean);
+}
+
+/**
+ * `<script setup generic="T extends Row, K = string">` declares type parameters the extracted
+ * script cannot see; alias each to its constraint (or default) so props sample as that type.
+ */
+export function genericAliases(generic) {
+  if (typeof generic !== "string" || !generic.trim()) return "";
+  return splitTopLevel(generic)
+    .map((parameter) => {
+      const match = parameter.match(
+        /^([A-Za-z_$][\w$]*)\s*(?:extends\s+([\s\S]+?))?\s*(?:=\s*([\s\S]+))?$/,
+      );
+      if (!match) return "";
+      return `type ${match[1]} = ${match[2] || match[3] || "unknown"};`;
+    })
+    .join("\n");
+}
+
 function createVueProgram(paths, projectRoot, root) {
   const parsed = vueCompilerConfig(paths, projectRoot);
   const options = {
@@ -303,7 +362,13 @@ function createVueProgram(paths, projectRoot, root) {
       });
       return [
         path + ".ts",
-        [descriptor.script?.content, descriptor.scriptSetup?.content].filter(Boolean).join("\n"),
+        [
+          descriptor.script?.content,
+          genericAliases(descriptor.scriptSetup?.attrs?.generic),
+          descriptor.scriptSetup?.content,
+        ]
+          .filter(Boolean)
+          .join("\n"),
       ];
     }),
   );
@@ -328,13 +393,22 @@ function vueMetadata(spec, path, compiler, bundle) {
   spec.slots = [];
   spec.models = [];
   spec.emits = [];
+  function optionsApiProps(options) {
+    if (!ts.isObjectLiteralExpression(options)) return;
+    for (const property of options.properties)
+      if (ts.isPropertyAssignment(property) && property.name.getText(sf) === "props")
+        applyRuntimeProps(spec, checker, property.initializer, sf);
+  }
   function visit(node) {
+    if (ts.isExportAssignment(node) && !node.isExportEquals) optionsApiProps(node.expression);
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
       const name = node.expression.text;
       if (name === "defineProps" && node.typeArguments?.[0])
         applyType(spec, checker, checker.getTypeFromTypeNode(node.typeArguments[0]), sf);
       else if (name === "defineProps" && node.arguments[0])
         applyRuntimeProps(spec, checker, node.arguments[0], sf);
+      // Options API: `defineComponent({ props: {...} })`.
+      if (name === "defineComponent" && node.arguments[0]) optionsApiProps(node.arguments[0]);
       if (name === "defineModel") {
         const key =
           node.arguments[0] && ts.isStringLiteral(node.arguments[0])
