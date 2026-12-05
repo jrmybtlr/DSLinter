@@ -32,6 +32,7 @@ import { applyPreviewInset } from "./previewInset";
 import { observePreviewSize } from "./previewSizing";
 import { EMPTY_PREVIEW_MESSAGE, summarizeProps } from "./previewMessages";
 import { fixtureAdapterExample } from "./fixtureExample";
+import { reviveSamples } from "./sampleValues";
 import type { ProviderCandidate } from "../types/report";
 
 type Context = {
@@ -152,6 +153,14 @@ export function boot(context: Context): void {
       modulePath +
       (/\.(css|scss|less|sass)$/.test(path) ? "?import" : "");
     const key = `${path}:${specifier || ""}`;
+    // Static exports bundle every previewable module ahead of time, keyed by absolute path.
+    const bundled = (
+      globalThis as { __dslinterStaticModules?: Record<string, () => Promise<Record<string, any>>> }
+    ).__dslinterStaticModules?.[`${normalized}:${specifier || ""}`];
+    if (bundled) {
+      if (!modules.has(key)) modules.set(key, bundled());
+      return modules.get(key)!;
+    }
     const entry = context.moduleLoader
       ? new URL(import.meta.url).origin +
         "/__dslinter/module.js?" +
@@ -329,7 +338,7 @@ export function boot(context: Context): void {
               return tree.props;
             return tree.children?.map(selectedProps).find(Boolean);
           }
-          let values = {
+          let values = reviveSamples({
             ...defaultArgsFromControls(
               (
                 strategy.override as {
@@ -341,7 +350,7 @@ export function boot(context: Context): void {
             ...selectedProps(strategy.tree),
             ...next.values,
             ...configured(adapter.fixtures),
-          };
+          });
           attemptedProps = values;
           const revealedValues: Record<string, string | number | boolean | string[] | number[]> =
             {};
@@ -472,10 +481,12 @@ export function boot(context: Context): void {
                 context.framework,
               ),
               substitutedContext: document.documentElement.dataset.dslinterContext === "inertia",
+              environment: session.environment,
               styles: context.styles,
               synthetic:
                 Object.keys(revealedValues).length > 0 ||
                 providers.length > 0 ||
+                Boolean(session.environment?.length) ||
                 strategy.source === "generated" ||
                 strategy.source === "recipe" ||
                 Object.keys(component.preview.sample_props || {}).length > 0 ||
@@ -616,7 +627,7 @@ export function boot(context: Context): void {
       const values = command?.values || {};
       void (async () => {
         try {
-          await session.update(next.values || {});
+          await session.update(reviveSamples(next.values || {}));
           if (generation !== token || active !== session) return;
           applyPreviewInset(root, Boolean(command?.compact));
           publishSnippet?.(values);

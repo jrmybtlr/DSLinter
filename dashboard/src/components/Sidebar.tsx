@@ -110,17 +110,19 @@ function NavItemLabel({
   );
 }
 
-function scrollActiveNavItemToTop(nav: HTMLElement) {
+/** Bring the active item into view; false while it is not rendered yet. */
+function scrollActiveNavItemToTop(nav: HTMLElement): boolean {
   const active = nav.querySelector<HTMLElement>('[data-nav-active="true"]');
-  if (!active) return;
+  if (!active) return false;
 
   const activeRect = active.getBoundingClientRect();
   const navRect = nav.getBoundingClientRect();
   const visible = activeRect.bottom > navRect.top && activeRect.top < navRect.bottom;
-  if (visible) return;
+  if (visible) return true;
 
   const offset = activeRect.top - navRect.top;
   nav.scrollTop += offset;
+  return true;
 }
 
 export function Sidebar({
@@ -165,12 +167,18 @@ export function Sidebar({
     });
   }, [catalogTree, route]);
 
+  // Reveal the active item once per navigation. Report refreshes rebuild the tree every
+  // poll, and re-revealing then would yank the list back while the user scrolls it.
+  const activeKey = route.view === "component" ? `component:${route.componentId}` : route.view;
+  const revealedKey = useRef<string | null>(null);
   useEffect(() => {
     const nav = navRef.current;
-    if (!nav) return;
-    const frame = requestAnimationFrame(() => scrollActiveNavItemToTop(nav));
+    if (!nav || revealedKey.current === activeKey) return;
+    const frame = requestAnimationFrame(() => {
+      if (scrollActiveNavItemToTop(nav)) revealedKey.current = activeKey;
+    });
     return () => cancelAnimationFrame(frame);
-  }, [route, catalogTree, expandedFamilies, catalogNames.length]);
+  }, [activeKey, catalogTree, expandedFamilies, catalogNames.length]);
 
   return (
     <aside className="fixed flex h-full w-60 shrink-0 flex-col overflow-hidden border-r border-border bg-background text-sidebar-foreground">

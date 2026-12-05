@@ -1,6 +1,14 @@
 /** A provider or empty container alone is not a useful rendered example. */
 export function hasVisiblePreview(root: HTMLElement): boolean {
   const document = root.ownerDocument;
+  // Fragments and text-only components render text straight into the preview root.
+  if (
+    [...root.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    ) &&
+    root.getBoundingClientRect().height > 0
+  )
+    return true;
   const elements = [
     ...root.querySelectorAll<HTMLElement>("*"),
     ...document.querySelectorAll<HTMLElement>(
@@ -34,6 +42,11 @@ export function hasVisiblePreview(root: HTMLElement): boolean {
       return true;
     const colored =
       style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent";
-    return !element.children.length && (colored || parseFloat(style.borderTopWidth) > 0);
+    if (!colored && !(parseFloat(style.borderTopWidth) > 0)) return false;
+    // A painted track whose content is collapsed (a progress bar at 0%) is still visible.
+    return ![...element.querySelectorAll("*")].some((child) => {
+      const rect = child.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
   });
 }

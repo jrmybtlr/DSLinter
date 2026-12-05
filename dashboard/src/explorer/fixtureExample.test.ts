@@ -105,3 +105,28 @@ describe("prop diagnostics", () => {
     expect(propDiagnostics(component(), undefined)).toEqual([]);
   });
 });
+
+it("prints generated dates and functions as code a fixture can keep", async () => {
+  const { fixtureEntry } = await import("./fixtureExample");
+  const entry = fixtureEntry(
+    {
+      id: "src/Event.tsx#Event",
+      name: "Event",
+      framework: "react",
+      bindings: {},
+      dependencies: [],
+      usages: [],
+      preview: {
+        id: "Event",
+        rel_path: "src/Event.tsx",
+        export_name: "Event",
+        declared_props: ["startsAt"],
+        declared_prop_kinds: { startsAt: "object" },
+        declared_prop_optional: { startsAt: false },
+        sample_props: { startsAt: { $dslinter: "date", value: "2025-06-02T09:00:00.000Z" } },
+      },
+    } as never,
+    "Event",
+  );
+  expect(entry).toContain("startsAt: new Date(1748854800000) /* 2025-06-02T09:00:00.000Z */");
+});

@@ -47,12 +47,16 @@ describe("catalog metadata", () => {
     );
     expect(enrichCatalog(report, root)).toBe(true);
     expect(component.preview.declared_prop_kinds.user).toBe("object");
-    expect(component.preview.sample_props.user).toEqual({
-      name: "Example name",
-      email: "example@example.test",
+    const user = component.preview.sample_props.user;
+    expect(user).toEqual({
+      name: expect.stringMatching(/^[A-Z][\w'-]+ [A-Z][\w'-]+/),
+      email: expect.stringMatching(/@example\.test$/),
       roles: ["Example item", "Example item 2", "Example item 3"],
       age: 1,
     });
+    // Seeded: the same props always produce the same people.
+    enrichCatalog(report, root);
+    expect(component.preview.sample_props.user).toEqual(user);
   });
 
   it("uses Vue compiler metadata for slots, models, emits and required data", () => {
@@ -71,7 +75,7 @@ describe("catalog metadata", () => {
     expect(component.preview.models).toEqual(["modelValue"]);
     expect(component.preview.emits).toContain("change");
     expect(component.preview.sample_props.user).toEqual({
-      name: "Example name",
+      name: expect.stringMatching(/^[A-Z][\w'-]+ [A-Z]/),
     });
     writeFileSync(
       join(root, "src/Page.vue"),
@@ -105,7 +109,7 @@ describe("catalog metadata", () => {
       }),
     );
     enrichCatalog(report, root);
-    expect(component.preview.sample_props.label).toBe("Example label");
+    expect(component.preview.sample_props.label).toEqual(expect.stringMatching(/^[A-Z]\w+/));
     expect(component.preview.native_element).toBe("button");
   });
 
@@ -131,11 +135,10 @@ it("preserves structured arrays and source-backed visibility/import metadata", (
   component.example_source = { path: "src/Example.tsx", line: 2 };
   enrichCatalog(report, root);
   expect(component.preview.declared_prop_kinds.items).toBe("object");
-  expect(component.preview.sample_props.items).toEqual([
-    { title: "Example title", href: "#" },
-    { title: "Example title 2", href: "#" },
-    { title: "Example title 3", href: "#" },
-  ]);
+  const items = component.preview.sample_props.items;
+  expect(items).toHaveLength(3);
+  for (const item of items) expect(item).toEqual({ title: expect.any(String), href: "#" });
+  expect(new Set(items.map((item) => item.title)).size).toBe(3);
   expect(component.preview.visibility_props).toEqual(["canShow"]);
   expect(component.preview.source_imports.Glyph).toEqual({
     specifier: "lucide-react",
@@ -191,6 +194,7 @@ it("resolves Nuxt aliases through referenced tsconfigs and builds realistic list
     temperature: 18,
     precipChance: 30,
     isDay: true,
+    observed: { $dslinter: "date", value: "2025-06-02T09:00:00.000Z" },
   });
   expect(new Set(hours.map((hour) => hour.time)).size).toBe(3);
   expect(component.preview.sample_props.previewHour).toBeUndefined();
@@ -205,7 +209,11 @@ it("samples optional collections but leaves optional flags and error state alone
   );
   enrichCatalog(report, root);
   expect(component.preview.sample_props).toEqual({
-    items: [{ label: "Example label" }, { label: "Example label 2" }, { label: "Example label 3" }],
+    items: [
+      { label: expect.any(String) },
+      { label: expect.any(String) },
+      { label: expect.any(String) },
+    ],
     tags: ["Example item", "Example item 2", "Example item 3"],
   });
 });
@@ -236,9 +244,10 @@ it("reads runtime defineProps declarations, including PropType casts", () => {
     expect.arrayContaining(["sm", "lg"]),
   );
   expect(component.preview.declared_prop_defaults.size).toBe("sm");
-  expect(component.preview.sample_props.heading).toBe("Example heading");
+  expect(component.preview.sample_props.heading).toEqual(expect.any(String));
+  expect(component.preview.sample_props.heading).not.toMatch(/^Example/);
   expect(component.preview.sample_props.rows[1]).toEqual({
-    name: "Example name 2",
+    name: expect.stringMatching(/^[A-Z][\w'-]+ [A-Z]/),
     createdAt: "2025-06-02T10:00:00",
   });
   expect(component.preview.sample_props.count).toBeUndefined();
@@ -258,7 +267,72 @@ it("treats template guards on data props as reveal candidates, but not loading o
   enrichCatalog(report, root);
   expect(component.preview.visibility_props).toEqual(["count", "summary"]);
   expect(component.preview.visibility_values).toEqual({
-    count: 1,
+    count: expect.any(Number),
     summary: "Example summary",
+  });
+});
+
+describe("values JSON cannot carry", () => {
+  it("encodes Date props and render props as markers the preview frame revives", () => {
+    const { root, report, component } = project(
+      `import type { ReactNode } from "react";
+      type Item = { id: string; label: string };
+      export default function Example(props: { startsAt: Date; items: Item[]; renderItem: (item: Item) => ReactNode; getCount: (item: Item) => number; onSelect: (item: Item) => void }) { return null }`,
+    );
+    enrichCatalog(report, root);
+    const samples = component.preview.sample_props;
+    expect(samples.startsAt).toEqual({ $dslinter: "date", value: "2025-06-02T09:00:00.000Z" });
+    expect(samples.renderItem).toEqual({ $dslinter: "fn", label: true });
+    expect(samples.getCount).toEqual({ $dslinter: "fn", returns: expect.any(Number) });
+    expect(samples.onSelect).toBeUndefined();
+  });
+
+  it("samples number | string as a number and the first variant of a union props type", () => {
+    const { root, report, component } = project(
+      `type Props = { kind: "user"; user: { name: string }; amount: number | string } | { kind: "team"; team: { title: string } };
+      export default function Example(props: Props) { return null }`,
+    );
+    enrichCatalog(report, root);
+    expect(component.preview.sample_props).toEqual({
+      kind: "user",
+      user: { name: expect.any(String) },
+      amount: expect.any(Number),
+    });
+  });
+
+  it("samples Vue generic components through their constraint", () => {
+    const { root, report, component } = project(
+      `<script setup lang="ts" generic="T extends { id: string; label: string }, K = string">
+      defineProps<{ items: T[]; selected: K }>();
+      </script><template><ul><li v-for="item in items">{{ item.label }}</li></ul></template>`,
+      "vue",
+    );
+    enrichCatalog(report, root);
+    expect(component.metadata_error).toBeUndefined();
+    expect(component.preview.sample_props.items).toHaveLength(3);
+    expect(component.preview.sample_props.items[0]).toEqual({
+      id: "example-1",
+      label: expect.any(String),
+    });
+    expect(typeof component.preview.sample_props.selected).toBe("string");
+  });
+
+  it("reads Options API props from defineComponent", () => {
+    const { root, report, component } = project(
+      `<script lang="ts">
+      import { defineComponent, type PropType } from "vue";
+      export default defineComponent({
+        props: { user: { type: Object as PropType<{ name: string }>, required: true }, count: { type: Number, required: true } },
+      });
+      </script><template><p>{{ user.name }} {{ count }}</p></template>`,
+      "vue",
+    );
+    enrichCatalog(report, root);
+    expect(component.metadata_error).toBeUndefined();
+    expect(component.preview.declared_props).toEqual(["user", "count"]);
+    expect(component.preview.sample_props).toEqual({
+      user: { name: expect.any(String) },
+      count: expect.any(Number),
+    });
   });
 });

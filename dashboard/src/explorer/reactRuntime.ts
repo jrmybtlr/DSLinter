@@ -5,6 +5,50 @@ import type { CatalogComponent } from "../types/report";
 import type { DemoNode } from "./recipes";
 import type { FrameworkMount, PreviewAdapter } from "./protocol";
 import { contextRequirement } from "./providerRecovery";
+import {
+  conflictingEcosystem,
+  ecosystemLabels,
+  ecosystemLoaders,
+  missingEcosystem,
+  type EcosystemId,
+} from "./ecosystem";
+
+type Wrapper = (child: React.ReactNode) => React.ReactNode;
+
+async function ecosystemWrapper(id: EcosystemId): Promise<Wrapper> {
+  const library = await ecosystemLoaders()[id]!();
+  if (id === "react-router")
+    return (child) => React.createElement(library.MemoryRouter, null, child);
+  const client = new library.QueryClient({
+    defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+  });
+  return (child) => React.createElement(library.QueryClientProvider, { client }, child);
+}
+
+/** Mounts, supplying a declared library's setup when the failure shows it is missing. */
+export async function mount(
+  ...args: Parameters<typeof mountWith> extends [...infer Rest, unknown] ? Rest : never
+): Promise<FrameworkMount> {
+  const active: EcosystemId[] = [];
+  const wrappers = new Map<EcosystemId, Wrapper>();
+  for (;;) {
+    try {
+      const session = await mountWith(...args, [...wrappers.values()]);
+      return active.length ? { ...session, environment: ecosystemLabels(active) } : session;
+    } catch (error) {
+      const conflict = conflictingEcosystem(error, active);
+      if (conflict) {
+        active.splice(active.indexOf(conflict), 1);
+        wrappers.delete(conflict);
+        continue;
+      }
+      const missing = missingEcosystem(error, "react", active);
+      if (!missing) throw error;
+      active.push(missing);
+      wrappers.set(missing, await ecosystemWrapper(missing));
+    }
+  }
+}
 
 function isPreviewDefinition(value: unknown): value is {
   component: React.ElementType;
@@ -18,7 +62,7 @@ function isPreviewDefinition(value: unknown): value is {
   );
 }
 
-export async function mount(
+async function mountWith(
   container: HTMLElement,
   tree: DemoNode | string,
   components: Record<string, any>,
@@ -26,7 +70,8 @@ export async function mount(
   initialValues: Record<string, unknown>,
   adapter: PreviewAdapter,
   emit: (event: string, value: unknown) => void,
-  override?: any,
+  override: any,
+  environment: Wrapper[],
 ): Promise<FrameworkMount> {
   let mounting = true;
   let updating = false;
@@ -116,7 +161,9 @@ export async function mount(
     } else if (override?.PlaygroundPreview)
       child = React.createElement(override.PlaygroundPreview, { values });
     else child = override ? React.createElement(override, values) : render(tree, "root");
-    return adapter.react?.wrap ? (adapter.react.wrap(child) as React.ReactNode) : child;
+    const wrapped = adapter.react?.wrap ? (adapter.react.wrap(child) as React.ReactNode) : child;
+    // Library setup sits outside the consumer wrap so a consumer provider stays nearest.
+    return environment.reduce<React.ReactNode>((node, wrap) => wrap(node), wrapped);
   }
   try {
     flushSync(() => root.render(React.createElement(Boundary, null, React.createElement(Demo))));

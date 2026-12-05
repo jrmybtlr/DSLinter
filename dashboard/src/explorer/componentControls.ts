@@ -33,6 +33,10 @@ export function controlsForComponent(
   const composed = target?.children?.some((child) => typeof child !== "string");
   const label = target?.children?.filter((child) => typeof child === "string").join("");
   for (const control of controls) {
+    // Generated sample data seeds the control, so the control and the preview agree.
+    const sample = spec.sample_props?.[control.key];
+    if (sample !== undefined && typeof sample === typeof control.default)
+      control.default = sample as string | number | boolean;
     const value = target?.props?.[control.key];
     if (value !== undefined && typeof value === typeof control.default)
       control.default = value as string | number | boolean;

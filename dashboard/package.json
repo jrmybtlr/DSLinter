@@ -80,11 +80,13 @@
   "scripts": {
     "build:napi": "napi build --platform --release --cwd .. --output-dir dashboard --package-json-path dashboard/package.json --js-package-name @dslinter/binding --js index.cjs --no-default-features --features napi && node ../scripts/patch-napi-loader.mjs",
     "build:dashboard": "vite build",
+    "export:static": "node --import tsx vite/staticExport.ts",
     "artifacts": "napi artifacts --cwd .. --package-json-path dashboard/package.json --js-package-name @dslinter/binding",
     "test": "vitest run",
     "prepublishOnly": "vitest run && vite build"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-label": "^2.1.17",

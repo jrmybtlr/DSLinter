@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import context from "virtual:dslinter/explorer";
 import { useWorkspaceReport } from "../dashboard/useWorkspaceReport";
@@ -94,6 +94,32 @@ export default function Explorer() {
     const component = catalog.find((item) => item.id === reference);
     if (component) navigate({ view: "component", componentId: component.id });
   }, [catalog, navigate]);
+
+  // Opening a component previews it in the app that holds it, or else in an app of its
+  // framework, so components from several apps can be browsed side by side. Runs once per
+  // navigation, so choosing another app by hand afterwards sticks.
+  const routedId = route.view === "component" ? route.componentId : undefined;
+  const placedFor = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!routedId || placedFor.current === routedId) return;
+    const component = catalog.find(
+      (item) =>
+        item.id === routedId ||
+        (item.name === routedId && catalog.filter((other) => other.name === routedId).length === 1),
+    );
+    if (!component) return;
+    placedFor.current = routedId;
+    const owner = context.apps.find((candidate) => component.id.startsWith(`${candidate.id}/`));
+    const current = context.apps.find((candidate) => candidate.id === app);
+    const next =
+      owner?.framework === component.framework
+        ? owner
+        : current?.framework === component.framework
+          ? current
+          : context.apps.find((candidate) => candidate.framework === component.framework);
+    if (next && next.id !== app) chooseApp(next.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routedId, catalog]);
 
   function chooseApp(value: string) {
     setApp(value);
