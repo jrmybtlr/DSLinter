@@ -1,1 +1,0 @@
-import{d as s,c as r,a,t as n,o as t}from"./frame-C3SJs8bu.js";const c=s({__name:"UserCard",props:{user:{}},setup(e){return(l,o)=>(t(),r("section",null,[a("h2",null,n(e.user.name),1),a("p",null,n(e.user.email),1),a("p",null,n(e.user.roles.join(", ")),1)]))}});export{c as default};

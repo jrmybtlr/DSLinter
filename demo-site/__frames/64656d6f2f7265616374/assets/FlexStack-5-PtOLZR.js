@@ -1,1 +1,0 @@
-import{j as t}from"./jsx-runtime-u17CrQMm.js";function o({children:e}){return t.jsx("div",{className:"flex flex-col gap-layout-md",children:e})}const r=Object.freeze(Object.defineProperty({__proto__:null,FlexStack:o},Symbol.toStringTag,{value:"Module"}));export{r as _};

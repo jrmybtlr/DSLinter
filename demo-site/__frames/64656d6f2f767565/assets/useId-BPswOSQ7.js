@@ -1,1 +1,0 @@
-import{i}from"./ConfigProvider-CoRsM4ht.js";import{bp as n}from"./frame-C3SJs8bu.js";function d(o,r="reka"){if(o)return o;let e;const t=i({useId:void 0});return t.useId?e=t.useId():e=n?.(),r?`${r}-${e}`:e}export{d as u};

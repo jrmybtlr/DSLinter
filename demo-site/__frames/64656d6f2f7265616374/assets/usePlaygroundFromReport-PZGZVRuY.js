@@ -1,1 +1,0 @@
-import{r as s}from"./frame-CcSAGQ9G.js";import{b as e}from"./DashboardLayout-CKHeDPN6.js";import{p as t}from"./playgroundSpecsKey-Cy162svb.js";const n={};function m(o){const r=t(o);return s.useMemo(()=>e(o,n),[r])}export{m as u};

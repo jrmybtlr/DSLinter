@@ -1,1 +1,0 @@
-import{j as e}from"./jsx-runtime-u17CrQMm.js";function r({children:o}){return e.jsx("div",{className:"rounded-md p-4",style:{backgroundColor:"#00ff99",color:"#333333",border:"2px solid #9933ff"},children:o})}const n=Object.freeze(Object.defineProperty({__proto__:null,InlinePaint:r},Symbol.toStringTag,{value:"Module"}));export{n as _};
