@@ -1,1 +1,0 @@
-import{V as e}from"./usePrefix-DMe6tQ7L.js";import{g as t}from"./Icon-C3WBEsYp.js";import{B as n}from"./frame-DxdbMVhF.js";function r(r,i){let a=t(r),o=i?e(i):{};return n(()=>({...a.value,...o}))}export{r as t};

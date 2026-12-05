@@ -1,1 +1,0 @@
-import{t as e}from"./compiler-runtime-B0aEJrfd.js";import{t}from"./jsx-runtime-LKYXHABd.js";var n=e(),r=t();function i(e){let t=(0,n.c)(3),{iconNode:i,className:a}=e;if(!i)return null;let o;return t[0]!==i||t[1]!==a?(o=(0,r.jsx)(i,{className:a}),t[0]=i,t[1]=a,t[2]=o):o=t[2],o}export{i as Icon};
