@@ -1,0 +1,1 @@
+import{Loader2 as e}from"./lucide-react-Dmj8radW.js";import{cn as t}from"./utils-2Ad4JMVq.js";import{t as n}from"./jsx-runtime-LKYXHABd.js";var r=n();function i({className:n,...i}){return(0,r.jsx)(e,{role:`status`,"aria-label":`Loading`,className:t(`size-4 animate-spin`,n),...i})}export{i as Spinner};

@@ -1,0 +1,259 @@
+{
+  "../../../dashboard/dslinter-axe": {
+    "file": "assets/_dslinter-axe-BpKD94RY.js",
+    "name": "_dslinter-axe",
+    "src": "../../../dashboard/dslinter-axe",
+    "isDynamicEntry": true
+  },
+  "../../../dashboard/dslinter-static-entry": {
+    "file": "assets/frame-DxdbMVhF.js",
+    "name": "frame",
+    "src": "../../../dashboard/dslinter-static-entry",
+    "isEntry": true,
+    "dynamicImports": [
+      "app.vue",
+      "components/AppLogo.vue",
+      "pages/index.vue",
+      "../../../node_modules/.pnpm/devalue@6.0.4/node_modules/devalue/src/index.js",
+      "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/css-runtime.js",
+      "_components-CZ7ACU7G.js",
+      "../../../dashboard/src/playground/scanVariantA11y.ts",
+      "../../../dashboard/dslinter-axe"
+    ],
+    "css": [
+      "assets/frame-DAyivi23.css"
+    ]
+  },
+  "../../../dashboard/src/playground/scanVariantA11y.ts": {
+    "file": "assets/scanVariantA11y-B7vpxSoF.js",
+    "name": "scanVariantA11y",
+    "src": "../../../dashboard/src/playground/scanVariantA11y.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "../../../dashboard/dslinter-static-entry"
+    ],
+    "dynamicImports": [
+      "../../../node_modules/.pnpm/axe-core@4.14.1/node_modules/axe-core/axe.js"
+    ]
+  },
+  "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/css-runtime.js": {
+    "file": "assets/css-runtime-CVpVm7yf.js",
+    "name": "css-runtime",
+    "src": "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/css-runtime.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_shared-CTgAAeQ3.js"
+    ]
+  },
+  "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/svg.js": {
+    "file": "assets/svg-C3A-QXzG.js",
+    "name": "svg",
+    "src": "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/svg.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_components-CZ7ACU7G.js",
+      "_name-FijHiXqo.js",
+      "_shared-CTgAAeQ3.js"
+    ]
+  },
+  "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue": {
+    "file": "assets/Drawer-KQOmD3Eq.js",
+    "name": "Drawer",
+    "src": "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_usePrefix-DMe6tQ7L.js",
+      "_overlay-Dx10HMov.js",
+      "_useForwardPropsEmits-CVm7LgD1.js",
+      "app.vue"
+    ]
+  },
+  "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Modal.vue": {
+    "file": "assets/Modal-CDICHvP2.js",
+    "name": "Modal",
+    "src": "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Modal.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_overlay-Dx10HMov.js",
+      "_usePrefix-DMe6tQ7L.js",
+      "app.vue"
+    ]
+  },
+  "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Slideover.vue": {
+    "file": "assets/Slideover-CUPs72ID.js",
+    "name": "Slideover",
+    "src": "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Slideover.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_overlay-Dx10HMov.js",
+      "_usePrefix-DMe6tQ7L.js",
+      "app.vue"
+    ]
+  },
+  "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Toast.vue": {
+    "file": "assets/Toast-B8kr51ZS.js",
+    "name": "Toast",
+    "src": "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Toast.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_usePrefix-DMe6tQ7L.js",
+      "_Presence-COC5mIjM.js",
+      "app.vue",
+      "_Icon-C3WBEsYp.js",
+      "_nullish-DHihWhf5.js"
+    ]
+  },
+  "../../../node_modules/.pnpm/axe-core@4.14.1/node_modules/axe-core/axe.js": {
+    "file": "assets/axe-BUC8xlHQ.js",
+    "name": "axe",
+    "src": "../../../node_modules/.pnpm/axe-core@4.14.1/node_modules/axe-core/axe.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js"
+    ]
+  },
+  "../../../node_modules/.pnpm/devalue@6.0.4/node_modules/devalue/src/index.js": {
+    "file": "assets/src-C1Kt8_TW.js",
+    "name": "src",
+    "src": "../../../node_modules/.pnpm/devalue@6.0.4/node_modules/devalue/src/index.js",
+    "isDynamicEntry": true
+  },
+  "_Icon-C3WBEsYp.js": {
+    "file": "assets/Icon-C3WBEsYp.js",
+    "name": "Icon",
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_components-CZ7ACU7G.js"
+    ]
+  },
+  "_Presence-COC5mIjM.js": {
+    "file": "assets/Presence-COC5mIjM.js",
+    "name": "Presence",
+    "imports": [
+      "_usePrefix-DMe6tQ7L.js",
+      "../../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_components-CZ7ACU7G.js": {
+    "file": "assets/components-CZ7ACU7G.js",
+    "name": "components",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "../../../dashboard/dslinter-static-entry",
+      "_name-FijHiXqo.js"
+    ],
+    "dynamicImports": [
+      "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/css-runtime.js",
+      "../../../node_modules/.pnpm/@nuxt+icon@2.6.5_@nuxt+schema@4.7.1_confbox@0.3.2_dotenv@17.4.2_giget@3.3.1_jiti@2.7.0__759857b134f7222bf04b396f9454d76b/node_modules/@nuxt/icon/dist/runtime/components/svg.js"
+    ]
+  },
+  "_name-FijHiXqo.js": {
+    "file": "assets/name-FijHiXqo.js",
+    "name": "name",
+    "imports": [
+      "../../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_nullish-DHihWhf5.js": {
+    "file": "assets/nullish-DHihWhf5.js",
+    "name": "nullish"
+  },
+  "_overlay-Dx10HMov.js": {
+    "file": "assets/overlay-Dx10HMov.js",
+    "name": "overlay",
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_usePrefix-DMe6tQ7L.js",
+      "_utils-9Qu0JC6x.js",
+      "_Presence-COC5mIjM.js"
+    ]
+  },
+  "_rolldown-runtime-BLXQ4ufn.js": {
+    "file": "assets/rolldown-runtime-BLXQ4ufn.js",
+    "name": "rolldown-runtime"
+  },
+  "_shared-CTgAAeQ3.js": {
+    "file": "assets/shared-CTgAAeQ3.js",
+    "name": "shared",
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_name-FijHiXqo.js"
+    ]
+  },
+  "_useForwardPropsEmits-CVm7LgD1.js": {
+    "file": "assets/useForwardPropsEmits-CVm7LgD1.js",
+    "name": "useForwardPropsEmits",
+    "imports": [
+      "_usePrefix-DMe6tQ7L.js",
+      "_Icon-C3WBEsYp.js",
+      "../../../dashboard/dslinter-static-entry"
+    ]
+  },
+  "_usePrefix-DMe6tQ7L.js": {
+    "file": "assets/usePrefix-DMe6tQ7L.js",
+    "name": "usePrefix",
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_Icon-C3WBEsYp.js"
+    ]
+  },
+  "_utils-9Qu0JC6x.js": {
+    "file": "assets/utils-9Qu0JC6x.js",
+    "name": "utils",
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_usePrefix-DMe6tQ7L.js"
+    ]
+  },
+  "app.vue": {
+    "file": "assets/app-s5zh2h7y.js",
+    "name": "app",
+    "src": "app.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "../../../dashboard/dslinter-static-entry",
+      "_usePrefix-DMe6tQ7L.js",
+      "_Icon-C3WBEsYp.js",
+      "components/AppLogo.vue"
+    ],
+    "dynamicImports": [
+      "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Toast.vue",
+      "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Modal.vue",
+      "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Slideover.vue",
+      "../../../node_modules/.pnpm/@nuxt+ui@4.13.1_b68cf4c338c20bdb3fac8ea68abe6955/node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue"
+    ]
+  },
+  "components/AppLogo.vue": {
+    "file": "assets/AppLogo-DGUOtDxh.js",
+    "name": "AppLogo",
+    "src": "components/AppLogo.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "../../../dashboard/dslinter-static-entry",
+      "_Icon-C3WBEsYp.js"
+    ]
+  },
+  "pages/index.vue": {
+    "file": "assets/pages-Bczh-JSf.js",
+    "name": "pages",
+    "src": "pages/index.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../../../dashboard/dslinter-static-entry",
+      "_usePrefix-DMe6tQ7L.js",
+      "_Icon-C3WBEsYp.js",
+      "_nullish-DHihWhf5.js",
+      "_utils-9Qu0JC6x.js",
+      "_useForwardPropsEmits-CVm7LgD1.js",
+      "_Presence-COC5mIjM.js"
+    ]
+  }
+}
