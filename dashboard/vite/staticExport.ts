@@ -160,7 +160,7 @@ const frames: Record<string, { js: string; css: string[] }> = {};
 for (const app of apps) {
   const slug = Buffer.from(app.id).toString("hex");
   const base = `/__frames/${slug}/`;
-  const { vite, options } = await previewHostConfig(app, scanRoot, "build");
+  const { vite, nuxt, options } = await previewHostConfig(app, scanRoot, "build");
   await (vite.build as typeof build)({
     ...options,
     mode: "production",
@@ -175,6 +175,8 @@ for (const app of apps) {
       rollupOptions: { input: { frame: "virtual:dslinter/static-entry" } },
     },
   } as any);
+  // A Nuxt instance holds watchers open; release it once its frame is built.
+  await nuxt?.close();
   const manifest = JSON.parse(readFileSync(join(outDir, base, ".vite/manifest.json"), "utf8"));
   const entry: any = Object.values(manifest).find((chunk: any) => chunk.isEntry);
   const css = new Set<string>(entry.css || []);
@@ -241,3 +243,4 @@ await build({
 // After the shell build, whose public folder ships a sample report of its own.
 writeFileSync(join(outDir, "dslinter-report.json"), JSON.stringify(report));
 process.stderr.write(`dslinter export: wrote ${outDir}\n`);
+process.exit(0);
