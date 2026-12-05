@@ -1,1 +1,0 @@
-import{_ as a}from"./Counter.vue_vue_type_script_setup_true_lang-2DD8iTPC.js";import{SharedLabel as o}from"./vue-CWtXLEKt.js";import{d as r,o as n,c as t,O as e,bk as c}from"./frame-C3SJs8bu.js";const i=r({__name:"App",setup(s){return(m,p)=>(n(),t("main",null,[e(a,{label:"Real counter"}),e(c(o),{text:"Shared workspace component"})]))}});export{i as default};

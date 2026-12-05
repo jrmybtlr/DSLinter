@@ -1,1 +1,0 @@
-import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{c as o,o as n}from"./frame-C3SJs8bu.js";const t={};function c(r,a){return n(),o("strong",null,"Template-only Vue component")}const m=e(t,[["render",c]]);export{m as default};

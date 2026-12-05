@@ -1,1 +1,0 @@
-import{D as o}from"./DialogRoot-BL_tCQGN.js";import{d as e,z as r,bJ as t,az as s,a8 as n,bk as l,o as p,r as i}from"./frame-C3SJs8bu.js";import"./index-VdkDKm9a.js";const c=e({__name:"Dialog",setup(f){return(a,m)=>(p(),r(l(o),s(n(a.$attrs)),{default:t(()=>[i(a.$slots,"default")]),_:3},16))}});export{c as default};

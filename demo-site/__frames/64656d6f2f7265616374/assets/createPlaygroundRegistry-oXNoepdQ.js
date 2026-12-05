@@ -1,1 +1,0 @@
-import{b as s}from"./DashboardLayout-cmecbK8T.js";import{x as a,y as i}from"./ComponentInspectPane-CiqC8VwA.js";function l(e,r={}){const t=r.globKeyFromRelPath??(r.stripPrefixes?a({stripPrefixes:r.stripPrefixes}):i);return o=>s(o,e,{...r,globKeyFromRelPath:t})}function m(e,r={}){const t=l(e,r);return o=>t(o).entries}export{m as a,l as c};

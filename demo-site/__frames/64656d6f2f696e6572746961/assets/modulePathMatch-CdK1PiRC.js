@@ -1,1 +1,0 @@
-function e(e){return e.replace(/\\/g,`/`)}function t(t,n){let r=e(n.replace(/^\.\.\//,``)),i=r.startsWith(`components/`)?`src/${r}`:r;return`${e(t).replace(/\/$/,``)}/${i}`}function n(t){let n=e(t),r=n.indexOf(`src/components/`);return r===-1?null:n.slice(r)}function r(t,r){let i=e(t),a=e(r);if(i===a)return!0;let o=n(i),s=n(a);return o&&s?o===s:!1}export{t as n,r as t};

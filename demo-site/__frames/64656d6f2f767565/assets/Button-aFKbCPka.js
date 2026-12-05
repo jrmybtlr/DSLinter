@@ -1,1 +1,0 @@
-import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{c as o,r,o as n}from"./frame-C3SJs8bu.js";const c={};function s(t,a){return n(),o("button",null,[r(t.$slots,"default")])}const _=e(c,[["render",s]]);export{_ as default};

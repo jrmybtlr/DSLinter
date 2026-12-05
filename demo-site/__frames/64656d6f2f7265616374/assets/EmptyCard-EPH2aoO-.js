@@ -1,1 +1,0 @@
-import{j as e}from"./jsx-runtime-u17CrQMm.js";import{c as o}from"./utils-fQo1XpY3.js";function s({children:r,className:t}){return e.jsx("div",{className:o("rounded-md border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground",t),children:r})}export{s as EmptyCard};

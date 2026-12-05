@@ -1,1 +1,0 @@
-import{d as e,n as t}from"./frame-PofxuMHO.js";import n from"./auth-simple-layout-TVEpDPKu.js";var r=e(),i=t();function a(e){let t=(0,r.c)(4),{title:a,description:o,children:s}=e,c=a===void 0?``:a,l=o===void 0?``:o,u;return t[0]!==s||t[1]!==l||t[2]!==c?(u=(0,i.jsx)(n,{title:c,description:l,children:s}),t[0]=s,t[1]=l,t[2]=c,t[3]=u):u=t[3],u}export{a as default};

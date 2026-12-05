@@ -1,1 +1,0 @@
-import{d as e,n as t}from"./frame-PofxuMHO.js";import n from"./app-sidebar-layout-Cf2M8gOh.js";var r=e(),i=t();function a(e){let t=(0,r.c)(5),{breadcrumbs:a,children:o}=e,s;t[0]===a?s=t[1]:(s=a===void 0?[]:a,t[0]=a,t[1]=s);let c=s,l;return t[2]!==c||t[3]!==o?(l=(0,i.jsx)(n,{breadcrumbs:c,children:o}),t[2]=c,t[3]=o,t[4]=l):l=t[4],l}export{a as default};
