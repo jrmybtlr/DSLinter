@@ -128,5 +128,5 @@ it("prints generated dates and functions as code a fixture can keep", async () =
     } as never,
     "Event",
   );
-  expect(entry).toContain('startsAt: new Date("2025-06-02T09:00:00.000Z")');
+  expect(entry).toContain("startsAt: new Date(1748854800000) /* 2025-06-02T09:00:00.000Z */");
 });

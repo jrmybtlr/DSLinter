@@ -8,17 +8,36 @@ function key(name: string): string {
   return IDENTIFIER.test(name) ? name : JSON.stringify(name);
 }
 
+const UNSAFE_CHARACTERS: Record<string, string> = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "/": "\\u002F",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+
+/** A string literal escaped for embedding in generated source. */
+function stringLiteral(value: string): string {
+  return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (char) => UNSAFE_CHARACTERS[char]!);
+}
+
 /** Prints JSON-like data as a readable object literal; never emits code from the values. */
 function literal(value: unknown, depth: number): string {
   const pad = "  ".repeat(depth + 1);
   const close = "  ".repeat(depth);
   if (value === null) return "null";
   if (isSampleMarker(value)) {
-    if (value.$dslinter === "date") return `new Date(${JSON.stringify(value.value)})`;
+    if (value.$dslinter === "date") {
+      // Re-derive the timestamp so only digits and ISO separators reach the generated code.
+      const time = new Date(String(value.value)).getTime();
+      return Number.isFinite(time)
+        ? `new Date(${time}) /* ${new Date(time).toISOString()} */`
+        : "undefined";
+    }
     if (value.label) return '(item) => item?.label ?? "Example"';
     return `() => ${value.returns === undefined ? "undefined" : literal(value.returns, depth)}`;
   }
-  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "string") return stringLiteral(value);
   if (typeof value === "number") return Number.isFinite(value) ? String(value) : "0";
   if (typeof value === "boolean") return String(value);
   if (Array.isArray(value)) {
