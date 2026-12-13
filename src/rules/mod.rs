@@ -16,14 +16,14 @@ use crate::config::DslintConfig;
 use crate::css_tokens::{analyze_css_tokens, unused_css_var_findings};
 use crate::directives::apply_inline_suppressions;
 use crate::model::{
-    ConfigSnapshot, FileScan, ReportConfig, WorkspaceReport, WORKSPACE_REPORT_SCHEMA_VERSION,
-    utc_rfc3339_now,
+    utc_rfc3339_now, ConfigSnapshot, FileScan, ReportConfig, WorkspaceReport,
+    WORKSPACE_REPORT_SCHEMA_VERSION,
 };
 use crate::playground_emit::build_playground_specs;
 use crate::token_values::{ColorAllowlist, SizeScale};
 
-use config_filter::filter_code_quality_config;
 use a11y_cva::{cva_composed_dark_mode_findings, cva_skip_fragments_for_files};
+use config_filter::filter_code_quality_config;
 use dark_mode::dark_mode_contrast_findings;
 use scoring::compute_scores;
 use tokens::{
@@ -47,9 +47,7 @@ pub fn evaluate_workspace(
     }
 
     let css_tokens = analyze_css_tokens(&root, &files, &sources, config);
-    let color_allowlist = css_tokens
-        .as_ref()
-        .map(ColorAllowlist::from_css_tokens);
+    let color_allowlist = css_tokens.as_ref().map(ColorAllowlist::from_css_tokens);
     let size_scale = SizeScale::default_tailwind().extend_from_css_tokens(css_tokens.as_ref());
 
     findings.extend(hardcoded_hex_colors(
@@ -57,10 +55,7 @@ pub fn evaluate_workspace(
         &sources,
         color_allowlist.as_ref(),
     ));
-    findings.extend(inline_style_color_bypass(
-        &files,
-        color_allowlist.as_ref(),
-    ));
+    findings.extend(inline_style_color_bypass(&files, color_allowlist.as_ref()));
     findings.extend(tailwind_arbitrary_tokens(
         &files,
         &sources,
@@ -77,10 +72,7 @@ pub fn evaluate_workspace(
     let cva_skip = cva_skip_fragments_for_files(&files, &sources);
     findings.extend(cva_composed_dark_mode_findings(&files, &sources, config));
     findings.extend(dark_mode_contrast_findings(
-        &files,
-        &sources,
-        config,
-        &cva_skip,
+        &files, &sources, config, &cva_skip,
     ));
     dedupe_token_color_overlap(&mut findings);
     findings.extend(deprecated_usage(&files, config));

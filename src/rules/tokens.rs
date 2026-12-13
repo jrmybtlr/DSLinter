@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 
 use crate::config::DslintConfig;
 use crate::model::{FileScan, LintFinding, Severity};
-use crate::rules::extracts::{for_each_ast_text, for_each_class_string, for_each_source_regex, for_each_style_color_value};
+use crate::rules::extracts::{
+    for_each_ast_text, for_each_class_string, for_each_source_regex, for_each_style_color_value,
+};
 use crate::token_values::{
     find_arbitrary_utilities_in_text, find_hardcoded_colors_in_text, is_color_utility_prefix,
     is_size_utility_prefix, parse_css_color, ColorAllowlist, SizeScale,
@@ -28,9 +30,7 @@ fn tailwind_arbitrary_in_class_text(
                     path.to_path_buf(),
                     Some(line),
                     Severity::Info,
-                    format!(
-                        "Use `{suggested}` instead of arbitrary `{prefix}-[{arbitrary}]`"
-                    ),
+                    format!("Use `{suggested}` instead of arbitrary `{prefix}-[{arbitrary}]`"),
                 ));
             }
             continue;
@@ -107,7 +107,8 @@ pub fn dedupe_token_color_overlap(findings: &mut Vec<LintFinding>) {
         .collect();
     findings.retain(|f| {
         f.rule_id != "token-hardcoded-color"
-            || f.line.map_or(true, |ln| !tw_lines.contains(&(f.path.clone(), ln)))
+            || f.line
+                .map_or(true, |ln| !tw_lines.contains(&(f.path.clone(), ln)))
     });
 }
 
@@ -198,7 +199,12 @@ pub fn hardcoded_hex_colors(
     let mut out = Vec::new();
     let mut push = |path: &Path, line: u32, text: &str| {
         if hex_re().is_match(text) || text.contains("rgb(") {
-            out.extend(hex_color_findings_in_text(path, line, text, color_allowlist));
+            out.extend(hex_color_findings_in_text(
+                path,
+                line,
+                text,
+                color_allowlist,
+            ));
         }
     };
     for_each_ast_text(files, |path, line, text| push(path, line, text));
@@ -211,9 +217,7 @@ pub fn hardcoded_hex_colors(
 mod token_ast_tests {
     use super::*;
     use crate::ecma::analyze_ecma_file;
-    use crate::model::{
-        CssTokenCategory, CssTokenDefinition, CssTokenScope, CssTokenSummary,
-    };
+    use crate::model::{CssTokenCategory, CssTokenDefinition, CssTokenScope, CssTokenSummary};
     use crate::token_values::{ColorAllowlist, SizeScale};
     use std::path::Path;
 
@@ -293,12 +297,8 @@ export function Promo() {
             color_findings
         );
         let scale = SizeScale::default_tailwind();
-        let arb = tailwind_arbitrary_tokens(
-            std::slice::from_ref(&file),
-            &sources,
-            Some(&allow),
-            &scale,
-        );
+        let arb =
+            tailwind_arbitrary_tokens(std::slice::from_ref(&file), &sources, Some(&allow), &scale);
         assert!(
             arb.is_empty(),
             "theme-matching arbitrary colors should pass: {:?}",
@@ -318,8 +318,7 @@ export function Flash() {
         let mut sources = HashMap::new();
         sources.insert(path.to_path_buf(), src.to_string());
         let allow = danger_allowlist();
-        let findings =
-            hardcoded_hex_colors(std::slice::from_ref(&file), &sources, Some(&allow));
+        let findings = hardcoded_hex_colors(std::slice::from_ref(&file), &sources, Some(&allow));
         assert!(
             findings.iter().any(|f| f.message.contains("#ff0066")),
             "off-theme hex should flag: {:?}",
@@ -327,10 +326,7 @@ export function Flash() {
         );
     }
 
-    fn inline_style_findings(
-        src: &str,
-        allowlist: Option<&ColorAllowlist>,
-    ) -> Vec<LintFinding> {
+    fn inline_style_findings(src: &str, allowlist: Option<&ColorAllowlist>) -> Vec<LintFinding> {
         let path = Path::new("inline_style.tsx");
         let file = analyze_ecma_file(path, src);
         inline_style_color_bypass(std::slice::from_ref(&file), allowlist)
@@ -451,12 +447,8 @@ export function Grid() {
         let mut sources = HashMap::new();
         sources.insert(path.to_path_buf(), src.to_string());
         let scale = SizeScale::default_tailwind();
-        let findings = tailwind_arbitrary_tokens(
-            std::slice::from_ref(&file),
-            &sources,
-            None,
-            &scale,
-        );
+        let findings =
+            tailwind_arbitrary_tokens(std::slice::from_ref(&file), &sources, None, &scale);
         assert!(
             findings
                 .iter()

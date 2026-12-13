@@ -1,12 +1,11 @@
 //! DSLinter — design-system component inventory and governance signals (MVP).
 
-pub mod class_strings;
 pub mod catalog;
-mod project_aliases;
+pub mod class_strings;
 pub mod code_quality;
 pub mod config;
-pub mod cva_extract;
 pub mod css_tokens;
+pub mod cva_extract;
 pub mod directives;
 pub mod ecma;
 pub mod example_tree;
@@ -15,12 +14,13 @@ pub mod import_filter;
 pub mod lines;
 pub mod model;
 pub mod playground_emit;
+mod project_aliases;
 pub mod report;
 pub mod rules;
 pub mod scan;
 pub mod scan_pipeline;
-pub mod token_values;
 mod text_patterns;
+pub mod token_values;
 mod ts_shape_map;
 #[macro_use]
 mod util;
@@ -68,7 +68,10 @@ pub fn scan_workspace_parallel(root: &Path) -> anyhow::Result<WorkspaceReport> {
 }
 
 /// Scan `root`, using parallel file reads when the tree is large (see [`PARALLEL_SCAN_THRESHOLD`]).
-pub fn scan_workspace_auto(root: &Path, explicit_parallel: bool) -> anyhow::Result<WorkspaceReport> {
+pub fn scan_workspace_auto(
+    root: &Path,
+    explicit_parallel: bool,
+) -> anyhow::Result<WorkspaceReport> {
     let canonical = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let root = canonical.as_path();
     let (project_root, config) = config::DslintConfig::load_nearest(root)?;

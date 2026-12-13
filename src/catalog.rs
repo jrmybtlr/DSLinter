@@ -12,7 +12,8 @@ use oxc_span::SourceType;
 
 use crate::config::DslintConfig;
 use crate::model::{
-    CatalogComponent, ExampleNode, ExampleSource, FileScan, PlaygroundSpec, ProviderCandidate, UsageLocation,
+    CatalogComponent, ExampleNode, ExampleSource, FileScan, PlaygroundSpec, ProviderCandidate,
+    UsageLocation,
 };
 
 #[derive(Default)]

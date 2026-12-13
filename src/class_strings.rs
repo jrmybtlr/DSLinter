@@ -15,10 +15,7 @@ use crate::token_values::parse_style_string;
 use crate::util::regex::class_attr_re;
 
 /// Collect class-string and literal fragments from a parsed ECMA program.
-pub fn collect_ast_extracts(
-    source: &str,
-    program: &Program<'_>,
-) -> AstExtracts {
+pub fn collect_ast_extracts(source: &str, program: &Program<'_>) -> AstExtracts {
     let newlines = crate::lines::newline_offsets(source);
     let mut v = ExtractVisitor {
         newlines: &newlines,
@@ -67,11 +64,9 @@ impl<'nl> ExtractVisitor<'nl> {
         if text.is_empty() {
             return;
         }
-        self.extracts.class_strings.push(ClassStringFragment {
-            line,
-            text,
-            kind,
-        });
+        self.extracts
+            .class_strings
+            .push(ClassStringFragment { line, text, kind });
     }
 
     fn push_literal(&mut self, line: u32, value: String) {
@@ -133,11 +128,7 @@ impl<'nl> ExtractVisitor<'nl> {
                     for quasi in &tpl.quasis {
                         let text = quasi.value.raw.as_str();
                         if !text.is_empty() {
-                            self.push_class(
-                                line,
-                                text.to_string(),
-                                ClassStringKind::ClassHelper,
-                            );
+                            self.push_class(line, text.to_string(), ClassStringKind::ClassHelper);
                         }
                     }
                 }

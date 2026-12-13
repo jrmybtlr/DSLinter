@@ -216,7 +216,10 @@ impl FileScan {
     }
 
     pub fn unsupported_ext(path: PathBuf, ext: &str) -> Self {
-        Self::with_errors(path, vec![format!("dslinter: unsupported extension `{ext}`")])
+        Self::with_errors(
+            path,
+            vec![format!("dslinter: unsupported extension `{ext}`")],
+        )
     }
 }
 

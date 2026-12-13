@@ -114,13 +114,7 @@ pub fn run_cli(mut args: Vec<String>) -> i32 {
             return 1;
         }
 
-        return match watch::run_watch(
-            &root,
-            cli.parallel,
-            output,
-            cli.serve,
-            dashboard_static,
-        ) {
+        return match watch::run_watch(&root, cli.parallel, output, cli.serve, dashboard_static) {
             Ok(()) => 0,
             Err(e) => {
                 eprintln!("{e:#}");

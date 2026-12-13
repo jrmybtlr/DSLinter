@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use oxc_ast::ast::{
     Declaration, ExportNamedDeclaration, FormalParameters, Program, PropertyKey, Statement,
-    TSLiteral, TSInterfaceBody, TSSignature, TSType, TSTypeLiteral, TSTypeName, TSTypeReference,
+    TSInterfaceBody, TSLiteral, TSSignature, TSType, TSTypeLiteral, TSTypeName, TSTypeReference,
 };
 
 /// Map type name → unique property keys from object literals / interfaces / aliases (declaration order).
@@ -32,13 +32,7 @@ pub fn collect_ts_prop_shape_map<'a>(program: &'a Program<'a>) -> HashMap<String
     all_syms.dedup();
 
     for sym in all_syms {
-        let _ = shape_for_symbol(
-            &sym,
-            &alias_rhs,
-            &interface_keys,
-            &mut memo,
-            &mut stack,
-        );
+        let _ = shape_for_symbol(&sym, &alias_rhs, &interface_keys, &mut memo, &mut stack);
     }
 
     memo
@@ -86,13 +80,7 @@ pub fn collect_ts_prop_options_map(
     all_syms.dedup();
 
     for sym in all_syms {
-        let _ = options_for_symbol(
-            &sym,
-            &alias_rhs,
-            &interface_options,
-            &mut memo,
-            &mut stack,
-        );
+        let _ = options_for_symbol(&sym, &alias_rhs, &interface_options, &mut memo, &mut stack);
     }
 
     memo
@@ -121,10 +109,7 @@ pub fn children_from_first_param_type_annotation(params: &FormalParameters<'_>) 
 fn type_accepts_children(ty: &TSType<'_>) -> bool {
     let ty = ty.without_parenthesized();
     match ty {
-        TSType::TSIntersectionType(i) => i
-            .types
-            .iter()
-            .any(|t| type_accepts_children(t)),
+        TSType::TSIntersectionType(i) => i.types.iter().any(|t| type_accepts_children(t)),
         TSType::TSUnionType(u) => u.types.iter().any(|t| type_accepts_children(t)),
         TSType::TSTypeReference(r) => component_props_accepts_children(r),
         _ => false,
@@ -578,10 +563,7 @@ fn finite_string_union(ty: &TSType<'_>) -> Option<Vec<String>> {
             let mut seen = HashSet::new();
             for t in &u.types {
                 let t = t.without_parenthesized();
-                if matches!(
-                    t,
-                    TSType::TSUndefinedKeyword(_) | TSType::TSNullKeyword(_)
-                ) {
+                if matches!(t, TSType::TSUndefinedKeyword(_) | TSType::TSNullKeyword(_)) {
                     continue;
                 }
                 let part = finite_string_union(t)?;

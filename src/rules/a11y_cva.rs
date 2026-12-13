@@ -56,7 +56,9 @@ fn merge_cva_classes(binding: &CvaBinding, combo: &BTreeMap<String, String>) -> 
     parts.join(" ")
 }
 
-fn enumerate_combinations(options: &BTreeMap<String, Vec<String>>) -> Vec<BTreeMap<String, String>> {
+fn enumerate_combinations(
+    options: &BTreeMap<String, Vec<String>>,
+) -> Vec<BTreeMap<String, String>> {
     let axis_keys: Vec<String> = options.keys().cloned().collect();
     if axis_keys.is_empty() {
         return Vec::new();
@@ -72,13 +74,7 @@ fn enumerate_combinations(options: &BTreeMap<String, Vec<String>>) -> Vec<BTreeM
     }
 
     let mut combinations = Vec::new();
-    walk_combo(
-        0,
-        BTreeMap::new(),
-        &mut combinations,
-        &axis_keys,
-        options,
-    );
+    walk_combo(0, BTreeMap::new(), &mut combinations, &axis_keys, options);
     let _ = total;
     combinations
 }
@@ -109,7 +105,9 @@ fn walk_combo(
 
 fn collect_cva_bindings_for_source(src: &str) -> HashMap<String, CvaBinding> {
     let allocator = Allocator::default();
-    let program = Parser::new(&allocator, src, SourceType::tsx()).parse().program;
+    let program = Parser::new(&allocator, src, SourceType::tsx())
+        .parse()
+        .program;
     cva_extract::collect_cva_bindings(&program)
 }
 
@@ -245,10 +243,7 @@ function Chip({ variant }: VariantProps<typeof chipVariants>) {
     fn variant_matrix_respects_cap() {
         let mut options = BTreeMap::new();
         for axis in ["a", "b", "c"] {
-            options.insert(
-                axis.to_string(),
-                (0..10).map(|i| i.to_string()).collect(),
-            );
+            options.insert(axis.to_string(), (0..10).map(|i| i.to_string()).collect());
         }
         let combos = enumerate_combinations(&options);
         assert!(combos.len() <= VARIANT_MATRIX_CAP);

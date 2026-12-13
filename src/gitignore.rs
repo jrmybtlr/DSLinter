@@ -136,11 +136,7 @@ fn gitignore_line_to_globs(pat: &str) -> Vec<String> {
     }
 
     // Plain name like `node_modules`: match file path segment and tree
-    if !dir_only
-        && !body.contains('*')
-        && !body.contains('?')
-        && !base.contains("/**")
-    {
+    if !dir_only && !body.contains('*') && !body.contains('?') && !base.contains("/**") {
         return vec![base.clone(), format!("{}/**", base)];
     }
 

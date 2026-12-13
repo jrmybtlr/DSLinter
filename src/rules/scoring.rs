@@ -5,7 +5,9 @@ use std::path::PathBuf;
 
 use crate::config::DslintConfig;
 use crate::css_tokens::token_adoption_from_css;
-use crate::model::{CssTokenSummary, DuplicateComponent, FileScan, GovernanceScores, LintFinding, Severity};
+use crate::model::{
+    CssTokenSummary, DuplicateComponent, FileScan, GovernanceScores, LintFinding, Severity,
+};
 use crate::rules::config_filter::is_code_quality_rule;
 
 fn a11y_penalty(findings: &[LintFinding]) -> i32 {
@@ -42,7 +44,10 @@ fn token_adoption_pct(
         let Some(text) = sources.get(&file.path) else {
             continue;
         };
-        let has_token = config.known_tokens.iter().any(|t| text.contains(t.as_str()));
+        let has_token = config
+            .known_tokens
+            .iter()
+            .any(|t| text.contains(t.as_str()));
         if has_token {
             hits += 1;
         }
@@ -105,7 +110,13 @@ mod tests {
     use std::path::PathBuf;
 
     fn finding(severity: Severity) -> LintFinding {
-        LintFinding::new("a11y-test", PathBuf::from("x.tsx"), Some(1), severity, "msg")
+        LintFinding::new(
+            "a11y-test",
+            PathBuf::from("x.tsx"),
+            Some(1),
+            severity,
+            "msg",
+        )
     }
 
     #[test]
@@ -115,7 +126,14 @@ mod tests {
             finding(Severity::Warning),
             finding(Severity::Info),
         ];
-        let scores = compute_scores(&findings, &[], &[], &DslintConfig::default(), &HashMap::new(), None);
+        let scores = compute_scores(
+            &findings,
+            &[],
+            &[],
+            &DslintConfig::default(),
+            &HashMap::new(),
+            None,
+        );
         assert_eq!(scores.accessibility, 100 - (6 + 4 + 2));
     }
 
@@ -128,7 +146,14 @@ mod tests {
             Severity::Warning,
             "msg",
         )];
-        let scores = compute_scores(&findings, &[], &[], &DslintConfig::default(), &HashMap::new(), None);
+        let scores = compute_scores(
+            &findings,
+            &[],
+            &[],
+            &DslintConfig::default(),
+            &HashMap::new(),
+            None,
+        );
         assert_eq!(scores.accessibility, 100);
     }
 }

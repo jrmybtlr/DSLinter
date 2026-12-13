@@ -81,9 +81,8 @@ pub fn run_watch(
 
     // Ensure output directory exists.
     if let Some(parent) = output.parent() {
-        fs::create_dir_all(parent).with_context(|| {
-            format!("failed to create output directory {}", parent.display())
-        })?;
+        fs::create_dir_all(parent)
+            .with_context(|| format!("failed to create output directory {}", parent.display()))?;
     }
     write_atomic(&output, &json)?;
     let json = enrich_report_json_if_configured(&output, &project_root, json);
@@ -119,19 +118,27 @@ pub fn run_watch(
     // Build initial mtime snapshot.
     let mut mtimes: HashMap<PathBuf, SystemTime> = paths
         .iter()
-        .filter_map(|p| fs::metadata(p).ok().and_then(|m| m.modified().ok()).map(|t| (p.clone(), t)))
+        .filter_map(|p| {
+            fs::metadata(p)
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .map(|t| (p.clone(), t))
+        })
         .collect();
 
     if !quiet_logs() {
-        eprintln!("dslinter: watching {} (poll every {POLL_MS} ms) …", root.display());
+        eprintln!(
+            "dslinter: watching {} (poll every {POLL_MS} ms) …",
+            root.display()
+        );
     }
 
     loop {
         thread::sleep(Duration::from_millis(POLL_MS));
 
         // Re-collect the file list to detect new/deleted files.
-        let current_paths =
-            match crate::scan::collect_component_files(root, &project_root, &config) {
+        let current_paths = match crate::scan::collect_component_files(root, &project_root, &config)
+        {
             Ok(p) => p,
             Err(_) => continue,
         };
@@ -227,7 +234,9 @@ fn enrich_report_json_if_configured(
     let Some(script) = std::env::var("DSLINTER_ENRICH_SCRIPT").ok() else {
         return fallback;
     };
-    if script.is_empty() { return fallback; }
+    if script.is_empty() {
+        return fallback;
+    }
     let node = std::env::var("DSLINTER_NODE").unwrap_or_else(|_| "node".to_string());
     let enrich_root = std::env::var("DSLINTER_PROJECT_ROOT")
         .ok()
@@ -271,9 +280,7 @@ fn enrich_report_json_if_configured(
 /// processes from colliding on the same temp file.
 pub(crate) fn write_atomic(path: &Path, content: &str) -> anyhow::Result<()> {
     let pid = std::process::id();
-    let tmp = path.with_file_name(format!(
-        ".dslinter-{pid}.tmp",
-    ));
+    let tmp = path.with_file_name(format!(".dslinter-{pid}.tmp",));
     fs::write(&tmp, content).with_context(|| format!("write {}", tmp.display()))?;
 
     #[cfg(windows)]
@@ -289,7 +296,8 @@ pub(crate) fn write_atomic(path: &Path, content: &str) -> anyhow::Result<()> {
             .with_context(|| format!("remove {}", path.display()))?;
     }
 
-    fs::rename(&tmp, path).with_context(|| format!("rename {} to {}", tmp.display(), path.display()))?;
+    fs::rename(&tmp, path)
+        .with_context(|| format!("rename {} to {}", tmp.display(), path.display()))?;
     Ok(())
 }
 
@@ -301,10 +309,7 @@ fn run_http_server(
     version: Arc<AtomicU64>,
     dashboard_static: Option<PathBuf>,
 ) -> anyhow::Result<()> {
-    let static_root = dashboard_static.map(|p| {
-        p.canonicalize()
-            .unwrap_or(p)
-    });
+    let static_root = dashboard_static.map(|p| p.canonicalize().unwrap_or(p));
     let listener = TcpListener::bind(format!("127.0.0.1:{port}"))
         .with_context(|| format!("bind 127.0.0.1:{port}"))?;
     let sse_count = Arc::new(AtomicUsize::new(0));
