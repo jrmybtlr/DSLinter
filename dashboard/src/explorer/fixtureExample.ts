@@ -4,7 +4,6 @@ import { isSampleMarker } from "./sampleValues";
 const SKIPPED_KINDS = new Set(["function", "node", "icon"]);
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
-
 const UNSAFE_CHARACTERS: Record<string, string> = {
   "<": "\\u003C",
   ">": "\\u003E",
@@ -20,19 +19,6 @@ function stringLiteral(value: string): string {
 
 function key(name: string): string {
   return IDENTIFIER.test(name) ? name : stringLiteral(name);
-}
-
-const UNSAFE_CHARACTERS: Record<string, string> = {
-  "<": "\\u003C",
-  ">": "\\u003E",
-  "/": "\\u002F",
-  "\u2028": "\\u2028",
-  "\u2029": "\\u2029",
-};
-
-/** A string literal escaped for embedding in generated source. */
-function stringLiteral(value: string): string {
-  return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (char) => UNSAFE_CHARACTERS[char]!);
 }
 
 /** Prints JSON-like data as a readable object literal; never emits code from the values. */
