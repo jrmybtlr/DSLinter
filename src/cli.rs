@@ -10,7 +10,7 @@ use crate::watch;
 #[derive(Parser)]
 #[command(
     name = "dslinter",
-    version,
+    version = env!("DSLINTER_VERSION"),
     about = "DSLinter — design system linting & component governance (MVP)",
     after_help = "Long-running dev with Vite is provided by the npm `dslinter` CLI (default locally).\n\
 Use --watch or --serve for watch + JSON file without Vite.\n\
@@ -114,13 +114,7 @@ pub fn run_cli(mut args: Vec<String>) -> i32 {
             return 1;
         }
 
-        return match watch::run_watch(
-            &root,
-            cli.parallel,
-            output,
-            cli.serve,
-            dashboard_static,
-        ) {
+        return match watch::run_watch(&root, cli.parallel, output, cli.serve, dashboard_static) {
             Ok(()) => 0,
             Err(e) => {
                 eprintln!("{e:#}");

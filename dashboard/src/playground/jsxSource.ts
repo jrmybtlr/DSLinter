@@ -5,7 +5,7 @@
  * single-expression callbacks emitted by `definePlayground({ kit })`.
  */
 
-export const MAX_KIT_SOURCE_LENGTH = 64_000;
+const MAX_KIT_SOURCE_LENGTH = 64_000;
 
 /** `fn.toString()`, bounded so pathological sources cannot stall inference. */
 export function kitSource(fn: Function): string {
@@ -13,11 +13,11 @@ export function kitSource(fn: Function): string {
   return source.length > MAX_KIT_SOURCE_LENGTH ? source.slice(0, MAX_KIT_SOURCE_LENGTH) : source;
 }
 
-export function isIdentStart(ch: string): boolean {
+function isIdentStart(ch: string): boolean {
   return /[A-Za-z_$]/.test(ch);
 }
 
-export function isIdentPart(ch: string): boolean {
+function isIdentPart(ch: string): boolean {
   return /[\w$]/.test(ch);
 }
 

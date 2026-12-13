@@ -42,7 +42,7 @@ function normalizedComponentName(value: string): string {
 }
 
 /** Group playable definitions by scanner `rel_path`. */
-export function groupPlayableDefinitionsByFile(
+function groupPlayableDefinitionsByFile(
   report: WorkspaceReport,
 ): Map<string, Map<string, ComponentDefinition>> {
   const byFile = new Map<string, Map<string, ComponentDefinition>>();

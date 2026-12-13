@@ -2,7 +2,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::lazy_regex;
 use crate::model::{CssTokenCategory, CssTokenSummary};
 
 lazy_regex!(css_var_ref_re, r"var\(\s*(--[a-zA-Z0-9][a-zA-Z0-9_-]*)");
@@ -139,16 +138,13 @@ pub fn normalize_hex(raw: &str) -> Option<String> {
         3 => {
             let chars: Vec<char> = s.chars().collect();
             if chars.iter().all(|c| c.is_ascii_hexdigit()) {
-                Some(format!(
-                    "#{}{}{}{}{}{}",
-                    chars[0],
-                    chars[0],
-                    chars[1],
-                    chars[1],
-                    chars[2],
-                    chars[2]
+                Some(
+                    format!(
+                        "#{}{}{}{}{}{}",
+                        chars[0], chars[0], chars[1], chars[1], chars[2], chars[2]
+                    )
+                    .to_ascii_lowercase(),
                 )
-                .to_ascii_lowercase())
             } else {
                 None
             }
@@ -436,7 +432,10 @@ mod tests {
             unused_tokens: vec![],
         };
         let scale = SizeScale::default_tailwind().extend_from_css_tokens(Some(&summary));
-        assert_eq!(scale.match_size_utility("w", "80px").as_deref(), Some("w-20"));
+        assert_eq!(
+            scale.match_size_utility("w", "80px").as_deref(),
+            Some("w-20")
+        );
         assert_eq!(
             scale.match_size_utility("w", "2rem").as_deref(),
             Some("w-layout-lg")

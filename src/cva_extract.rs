@@ -237,10 +237,7 @@ pub fn prop_options_from_params(
     let Some(cva) = cva_bindings.get(&binding_name) else {
         return (BTreeMap::new(), BTreeMap::new());
     };
-    (
-        cva.variant_options.clone(),
-        cva.default_variants.clone(),
-    )
+    (cva.variant_options.clone(), cva.default_variants.clone())
 }
 
 fn cva_binding_from_type(ty: &TSType<'_>) -> Option<String> {
@@ -263,9 +260,7 @@ fn variant_props_binding_from_type(ty: &TSType<'_>) -> Option<String> {
     let TSType::TSTypeReference(r) = ty else {
         return None;
     };
-    let Some(root) = type_reference_root_name(&r.type_name) else {
-        return None;
-    };
+    let root = type_reference_root_name(&r.type_name)?;
     if root != "VariantProps" {
         return None;
     }
@@ -318,7 +313,10 @@ export function Placeholder() { return null; }
         assert_eq!(variant_opts, &["default", "destructive", "outline"]);
         let size_opts = cva.variant_options.get("size").unwrap();
         assert_eq!(size_opts, &["default", "sm", "lg"]);
-        assert_eq!(cva.default_variants.get("variant").map(String::as_str), Some("default"));
+        assert_eq!(
+            cva.default_variants.get("variant").map(String::as_str),
+            Some("default")
+        );
         assert_eq!(cva.base_classes, "base");
         assert_eq!(
             cva.variant_classes
@@ -357,11 +355,17 @@ function Button({ variant, size }: VariantProps<typeof buttonVariants>) {
 }
 "#;
         let scan = analyze_ecma_file(&PathBuf::from("button.tsx"), src);
-        let btn = scan.definitions.iter().find(|d| d.name == "Button").expect("Button");
+        let btn = scan
+            .definitions
+            .iter()
+            .find(|d| d.name == "Button")
+            .expect("Button");
         assert!(btn.declared_prop_options.contains_key("variant"));
         assert!(btn.declared_prop_options.contains_key("size"));
         assert_eq!(
-            btn.declared_prop_defaults.get("variant").map(String::as_str),
+            btn.declared_prop_defaults
+                .get("variant")
+                .map(String::as_str),
             Some("default")
         );
     }
@@ -445,7 +449,9 @@ function Button({
         use oxc_parser::Parser;
         use oxc_span::SourceType;
         let allocator = Allocator::default();
-        let program = Parser::new(&allocator, src, SourceType::tsx()).parse().program;
+        let program = Parser::new(&allocator, src, SourceType::tsx())
+            .parse()
+            .program;
         collect_cva_bindings(&program)
     }
 }

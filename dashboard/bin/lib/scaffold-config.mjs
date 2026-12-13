@@ -59,7 +59,7 @@ function pickPlaygroundGroupPrefix(targetDir, layout, includeDirs) {
  * @param {string} relPath
  * @returns {string | null}
  */
-export function resolvePathOnDisk(targetDir, relPath) {
+function resolvePathOnDisk(targetDir, relPath) {
   const parts = relPath.split("/").filter(Boolean);
   let current = targetDir;
   const resolved = [];
@@ -138,15 +138,6 @@ function buildStarterConfig(targetDir, layout) {
         }
       : {}),
   };
-}
-
-/**
- * @param {string} targetDir
- * @returns {{ exists: boolean; path: string | null }}
- */
-export function assessDslintConfig(targetDir) {
-  const existing = findDslintConfigPath(resolve(targetDir));
-  return { exists: Boolean(existing), path: existing };
 }
 
 /**

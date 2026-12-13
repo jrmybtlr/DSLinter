@@ -4,21 +4,24 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::config::DslintConfig;
-use crate::lazy_regex;
 use crate::model::{
-    CssTokenCategory, CssTokenDefinition, CssTokenScope, CssTokenSummary, CssTokenUsage,
-    FileScan, LintFinding, Severity, UsageLocation,
+    CssTokenCategory, CssTokenDefinition, CssTokenScope, CssTokenSummary, CssTokenUsage, FileScan,
+    LintFinding, Severity, UsageLocation,
 };
 use crate::scan::collect_css_files;
 
-lazy_regex!(css_var_def_re, r"(--[a-zA-Z0-9][a-zA-Z0-9_-]*)\s*:\s*([^;]+);");
+lazy_regex!(
+    css_var_def_re,
+    r"(--[a-zA-Z0-9][a-zA-Z0-9_-]*)\s*:\s*([^;]+);"
+);
 lazy_regex!(css_var_use_re, r"var\(\s*(--[a-zA-Z0-9][a-zA-Z0-9_-]*)");
-lazy_regex!(css_import_re, r#"@import\s+(?:url\()?['"]?([^'")\s;]+)['"]?\)?"#);
+lazy_regex!(
+    css_import_re,
+    r#"@import\s+(?:url\()?['"]?([^'")\s;]+)['"]?\)?"#
+);
 
 fn is_framework_noise(name: &str) -> bool {
-    name.starts_with("--tw-")
-        || name.starts_with("--radix-")
-        || name.starts_with("--animate-")
+    name.starts_with("--tw-") || name.starts_with("--radix-") || name.starts_with("--animate-")
 }
 
 fn is_component_local_noise(name: &str, scope: CssTokenScope) -> bool {
@@ -56,9 +59,7 @@ pub fn load_css_sources(root: &Path, entry_paths: &[PathBuf]) -> HashMap<PathBuf
         if is_node_modules_path(&path) {
             continue;
         }
-        let canonical = path
-            .canonicalize()
-            .unwrap_or_else(|_| path.clone());
+        let canonical = path.canonicalize().unwrap_or_else(|_| path.clone());
         if !visited.insert(canonical.clone()) {
             continue;
         }
@@ -70,9 +71,7 @@ pub fn load_css_sources(root: &Path, entry_paths: &[PathBuf]) -> HashMap<PathBuf
                 if is_node_modules_path(&resolved) {
                     continue;
                 }
-                let resolved_canon = resolved
-                    .canonicalize()
-                    .unwrap_or_else(|_| resolved.clone());
+                let resolved_canon = resolved.canonicalize().unwrap_or_else(|_| resolved.clone());
                 if !visited.contains(&resolved_canon) {
                     queue.push(resolved);
                 }
@@ -158,14 +157,12 @@ fn resolve_monorepo_dslinter_styles(anchors: &[&Path], rest: &str) -> Option<Pat
         }) {
             return Some(path);
         }
-        if let Some(path) = find_file_in_ancestors(anchor, |base| base.join("dashboard").join(rest)) {
+        if let Some(path) = find_file_in_ancestors(anchor, |base| base.join("dashboard").join(rest))
+        {
             return Some(path);
         }
         if let Some(path) = find_file_in_ancestors(anchor, |base| {
-            base.join("dashboard")
-                .join("src")
-                .join("styles")
-                .join(rest)
+            base.join("dashboard").join("src").join("styles").join(rest)
         }) {
             return Some(path);
         }
@@ -290,7 +287,10 @@ fn parse_definitions(_path: &Path, content: &str) -> Vec<RawDefinition> {
         }
 
         for cap in css_var_def_re().captures_iter(line) {
-            let name = cap.get(1).map(|m| m.as_str().to_string()).unwrap_or_default();
+            let name = cap
+                .get(1)
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default();
             let value = cap
                 .get(2)
                 .map(|m| m.as_str().trim().to_string())
@@ -465,15 +465,12 @@ pub fn analyze_css_tokens(
         if !def_names.contains(&name) {
             return;
         }
-        usage_map
-            .entry(name)
-            .or_default()
-            .push(UsageLocation {
-                path: path.to_path_buf(),
-                line,
-                props: Vec::new(),
-                prop_values: BTreeMap::new(),
-            });
+        usage_map.entry(name).or_default().push(UsageLocation {
+            path: path.to_path_buf(),
+            line,
+            props: Vec::new(),
+            prop_values: BTreeMap::new(),
+        });
     };
 
     // var(--*) in all component + CSS sources
@@ -555,8 +552,7 @@ pub fn analyze_css_tokens(
     let unused_tokens: Vec<String> = definitions
         .iter()
         .filter(|d| {
-            matches!(d.scope, CssTokenScope::Theme | CssTokenScope::Root)
-                && !used.contains(&d.name)
+            matches!(d.scope, CssTokenScope::Theme | CssTokenScope::Root) && !used.contains(&d.name)
         })
         .map(|d| d.name.clone())
         .collect();
@@ -737,7 +733,11 @@ mod tests {
             ":root { --color-main: #111; } .a { color: var(--color-main); }",
         )
         .unwrap();
-        std::fs::write(root.join("styles/other.css"), ":root { --color-other: #222; }").unwrap();
+        std::fs::write(
+            root.join("styles/other.css"),
+            ":root { --color-other: #222; }",
+        )
+        .unwrap();
 
         let config = DslintConfig {
             css_entrypoints: vec!["styles/main.css".into()],
@@ -756,9 +756,16 @@ mod tests {
     fn skips_node_modules_css_imports() {
         let tmp = tempdir().unwrap();
         let root = tmp.path();
-        let nm = root.join("node_modules").join("tailwindcss").join("index.css");
+        let nm = root
+            .join("node_modules")
+            .join("tailwindcss")
+            .join("index.css");
         std::fs::create_dir_all(nm.parent().unwrap()).unwrap();
-        std::fs::write(&nm, ":root { --color-huge: red; color: var(--color-huge); }").unwrap();
+        std::fs::write(
+            &nm,
+            ":root { --color-huge: red; color: var(--color-huge); }",
+        )
+        .unwrap();
         std::fs::write(
             root.join("app.css"),
             "@import 'tailwindcss';\n:root { --color-app: blue; }",

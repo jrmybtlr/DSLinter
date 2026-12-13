@@ -5,9 +5,9 @@ import { hideComponentInDslintConfig } from "../bin/lib/config-hide-component.mj
 import { openFileInEditor } from "./openFileInEditor.mjs";
 import { loadConfigFromFile } from "vite";
 import type { Plugin, UserConfig } from "vite";
-import { resolveServePort } from "../shared/servePort.ts";
-import { REPORT_URL_PATH } from "../shared/paths.ts";
-import { resolveReportFilePath } from "../shared/reportPath.ts";
+import { resolveServePort } from "../bin/lib/constants.mjs";
+import { REPORT_URL_PATH } from "../bin/lib/paths.mjs";
+import { resolveReportFilePath } from "./reportPath.ts";
 import { collectScanModuleRelPaths, embedGlobKeyFromRelPath } from "./collectScanModules.ts";
 import {
   buildEmbedIndexCss,

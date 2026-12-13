@@ -10,10 +10,7 @@ use crate::model::FileScan;
 use crate::token_values::is_style_color_property;
 use crate::util::regex::{class_attr_re, class_helper_attr_re, quoted_literal_re};
 
-pub fn for_each_ast_text(
-    files: &[FileScan],
-    mut f: impl FnMut(&Path, u32, &str),
-) {
+pub fn for_each_ast_text(files: &[FileScan], mut f: impl FnMut(&Path, u32, &str)) {
     for file in files {
         if file.ast_extracts.is_empty() {
             continue;
@@ -28,10 +25,7 @@ pub fn for_each_ast_text(
 }
 
 /// Inline style values on color properties (`color`, `backgroundColor`, …).
-pub fn for_each_style_color_value(
-    files: &[FileScan],
-    mut f: impl FnMut(&Path, u32, &str),
-) {
+pub fn for_each_style_color_value(files: &[FileScan], mut f: impl FnMut(&Path, u32, &str)) {
     for file in files {
         for style in &file.ast_extracts.style_values {
             if is_style_color_property(&style.property) {
@@ -56,11 +50,7 @@ pub fn for_each_source_regex(
         };
         let newlines = newline_offsets(text);
         for m in re().find_iter(text) {
-            f(
-                &file.path,
-                line_of_offset(&newlines, m.start()),
-                m.as_str(),
-            );
+            f(&file.path, line_of_offset(&newlines, m.start()), m.as_str());
         }
     }
 }
@@ -89,11 +79,7 @@ pub fn for_each_class_string(
                 continue;
             };
             let classes = caps.get(1).map(|m| m.as_str()).unwrap_or("");
-            f(
-                &file.path,
-                line_of_offset(&newlines, full.start()),
-                classes,
-            );
+            f(&file.path, line_of_offset(&newlines, full.start()), classes);
         }
         for caps in helper_re.captures_iter(text) {
             let Some(full) = caps.get(0) else {

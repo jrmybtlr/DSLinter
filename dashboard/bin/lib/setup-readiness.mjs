@@ -6,12 +6,10 @@ import {
   findDslintConfigPath,
   writeDslintConfig,
 } from "./scaffold-config.mjs";
-import { resolveProjectRoot } from "./resolve-project.mjs";
 import { readEnv } from "./env.mjs";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { confirmYesNo, isInteractiveTTY } from "./prompt.mjs";
-import { defaultReportPath } from "./project-root.mjs";
 
 /**
  * @typedef {"missing_config" | "missing_public"} SetupIssueKind
@@ -141,20 +139,4 @@ export async function ensureMinimalSetup(opts) {
   }
 
   return { applied, skipped: false };
-}
-
-/**
- * Convenience: assess using default report path for a scan root.
- * @param {string} scanPath
- * @param {{ yes?: boolean }} [opts]
- */
-export async function ensureMinimalSetupForScan(scanPath, opts = {}) {
-  const scanAbs = resolve(scanPath);
-  const reportPath = defaultReportPath(scanAbs, null);
-  const targetDir = resolveProjectRoot(scanAbs);
-  return ensureMinimalSetup({
-    targetDir,
-    reportPath,
-    yes: opts.yes,
-  });
 }

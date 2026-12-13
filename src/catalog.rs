@@ -12,7 +12,8 @@ use oxc_span::SourceType;
 
 use crate::config::DslintConfig;
 use crate::model::{
-    CatalogComponent, ExampleNode, ExampleSource, FileScan, PlaygroundSpec, ProviderCandidate, UsageLocation,
+    CatalogComponent, ExampleNode, ExampleSource, FileScan, PlaygroundSpec, ProviderCandidate,
+    UsageLocation,
 };
 
 #[derive(Default)]
@@ -36,11 +37,14 @@ fn primitive_framework(source: &str) -> Option<&'static str> {
     }
 }
 
+lazy_regex!(vue_script_re, r"(?s)<script\b[^>]*>(.*?)</script>");
+lazy_regex!(jsonc_trailing_comma_re, r",\s*([}\]])");
+
 fn module_info(path: &Path, source: &str) -> Module {
     let mut info = Module::default();
     let source = if path.extension().is_some_and(|e| e == "vue") {
-        let re = regex::Regex::new(r"(?s)<script\b[^>]*>(.*?)</script>").expect("script regex");
-        re.captures_iter(source)
+        vue_script_re()
+            .captures_iter(source)
             .filter_map(|c| c.get(1))
             .map(|m| m.as_str())
             .collect::<Vec<_>>()
@@ -368,8 +372,7 @@ pub(crate) fn read_json(path: &Path) -> Option<serde_json::Value> {
             text.replace_range(start..end, &" ".repeat(end - start));
         }
     }
-    let trailing = regex::Regex::new(r",\s*([}\]])").expect("JSONC regex");
-    serde_json::from_str(&trailing.replace_all(&text, "$1")).ok()
+    serde_json::from_str(&jsonc_trailing_comma_re().replace_all(&text, "$1")).ok()
 }
 
 fn tree_cost(tree: &ExampleNode, bindings: &BTreeMap<String, String>) -> (usize, usize) {

@@ -14,7 +14,7 @@
     "lint": "oxlint --ignore-pattern \"**/dist/**\" --ignore-pattern \"**/dashboard-dist/**\" demo/react demo/inertia demo/vue demo/shared dashboard",
     "lint:fix": "oxlint --fix --ignore-pattern \"**/dist/**\" --ignore-pattern \"**/dashboard-dist/**\" demo/react demo/inertia demo/vue demo/shared dashboard",
     "build:napi": "pnpm --filter dslinter run build:napi",
-    "test": "cargo test && pnpm run build:napi && pnpm run lint && pnpm --filter dslinter test && node dashboard/bin/dslinter.mjs --version && pnpm --filter dslinter-demo run build:check && pnpm --filter dslinter-vue-demo run build",
+    "test": "cargo test && pnpm run build:napi && pnpm run lint && pnpm --filter dslinter-demo run dslinter:report && pnpm --filter dslinter test && node dashboard/bin/dslinter.mjs --version && pnpm --filter dslinter-demo run build:check && pnpm --filter dslinter-vue-demo run build",
     "release:major": "node scripts/release.mjs --major",
     "release:minor": "node scripts/release.mjs --minor",
     "release:patch": "node scripts/release.mjs --patch",

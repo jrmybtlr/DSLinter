@@ -23,22 +23,25 @@ fn demo_workspace_has_inventory_and_rules() {
     );
     // Token-aware rules: theme-matching danger red should not be flagged; off-theme hex should.
     assert!(
-        !report.findings.iter().any(|f| {
-            f.rule_id == "token-hardcoded-color" && f.message.contains("#dc2626")
-        }),
+        !report
+            .findings
+            .iter()
+            .any(|f| { f.rule_id == "token-hardcoded-color" && f.message.contains("#dc2626") }),
         "PromoBanner danger color matches --color-danger and should pass"
     );
     assert!(
-        report.findings.iter().any(|f| {
-            f.rule_id == "token-hardcoded-color" && f.message.contains("#ff0066")
-        }),
+        report
+            .findings
+            .iter()
+            .any(|f| { f.rule_id == "token-hardcoded-color" && f.message.contains("#ff0066") }),
         "FlashBanner off-theme hex should still flag"
     );
     // Custom non-scale spacing should not trigger arbitrary size findings.
     assert!(
-        !report.findings.iter().any(|f| {
-            f.rule_id == "token-tailwind-arbitrary" && f.message.contains("13px")
-        }),
+        !report
+            .findings
+            .iter()
+            .any(|f| { f.rule_id == "token-tailwind-arbitrary" && f.message.contains("13px") }),
         "ChaosGrid gap-[13px] is a custom size and should pass"
     );
 }

@@ -43,7 +43,9 @@ pub fn rollup_usage(files: &[FileScan]) -> Vec<UsageSummary> {
             continue;
         }
         for u in &file.usages {
-            let entry = acc.entry(u.component.clone()).or_insert_with(ComponentAccumulator::new);
+            let entry = acc
+                .entry(u.component.clone())
+                .or_insert_with(ComponentAccumulator::new);
 
             *entry.files_map.entry(file.path.clone()).or_insert(0) += 1;
             entry.max_props = entry.max_props.max(u.props.len());
@@ -78,7 +80,8 @@ pub fn rollup_usage(files: &[FileScan]) -> Vec<UsageSummary> {
             let mut paths: Vec<PathBuf> = a.files_map.keys().cloned().collect();
             paths.sort();
             let reference_count: u32 = a.files_map.values().sum();
-            a.locs.sort_by(|x, y| x.path.cmp(&y.path).then_with(|| x.line.cmp(&y.line)));
+            a.locs
+                .sort_by(|x, y| x.path.cmp(&y.path).then_with(|| x.line.cmp(&y.line)));
             UsageSummary {
                 component,
                 reference_count,
@@ -216,7 +219,10 @@ pub fn unused_props_findings(
     keys.sort();
     for component in keys {
         let (path, declared) = &def_map[component];
-        let freq = freq_map.get(component.as_str()).copied().unwrap_or(&empty_freq);
+        let freq = freq_map
+            .get(component.as_str())
+            .copied()
+            .unwrap_or(&empty_freq);
         for prop in declared {
             if IMPLICIT_PROPS.contains(&prop.as_str()) {
                 continue;
@@ -289,9 +295,16 @@ mod prop_tests {
             make_file(
                 "a.tsx",
                 vec![],
-                vec![("Button", vec!["variant", "size"]), ("Button", vec!["variant"])],
+                vec![
+                    ("Button", vec!["variant", "size"]),
+                    ("Button", vec!["variant"]),
+                ],
             ),
-            make_file("b.tsx", vec![], vec![("Button", vec!["variant", "onClick"])]),
+            make_file(
+                "b.tsx",
+                vec![],
+                vec![("Button", vec!["variant", "onClick"])],
+            ),
         ];
         let rows = rollup_usage(&files);
         let btn = rows.iter().find(|r| r.component == "Button").unwrap();
@@ -382,7 +395,11 @@ mod prop_tests {
 
     #[test]
     fn unused_props_off_by_default() {
-        let files = vec![make_file("Btn.tsx", vec![("Button", vec!["unused"])], vec![])];
+        let files = vec![make_file(
+            "Btn.tsx",
+            vec![("Button", vec!["unused"])],
+            vec![],
+        )];
         let config = DslintConfig::default();
         let usage_map = rollup_usage(&files);
         let findings = unused_props_findings(&files, &usage_map, &config);

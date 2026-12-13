@@ -13,7 +13,7 @@ fn two_factor_modal_filter_style_not_inline_style_finding() {
         .collect();
     let inline_style: Vec<_> = modal_findings
         .iter()
-        .filter(|(rule, _)| *rule == &"code-inline-style")
+        .filter(|(rule, _)| *rule == "code-inline-style")
         .collect();
     assert!(
         inline_style.is_empty(),

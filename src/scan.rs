@@ -34,7 +34,10 @@ fn is_skipped_dir(entry: &DirEntry) -> bool {
         .is_some_and(|name| SKIP_DIR_NAMES.contains(&name))
 }
 
-fn build_ignore_engine(_root: &Path, config: &DslintConfig) -> anyhow::Result<Option<IgnoreEngine>> {
+fn build_ignore_engine(
+    _root: &Path,
+    config: &DslintConfig,
+) -> anyhow::Result<Option<IgnoreEngine>> {
     let mut lines = Vec::new();
     lines.extend(config.ignore_globs.iter().cloned());
     lines.extend(config.exclude_globs.iter().cloned());
@@ -105,15 +108,24 @@ where
         if seen_dirs.insert(dir.to_path_buf()) {
             let mut lines = load_ignore_file_lines(&dir.join(".gitignore"))?;
             lines.extend(load_ignore_file_lines(&dir.join(".dslinterignore"))?);
-            if let Some(engine) = IgnoreEngine::from_patterns(&lines)? { scoped_ignores.push((dir.to_path_buf(), engine)); }
+            if let Some(engine) = IgnoreEngine::from_patterns(&lines)? {
+                scoped_ignores.push((dir.to_path_buf(), engine));
+            }
         }
         Ok(())
     };
     let ancestors: Vec<_> = scan_root.ancestors().collect();
-    for dir in ancestors.into_iter().rev() { add_ignore(dir)?; }
+    for dir in ancestors.into_iter().rev() {
+        add_ignore(dir)?;
+    }
     // Load nested scopes before matching their files; WalkDir visits parent directories first.
-    for entry in WalkDir::new(scan_root).into_iter().filter_entry(|e| !is_skipped_dir(e)) {
-        if let Ok(entry) = entry { if entry.file_type().is_dir() { add_ignore(entry.path())?; } }
+    for entry in WalkDir::new(scan_root)
+        .into_iter()
+        .filter_entry(|e| !is_skipped_dir(e)).flatten()
+    {
+        if entry.file_type().is_dir() {
+            add_ignore(entry.path())?;
+        }
     }
     let mut out = Vec::new();
     for entry in WalkDir::new(scan_root)
@@ -128,11 +140,19 @@ where
         }
         let path = entry.path().to_path_buf();
         let mut ignored = false;
-        for (scope, matcher) in &scoped_ignores { if let Some(decision) = matcher.decision(scope, &path) { ignored = decision; } }
-        if let Some(ref eng) = engine {
-            if let Some(decision) = eng.decision(project_root, &path) { ignored = decision; }
+        for (scope, matcher) in &scoped_ignores {
+            if let Some(decision) = matcher.decision(scope, &path) {
+                ignored = decision;
+            }
         }
-        if ignored { continue; }
+        if let Some(ref eng) = engine {
+            if let Some(decision) = eng.decision(project_root, &path) {
+                ignored = decision;
+            }
+        }
+        if ignored {
+            continue;
+        }
         if accept(&path) {
             out.push(path);
         }
@@ -159,7 +179,10 @@ pub fn collect_component_files(
             return false;
         };
         let ext = ext.to_ascii_lowercase();
-        matches!(ext.as_str(), "tsx" | "jsx" | "vue" | "ts" | "js" | "mts" | "mjs")
+        matches!(
+            ext.as_str(),
+            "tsx" | "jsx" | "vue" | "ts" | "js" | "mts" | "mjs"
+        )
     })
 }
 
@@ -199,8 +222,16 @@ mod tests {
         let root = tmp.path();
         std::fs::create_dir_all(root.join("src/components")).unwrap();
         std::fs::create_dir_all(root.join("other")).unwrap();
-        std::fs::write(root.join("src/components/Button.tsx"), "export function Button() { return null; }").unwrap();
-        std::fs::write(root.join("other/Outside.tsx"), "export function Outside() { return null; }").unwrap();
+        std::fs::write(
+            root.join("src/components/Button.tsx"),
+            "export function Button() { return null; }",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("other/Outside.tsx"),
+            "export function Outside() { return null; }",
+        )
+        .unwrap();
 
         let config = DslintConfig {
             include_dirs: vec!["src/components".into()],
@@ -253,8 +284,16 @@ mod tests {
         let tmp = tempdir().unwrap();
         let root = tmp.path();
         std::fs::create_dir_all(root.join("src")).unwrap();
-        std::fs::write(root.join("src/Keep.tsx"), "export function Keep() { return null; }").unwrap();
-        std::fs::write(root.join("src/Skip.tsx"), "export function Skip() { return null; }").unwrap();
+        std::fs::write(
+            root.join("src/Keep.tsx"),
+            "export function Keep() { return null; }",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("src/Skip.tsx"),
+            "export function Skip() { return null; }",
+        )
+        .unwrap();
 
         let config = DslintConfig {
             ignore_globs: vec!["src/Skip.tsx".into()],
@@ -279,11 +318,7 @@ mod tests {
             "export function Button() { return null; }",
         )
         .unwrap();
-        std::fs::write(
-            root.join("src/components/utils.ts"),
-            "export const x = 1;",
-        )
-        .unwrap();
+        std::fs::write(root.join("src/components/utils.ts"), "export const x = 1;").unwrap();
         std::fs::write(
             root.join("src/components/legacy.js"),
             "export function Legacy() { return null; }",
@@ -297,7 +332,14 @@ mod tests {
             .filter_map(|p| p.strip_prefix(root).ok())
             .map(|p| p.to_string_lossy().replace('\\', "/"))
             .collect();
-        assert_eq!(rels, vec!["src/components/Button.tsx", "src/components/legacy.js", "src/components/utils.ts"]);
+        assert_eq!(
+            rels,
+            vec![
+                "src/components/Button.tsx",
+                "src/components/legacy.js",
+                "src/components/utils.ts"
+            ]
+        );
     }
 
     #[test]
@@ -331,8 +373,16 @@ mod tests {
         let root = tmp.path();
         std::fs::create_dir_all(root.join("src/components")).unwrap();
         std::fs::create_dir_all(root.join("src/styles")).unwrap();
-        std::fs::write(root.join("src/components/Button.tsx"), "export function Button() { return null; }").unwrap();
-        std::fs::write(root.join("src/styles/global.css"), ":root { --color-brand: #000; }").unwrap();
+        std::fs::write(
+            root.join("src/components/Button.tsx"),
+            "export function Button() { return null; }",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("src/styles/global.css"),
+            ":root { --color-brand: #000; }",
+        )
+        .unwrap();
 
         let config = DslintConfig {
             include_dirs: vec!["src/components".into()],

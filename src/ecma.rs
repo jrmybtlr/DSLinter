@@ -89,7 +89,9 @@ pub fn analyze_ecma_for_paths(
     let mut ast_extracts = crate::class_strings::collect_ast_extracts(source, &program);
     ast_extracts
         .class_strings
-        .extend(cva_extract::collect_cva_class_fragments(&newlines, &program));
+        .extend(cva_extract::collect_cva_class_fragments(
+            &newlines, &program,
+        ));
 
     FileScan {
         path: report_path.to_path_buf(),
@@ -574,12 +576,7 @@ impl ExtractVisitor<'_> {
         let line = self.line(el.span.start);
         match tag {
             "img" if !has_named_attribute(&el.attributes, "alt") => {
-                self.push_a11y(
-                    line,
-                    Severity::Warning,
-                    "a11y-img-alt",
-                    a11y::IMG_ALT,
-                );
+                self.push_a11y(line, Severity::Warning, "a11y-img-alt", a11y::IMG_ALT);
             }
             "a" => match href_accessibility(&el.attributes) {
                 HrefA11y::Missing => self.push_a11y(
@@ -625,10 +622,10 @@ impl ExtractVisitor<'_> {
                     );
                 }
             }
-            "textarea" => {
+            "textarea"
                 if !has_named_attribute(&el.attributes, "aria-label")
                     && !has_named_attribute(&el.attributes, "aria-labelledby")
-                {
+                => {
                     self.push_a11y(
                         line,
                         Severity::Warning,
@@ -636,7 +633,6 @@ impl ExtractVisitor<'_> {
                         a11y::TEXTAREA_NAME,
                     );
                 }
-            }
             _ => {}
         }
     }
@@ -648,8 +644,7 @@ impl<'a> Visit<'a> for ExtractVisitor<'_> {
             if let Some(id) = &func.id {
                 let name = binding_name(id);
                 if is_component_identifier(&name) {
-                    self
-                        .export_wrapped_component_spans
+                    self.export_wrapped_component_spans
                         .insert((func.span.start, func.span.end));
                     self.definitions.push(component_definition_from_params(
                         name,
@@ -950,17 +945,22 @@ const Panel = () => <aside />;
 
     #[test]
     fn a11y_button_with_aria_label_ok() {
-        let src =
-            r#"export function X() { return <button type="button" aria-label="Close" />; }"#;
+        let src = r#"export function X() { return <button type="button" aria-label="Close" />; }"#;
         let scan = analyze_ecma_file(&PathBuf::from("x.tsx"), src);
-        assert!(!scan.findings.iter().any(|f| f.rule_id == "a11y-button-name"));
+        assert!(!scan
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "a11y-button-name"));
     }
 
     #[test]
     fn a11y_button_with_children_ok() {
         let src = r#"export function X() { return <button type="button">Save</button>; }"#;
         let scan = analyze_ecma_file(&PathBuf::from("x.tsx"), src);
-        assert!(!scan.findings.iter().any(|f| f.rule_id == "a11y-button-name"));
+        assert!(!scan
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "a11y-button-name"));
     }
 
     #[test]
@@ -980,7 +980,10 @@ const Panel = () => <aside />;
     fn a11y_hidden_input_skips_label() {
         let src = r#"export function X() { return <input type="hidden" />; }"#;
         let scan = analyze_ecma_file(&PathBuf::from("x.tsx"), src);
-        assert!(!scan.findings.iter().any(|f| f.rule_id == "a11y-input-label"));
+        assert!(!scan
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "a11y-input-label"));
     }
 
     #[test]
@@ -1014,7 +1017,10 @@ const Panel = () => <aside />;
     fn a11y_textarea_with_aria_label_ok() {
         let src = r#"export function X() { return <textarea aria-label="Notes" />; }"#;
         let scan = analyze_ecma_file(&PathBuf::from("x.tsx"), src);
-        assert!(!scan.findings.iter().any(|f| f.rule_id == "a11y-textarea-name"));
+        assert!(!scan
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "a11y-textarea-name"));
     }
 
     #[test]
@@ -1063,11 +1069,12 @@ function Button({ variant }: VariantProps<typeof buttonVariants>) {
 }
 "#;
         let scan = analyze_ecma_file(&PathBuf::from("button.tsx"), src);
-        let btn = scan.definitions.iter().find(|d| d.name == "Button").unwrap();
-        assert_eq!(
-            btn.cva_binding_name.as_deref(),
-            Some("buttonVariants")
-        );
+        let btn = scan
+            .definitions
+            .iter()
+            .find(|d| d.name == "Button")
+            .unwrap();
+        assert_eq!(btn.cva_binding_name.as_deref(), Some("buttonVariants"));
     }
 
     #[test]
@@ -1188,11 +1195,21 @@ function Button({
             .find(|d| d.name == "Button")
             .expect("Button");
         assert_eq!(
-            btn.declared_prop_options.get("variant").map(|v| v.as_slice()),
-            Some(&["default".to_string(), "destructive".to_string(), "outline".to_string()][..])
+            btn.declared_prop_options
+                .get("variant")
+                .map(|v| v.as_slice()),
+            Some(
+                &[
+                    "default".to_string(),
+                    "destructive".to_string(),
+                    "outline".to_string()
+                ][..]
+            )
         );
         assert_eq!(
-            btn.declared_prop_defaults.get("variant").map(String::as_str),
+            btn.declared_prop_defaults
+                .get("variant")
+                .map(String::as_str),
             Some("default")
         );
         assert!(
@@ -1242,15 +1259,25 @@ export { Button };
             "rest binding should not become a declared prop"
         );
         assert_eq!(
-            btn.declared_prop_options.get("variant").map(|v| v.as_slice()),
-            Some(&["default".to_string(), "destructive".to_string(), "outline".to_string()][..])
+            btn.declared_prop_options
+                .get("variant")
+                .map(|v| v.as_slice()),
+            Some(
+                &[
+                    "default".to_string(),
+                    "destructive".to_string(),
+                    "outline".to_string()
+                ][..]
+            )
         );
         assert_eq!(
             btn.declared_prop_options.get("size").map(|v| v.as_slice()),
             Some(&["default".to_string(), "sm".to_string(), "lg".to_string()][..])
         );
         assert_eq!(
-            btn.declared_prop_defaults.get("variant").map(String::as_str),
+            btn.declared_prop_defaults
+                .get("variant")
+                .map(String::as_str),
             Some("default")
         );
     }
@@ -1500,10 +1527,7 @@ export function X() {
         else {
             panic!("expected element");
         };
-        assert_eq!(
-            props.get("size"),
-            Some(&ExampleValue::String("lg".into()))
-        );
+        assert_eq!(props.get("size"), Some(&ExampleValue::String("lg".into())));
         assert_eq!(props.get("rows"), Some(&ExampleValue::Number(3.0)));
         assert!(!props.contains_key("onClick"), "function props dropped");
         let ExampleNode::Element {

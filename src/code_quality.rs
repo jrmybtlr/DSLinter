@@ -3,14 +3,14 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::lines::{line_of_offset, newline_offsets};
+use crate::model::{LintFinding, Severity};
+use crate::text_patterns::{suppression_match_iter, todo_marker_match_iter};
 use oxc_ast::ast::{
     CallExpression, DebuggerStatement, Expression, JSXChild, JSXFragment, Program, TryStatement,
 };
 use oxc_ast::visit::walk;
 use oxc_ast::Visit;
-use crate::lines::{line_of_offset, newline_offsets};
-use crate::text_patterns::{suppression_match_iter, todo_marker_match_iter};
-use crate::model::{LintFinding, Severity};
 
 const LARGE_FILE_LINES: usize = 400;
 
@@ -252,9 +252,7 @@ mod tests {
     fn text_code_suppression() {
         let src = "// eslint-disable-next-line no-console\nconst x = 1;\n";
         let rows = collect_text_code_quality(&PathBuf::from("x.ts"), src);
-        assert!(rows
-            .iter()
-            .any(|s| s.rule_id == "code-suppression-comment"));
+        assert!(rows.iter().any(|s| s.rule_id == "code-suppression-comment"));
     }
 
     #[test]
