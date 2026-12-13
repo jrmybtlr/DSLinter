@@ -21,7 +21,7 @@ function appConfig(names) {
   );
 }
 
-export function readPackage(root) {
+function readPackage(root) {
   try {
     return JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   } catch {

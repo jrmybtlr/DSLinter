@@ -1,7 +1,7 @@
 import { catalogSummary, componentSpec, findingsForPaths } from "./agent-query";
 import { findColorTokenForHex } from "./css-color";
 import { ruleById } from "./rule-catalog";
-import type { LintFinding, WorkspaceReport } from "../types/report";
+import type { WorkspaceReport } from "../types/report";
 
 export type FixSuggestion = {
   rule_id: string;
@@ -156,22 +156,6 @@ export function computeDrift(
     score_deltas,
     finding_delta: currentCount - (baseline?.finding_count ?? currentCount),
   };
-}
-
-export function findingsWithSuggestions(
-  findings: LintFinding[],
-  report: WorkspaceReport,
-): Array<LintFinding & { suggestion?: FixSuggestion }> {
-  return findings.map((f) => {
-    const componentMatch = f.message.match(/`([A-Z][A-Za-z0-9_]*)`/);
-    const suggestion = suggestFix(report, {
-      rule_id: f.rule_id,
-      path: f.path,
-      component: componentMatch?.[1],
-      message: f.message,
-    });
-    return suggestion ? { ...f, suggestion } : f;
-  });
 }
 
 export { findingsForPaths };

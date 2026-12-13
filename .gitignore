@@ -10,13 +10,6 @@ dashboard/dashboard-dist/
 .classy/
 **/.classy/
 **/dslinter-report.json
-demo-inertia/vendor/
-demo-inertia/node_modules/
-demo-inertia/.env
-demo-inertia/database/database.sqlite
-demo-inertia/public/hot
-demo-inertia/public/build/
-demo-inertia/public/dslinter-report.json
 dashboard/vendor/
 dashboard/*.node
 /index.cjs
@@ -33,9 +26,5 @@ package-lock.json
 # MSVC Windows builds of rustc generate these, which store debugging information
 *.pdb
 .env
-demo/react/public/dslinter-report.json
 .DS_Store
 ROADMAP.md
-demo/inertia/public/dslinter-report.json
-demo/inertia/public/dslinter-report.json
-tasks/todo.md

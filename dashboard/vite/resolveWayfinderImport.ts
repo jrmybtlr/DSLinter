@@ -4,8 +4,8 @@ import { resolveWithConsumerAliases, type FlatAlias } from "./consumerAlias.ts";
 
 const FILE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"] as const;
 
-export const WAYFINDER_ROUTES_PREFIX = "@/routes";
-export const WAYFINDER_ACTIONS_PREFIX = "@/actions";
+const WAYFINDER_ROUTES_PREFIX = "@/routes";
+const WAYFINDER_ACTIONS_PREFIX = "@/actions";
 
 export function isWayfinderRoutesImport(id: string): boolean {
   return id === WAYFINDER_ROUTES_PREFIX || id.startsWith(`${WAYFINDER_ROUTES_PREFIX}/`);

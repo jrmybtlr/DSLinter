@@ -31,11 +31,11 @@ export function pathMatchesPrefix(rel: string, prefix: string): boolean {
   return r === pre || r.startsWith(`${pre}/`);
 }
 
-export function reportConfig(report: WorkspaceReport | null | undefined): ReportConfig {
+function reportConfig(report: WorkspaceReport | null | undefined): ReportConfig {
   return report?.config ?? {};
 }
 
-export function hiddenComponentNames(
+function hiddenComponentNames(
   report: WorkspaceReport | null | undefined,
   extraHidden?: Iterable<string>,
 ): Set<string> {
@@ -49,7 +49,7 @@ export function hiddenComponentNames(
   return names;
 }
 
-export function hiddenPathPrefixes(report: WorkspaceReport | null | undefined): string[] {
+function hiddenPathPrefixes(report: WorkspaceReport | null | undefined): string[] {
   return (reportConfig(report).hidden_paths ?? []).map(normalizePrefix).filter(Boolean);
 }
 

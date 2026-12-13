@@ -238,6 +238,6 @@ await build({
   ],
   build: { outDir, emptyOutDir: false, chunkSizeWarningLimit: 10_000 },
 });
-// After the shell build, whose public folder ships a sample report of its own.
+// After the shell build, so the scanned report is the one served.
 writeFileSync(join(outDir, "dslinter-report.json"), JSON.stringify(report));
 process.stderr.write(`dslinter export: wrote ${outDir}\n`);

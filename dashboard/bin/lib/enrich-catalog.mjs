@@ -26,14 +26,7 @@ function compilerFor(path, root) {
 /** Arrays get a few rows so lists, separators and "first item" logic all have something to show. */
 const SAMPLE_ROWS = 3;
 
-export function sampleForType(
-  checker,
-  type,
-  key = "value",
-  depth = 0,
-  seen = new Set(),
-  index = 0,
-) {
+function sampleForType(checker, type, key = "value", depth = 0, seen = new Set(), index = 0) {
   type = checker.getNonNullableType(type);
   // Generic components (`<script setup generic="T extends Row">`, `List<T extends Row>`).
   if (type.flags & ts.TypeFlags.TypeParameter) {
@@ -332,7 +325,7 @@ function splitTopLevel(source) {
  * `<script setup generic="T extends Row, K = string">` declares type parameters the extracted
  * script cannot see; alias each to its constraint (or default) so props sample as that type.
  */
-export function genericAliases(generic) {
+function genericAliases(generic) {
   if (typeof generic !== "string" || !generic.trim()) return "";
   return splitTopLevel(generic)
     .map((parameter) => {

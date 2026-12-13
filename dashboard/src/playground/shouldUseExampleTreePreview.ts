@@ -25,7 +25,7 @@ export function nestedComponentNamesInTree(tree: ExampleNode, rootName: string):
   return out;
 }
 
-export function isExportDefinedInFile(
+function isExportDefinedInFile(
   report: WorkspaceReport | null | undefined,
   relPath: string,
   exportName: string,

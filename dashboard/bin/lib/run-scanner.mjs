@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const SCANNER_VERSION_MARKER = "design system linting";
 
 /** Env vars for the Rust watch post-write TS enrich hook. */
-export function scannerEnrichEnv(projectRoot) {
+function scannerEnrichEnv(projectRoot) {
   if (process.env.DSLINTER_SKIP_TS_ENRICH === "1") {
     return {};
   }
