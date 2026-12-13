@@ -7,6 +7,7 @@ import { DashboardCommandPalette } from "../components/DashboardCommandPalette";
 import { GovernancePane } from "../components/GovernancePane";
 import { CatalogPane } from "../components/CatalogPane";
 import { TokensPane } from "../components/TokensPane";
+import { McpPane } from "../components/McpPane";
 import { Button } from "../components/ui/button";
 import {
   Select,
@@ -161,6 +162,7 @@ export default function Explorer() {
       />
     );
   else if (route.view === "tokens") main = <TokensPane dslinterReport={report} />;
+  else if (route.view === "mcp") main = <McpPane />;
   else if (!report)
     main = (
       <p role="status" className="p-8 text-sm text-muted-foreground">

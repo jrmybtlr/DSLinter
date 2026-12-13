@@ -7,6 +7,7 @@ import { buildMcpConfig } from "./config";
 import { ReportCache } from "./report-cache";
 import { createDslinterMcpServer } from "./server";
 import { ruleCatalog } from "./rule-catalog";
+import { MCP_TOOLS } from "./toolCatalog";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const demoRoot = join(__dirname, "../../../demo/react");
@@ -44,5 +45,21 @@ describe("MCP server", () => {
     const report = await cache.getReport();
     expect(report.files.length).toBeGreaterThan(0);
     expect(readFileSync(demoReportPath, "utf8").length).toBeGreaterThan(100);
+  });
+});
+
+describe("MCP tool catalog", () => {
+  it("documents exactly the tools the server registers", () => {
+    const config = buildMcpConfig({
+      scanPath: demoRoot,
+      projectRoot: demoRoot,
+      reportPath: demoReportPath,
+    });
+    const server = createDslinterMcpServer(config, new ReportCache(config));
+    // The SDK keeps registered tools on a private field; the docs page relies on this list.
+    const registered = Object.keys(
+      (server as unknown as { _registeredTools: Record<string, unknown> })._registeredTools,
+    ).sort();
+    expect(registered).toEqual(MCP_TOOLS.map((tool) => tool.name).sort());
   });
 });

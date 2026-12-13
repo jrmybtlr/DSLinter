@@ -29,6 +29,7 @@ import {
   writePreviewFixtureInput,
 } from "./schemas";
 import { listFailingPreviews, writePreviewFixture } from "./previews";
+import { mcpToolDescription } from "./toolCatalog";
 import { computeDrift, findingsForPaths, suggestFix } from "./verify-loop";
 
 function jsonResult(data: unknown, isError = false): CallToolResult {
@@ -47,8 +48,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_scan",
     {
-      description:
-        "Refresh or load the DSLinter workspace report. Returns governance scores and finding counts.",
+      description: mcpToolDescription("dslinter_scan"),
       inputSchema: scanInput,
     },
     async (args) => {
@@ -69,8 +69,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_catalog",
     {
-      description:
-        "List design-system components sorted by usage frequency, with import paths and flags.",
+      description: mcpToolDescription("dslinter_get_catalog"),
       inputSchema: catalogInput,
     },
     async (args) => {
@@ -82,8 +81,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_component",
     {
-      description:
-        "Full component spec: props, CVA variants, usage, findings, and example JSX from repo patterns.",
+      description: mcpToolDescription("dslinter_get_component"),
       inputSchema: componentInput,
     },
     async (args) => {
@@ -99,7 +97,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_findings",
     {
-      description: "Filtered governance findings by component, rule prefix, severity, or path.",
+      description: mcpToolDescription("dslinter_get_findings"),
       inputSchema: findingsInput,
     },
     async (args) => {
@@ -111,8 +109,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_usage_examples",
     {
-      description:
-        "Real call sites and prop value frequencies for a component from repo usage data.",
+      description: mcpToolDescription("dslinter_get_usage_examples"),
       inputSchema: usageExamplesInput,
     },
     async (args) => {
@@ -128,7 +125,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_tokens",
     {
-      description: "CSS design tokens: definitions, usage counts, and unused tokens.",
+      description: mcpToolDescription("dslinter_get_tokens"),
       inputSchema: tokensInput,
     },
     async (args) => {
@@ -140,8 +137,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_agent_context",
     {
-      description:
-        "Compact design-system context pack for LLM system prompts (scores, top components, policy, dos/donts).",
+      description: mcpToolDescription("dslinter_get_agent_context"),
       inputSchema: agentContextInput,
     },
     async (args) => {
@@ -159,7 +155,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_get_policy",
     {
-      description: "Effective governance policy from .dslinter.json snapshot and rule catalog.",
+      description: mcpToolDescription("dslinter_get_policy"),
     },
     async () => {
       const report = await cache.getReport();
@@ -170,7 +166,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_check_paths",
     {
-      description: "Findings for specific file paths after agent edits (post-write verification).",
+      description: mcpToolDescription("dslinter_check_paths"),
       inputSchema: checkPathsInput,
     },
     async (args) => {
@@ -182,8 +178,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_diff_since",
     {
-      description:
-        "Compare current governance scores/findings to saved MCP baseline (.dslinter/mcp-baseline.json).",
+      description: mcpToolDescription("dslinter_diff_since"),
       inputSchema: diffSinceInput,
     },
     async (args) => {
@@ -201,7 +196,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_suggest_fix",
     {
-      description: "Heuristic fix suggestion for a rule id (deprecated components, tokens, a11y).",
+      description: mcpToolDescription("dslinter_suggest_fix"),
       inputSchema: suggestFixInput,
     },
     async (args) => {
@@ -217,8 +212,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_failing_previews",
     {
-      description:
-        "List components whose zero-config preview failed in the DSLinter explorer, with the error, the setup the explorer suggests, and whether a sample-data fixture can be written. Results come from previews opened in `npx dslinter`; `unchecked` counts components not previewed yet.",
+      description: mcpToolDescription("dslinter_failing_previews"),
       inputSchema: failingPreviewsInput,
     },
     async (args) => jsonResult(listFailingPreviews(await cache.getReport(), args)),
@@ -227,8 +221,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
   server.registerTool(
     "dslinter_write_preview_fixture",
     {
-      description:
-        "Write a sample-data fixture for one component into its app's dslinter.preview.tsx (creating the file if needed), so its preview renders without stories. Values come from the scanned prop types and sample data; required props DSLinter cannot sample get TODO placeholders to fill in.",
+      description: mcpToolDescription("dslinter_write_preview_fixture"),
       inputSchema: writePreviewFixtureInput,
     },
     async (args) => {

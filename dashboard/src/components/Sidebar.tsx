@@ -150,6 +150,7 @@ export function Sidebar({
   const tokensActive = route.view === "tokens";
   const governanceActive = route.view === "governance";
   const catalogActive = route.view === "catalog";
+  const mcpActive = route.view === "mcp";
 
   useEffect(() => {
     if (route.view !== "component") return;
@@ -235,6 +236,14 @@ export function Sidebar({
           data-nav-active={tokensActive ? "true" : undefined}
         >
           Design tokens
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate({ view: "mcp" })}
+          className={navButtonClass(mcpActive)}
+          data-nav-active={mcpActive ? "true" : undefined}
+        >
+          MCP for agents
         </button>
 
         {sectionLabel(
