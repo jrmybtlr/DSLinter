@@ -15,7 +15,7 @@ import {
  * @param {string} projectRoot
  * @returns {boolean} true when any playground row changed
  */
-function enrichWorkspaceReport(report, projectRoot) {
+export function enrichWorkspaceReport(report, projectRoot) {
   const catalogChanged = enrichCatalog(report, projectRoot);
   const playgrounds = report.playgrounds;
   if (!Array.isArray(playgrounds) || playgrounds.length === 0) return catalogChanged;
