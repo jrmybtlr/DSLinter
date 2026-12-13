@@ -230,7 +230,7 @@ export function previewSetupMiddleware(options: {
   apps: PreviewApp[];
   scanRoot: string;
   report: () => WorkspaceReport;
-  onSaved: (app: PreviewApp) => Promise<void>;
+  onSaved: (app: PreviewApp, componentId: string) => Promise<void>;
 }) {
   return async (req: IncomingMessage, res: ServerResponse, next: () => void): Promise<void> => {
     if (req.url?.split("?")[0] !== "/dslinter/preview-setup") return next();
@@ -311,7 +311,7 @@ export function previewSetupMiddleware(options: {
       // A fresh host discovers newly created adapters and discards old module caches.
       let reloaded = true;
       try {
-        await options.onSaved(app);
+        await options.onSaved(app, input.componentId);
       } catch {
         reloaded = false;
       }

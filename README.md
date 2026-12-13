@@ -122,7 +122,7 @@ Legacy `files`, `playgrounds`, and name-based `usage_by_component` fields remain
 }
 ```
 
-Tools expose scans, catalog entries, component APIs, usage examples, findings, tokens, policy, agent context, and baseline drift. `DSLINTER_SCAN_ROOT`, `DSLINTER_REPORT_PATH`, and `DSLINTER_MCP_DEV_URL` override their defaults.
+Tools expose scans, catalog entries, component APIs, usage examples, findings, tokens, policy, agent context, and baseline drift. Two tools close the loop on previews: `dslinter_failing_previews` lists components whose default preview failed in the explorer (results are recorded as you browse `npx dslinter`, in the tool cache), and `dslinter_write_preview_fixture` writes a sample-data fixture for one of them into its app's `dslinter.preview.tsx`. `DSLINTER_SCAN_ROOT`, `DSLINTER_REPORT_PATH`, and `DSLINTER_MCP_DEV_URL` override their defaults.
 
 ## Development
 

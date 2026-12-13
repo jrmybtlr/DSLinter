@@ -20,12 +20,15 @@ import {
   checkPathsInput,
   componentInput,
   diffSinceInput,
+  failingPreviewsInput,
   findingsInput,
   scanInput,
   suggestFixInput,
   tokensInput,
   usageExamplesInput,
+  writePreviewFixtureInput,
 } from "./schemas";
+import { listFailingPreviews, writePreviewFixture } from "./previews";
 import { computeDrift, findingsForPaths, suggestFix } from "./verify-loop";
 
 function jsonResult(data: unknown, isError = false): CallToolResult {
@@ -208,6 +211,34 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
         return jsonResult({ error: "No suggestion available" }, true);
       }
       return jsonResult(fix);
+    },
+  );
+
+  server.registerTool(
+    "dslinter_failing_previews",
+    {
+      description:
+        "List components whose zero-config preview failed in the DSLinter explorer, with the error, the setup the explorer suggests, and whether a sample-data fixture can be written. Results come from previews opened in `npx dslinter`; `unchecked` counts components not previewed yet.",
+      inputSchema: failingPreviewsInput,
+    },
+    async (args) => jsonResult(listFailingPreviews(await cache.getReport(), args)),
+  );
+
+  server.registerTool(
+    "dslinter_write_preview_fixture",
+    {
+      description:
+        "Write a sample-data fixture for one component into its app's dslinter.preview.tsx (creating the file if needed), so its preview renders without stories. Values come from the scanned prop types and sample data; required props DSLinter cannot sample get TODO placeholders to fill in.",
+      inputSchema: writePreviewFixtureInput,
+    },
+    async (args) => {
+      try {
+        return jsonResult(
+          writePreviewFixture(await cache.getReport(), config.scanPath, args.component),
+        );
+      } catch (error) {
+        return jsonResult({ error: error instanceof Error ? error.message : String(error) }, true);
+      }
     },
   );
 

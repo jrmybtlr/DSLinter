@@ -23,6 +23,11 @@ Use the **dslinter** MCP server (`npx dslinter mcp`) for design-system governanc
 2. Treat **`error`** severity findings as blockers; **`warning`** as should-fix.
 3. Use **`dslinter_suggest_fix`** for deprecated components, hardcoded colors, and a11y rules.
 
+## Previews
+
+1. Call **`dslinter_failing_previews`** to see components whose preview failed in the explorer (`unchecked` counts ones not opened yet).
+2. For a failure with `setup_action: "fixture"`, call **`dslinter_write_preview_fixture`**, then replace the generated sample values with realistic data and fill any `TODO: required` props.
+
 ## Drift and policy
 
 - **`dslinter_get_policy`** — deprecated components, known tokens, include_dirs, rule catalog.

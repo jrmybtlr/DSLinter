@@ -1,0 +1,120 @@
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { CatalogComponent, WorkspaceReport } from "../types/report";
+import { readPreviewStatus, recordPreviewStatus } from "../../vite/previewStatus";
+import { appForComponent, summarizePreviewStatus, writePreviewFixture } from "./previews";
+
+function component(
+  rel_path: string,
+  name: string,
+  extra: Partial<CatalogComponent["preview"]> = {},
+): CatalogComponent {
+  return {
+    id: `${rel_path}#${name}`,
+    name,
+    framework: rel_path.endsWith(".vue") ? "vue" : "react",
+    preview: { id: name, rel_path, export_name: name, declared_props: [], ...extra },
+    usages: [],
+    dependencies: [],
+    bindings: {},
+  };
+}
+
+const card = component("web/src/Card.tsx", "Card", {
+  declared_props: ["title"],
+  declared_prop_optional: { title: false },
+  sample_props: { title: "Quarterly report" },
+});
+const badge = component("web/src/Badge.tsx", "Badge");
+const avatar = component("web/src/Avatar.tsx", "Avatar");
+
+function workspace() {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "dslinter-mcp-previews-")));
+  mkdirSync(join(root, "web/src"), { recursive: true });
+  writeFileSync(join(root, "web/src/Card.tsx"), "export function Card() { return null; }");
+  const report = { root, components: [card, badge, avatar] } as WorkspaceReport;
+  const app = {
+    id: "web",
+    name: "web",
+    root: join(root, "web"),
+    config: join(root, "web/vite.config.ts"),
+    framework: "react" as const,
+  };
+  return { root, report, app, statusPath: join(root, ".cache/preview-status.json") };
+}
+
+describe("dslinter_failing_previews", () => {
+  it("explains how to collect results when nothing was recorded", () => {
+    const { report } = workspace();
+    const summary = summarizePreviewStatus(report, { version: 1, apps: {} });
+    expect(summary).toMatchObject({ catalog: 3, rendered: 0, failing: 0, unchecked: 3 });
+    expect(summary.note).toContain("npx dslinter");
+  });
+
+  it("lists failures with their suggested setup and drops removed components", () => {
+    const { report, statusPath } = workspace();
+    recordPreviewStatus(statusPath, "web", card.id, {
+      status: "error",
+      message: "Cannot read properties of undefined (reading 'title')",
+      failurePhase: "render",
+      setupAction: "fixture",
+    });
+    recordPreviewStatus(statusPath, "web", badge.id, { status: "rendered" });
+    recordPreviewStatus(statusPath, "web", "web/src/Gone.tsx#Gone", { status: "error" });
+    const summary = summarizePreviewStatus(report, readPreviewStatus(statusPath));
+    expect(summary).toMatchObject({ catalog: 3, rendered: 1, failing: 1, unchecked: 1 });
+    expect(summary.failures).toEqual([
+      expect.objectContaining({
+        id: card.id,
+        app: "web",
+        path: "web/src/Card.tsx",
+        failure_phase: "render",
+        setup_action: "fixture",
+      }),
+    ]);
+    expect(
+      summarizePreviewStatus(report, readPreviewStatus(statusPath), { app: "docs" }),
+    ).toMatchObject({
+      rendered: 0,
+      failing: 0,
+    });
+  });
+});
+
+describe("dslinter_write_preview_fixture", () => {
+  it("picks the innermost app of the component's framework", () => {
+    const { report, app } = workspace();
+    const outer = { ...app, id: ".", root: report.root };
+    const vue = { ...app, id: "web-vue", framework: "vue" as const };
+    expect(appForComponent([outer, vue, app], report.root, card)?.id).toBe("web");
+    expect(appForComponent([vue], report.root, card)).toBeUndefined();
+  });
+
+  it("writes the sample fixture into the app's adapter and clears the stale failure", () => {
+    const { root, report, app, statusPath } = workspace();
+    recordPreviewStatus(statusPath, "web", card.id, { status: "error", setupAction: "fixture" });
+    const result = writePreviewFixture(report, root, "Card", { apps: [app], statusPath });
+    expect(result).toMatchObject({
+      component: card.id,
+      app: "web",
+      path: "web/dslinter.preview.tsx",
+      created: true,
+    });
+    const adapter = readFileSync(join(root, "web/dslinter.preview.tsx"), "utf8");
+    expect(adapter).toContain("fixtures: {");
+    expect(adapter).toContain('title: "Quarterly report"');
+    expect(readPreviewStatus(statusPath).apps.web).toEqual({});
+  });
+
+  it("explains when a component cannot get a fixture", () => {
+    const { root, report, app, statusPath } = workspace();
+    expect(() => writePreviewFixture(report, root, "Missing", { apps: [app], statusPath })).toThrow(
+      "Component not found",
+    );
+    expect(() => writePreviewFixture(report, root, card.id, { apps: [], statusPath })).toThrow(
+      "No React app",
+    );
+  });
+});
