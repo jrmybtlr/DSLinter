@@ -121,12 +121,10 @@ where
     // Load nested scopes before matching their files; WalkDir visits parent directories first.
     for entry in WalkDir::new(scan_root)
         .into_iter()
-        .filter_entry(|e| !is_skipped_dir(e))
+        .filter_entry(|e| !is_skipped_dir(e)).flatten()
     {
-        if let Ok(entry) = entry {
-            if entry.file_type().is_dir() {
-                add_ignore(entry.path())?;
-            }
+        if entry.file_type().is_dir() {
+            add_ignore(entry.path())?;
         }
     }
     let mut out = Vec::new();

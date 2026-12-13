@@ -108,7 +108,7 @@ pub fn dedupe_token_color_overlap(findings: &mut Vec<LintFinding>) {
     findings.retain(|f| {
         f.rule_id != "token-hardcoded-color"
             || f.line
-                .map_or(true, |ln| !tw_lines.contains(&(f.path.clone(), ln)))
+                .is_none_or(|ln| !tw_lines.contains(&(f.path.clone(), ln)))
     });
 }
 

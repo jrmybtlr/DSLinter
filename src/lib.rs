@@ -1,5 +1,9 @@
 //! DSLinter — design-system component inventory and governance signals (MVP).
 
+// First, so its `lazy_regex!` macro is in scope for every module below.
+#[macro_use]
+mod util;
+
 pub mod catalog;
 pub mod class_strings;
 pub mod code_quality;
@@ -22,8 +26,6 @@ pub mod scan_pipeline;
 mod text_patterns;
 pub mod token_values;
 mod ts_shape_map;
-#[macro_use]
-mod util;
 pub mod vue;
 pub mod watch;
 

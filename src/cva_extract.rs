@@ -260,9 +260,7 @@ fn variant_props_binding_from_type(ty: &TSType<'_>) -> Option<String> {
     let TSType::TSTypeReference(r) = ty else {
         return None;
     };
-    let Some(root) = type_reference_root_name(&r.type_name) else {
-        return None;
-    };
+    let root = type_reference_root_name(&r.type_name)?;
     if root != "VariantProps" {
         return None;
     }

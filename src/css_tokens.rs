@@ -4,7 +4,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::config::DslintConfig;
-use crate::lazy_regex;
 use crate::model::{
     CssTokenCategory, CssTokenDefinition, CssTokenScope, CssTokenSummary, CssTokenUsage, FileScan,
     LintFinding, Severity, UsageLocation,

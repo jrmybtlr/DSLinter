@@ -267,7 +267,7 @@ function Chip() { return null; }
         let scan = analyze_ecma_file(&path, src);
         let mut sources = HashMap::new();
         sources.insert(path.clone(), src.to_string());
-        let skip = cva_skip_fragments_for_files(&[scan.clone()], &sources);
+        let skip = cva_skip_fragments_for_files(std::slice::from_ref(&scan), &sources);
         assert!(skip.contains("bg-slate-100 text-slate-900"));
 
         let config = crate::config::DslintConfig {

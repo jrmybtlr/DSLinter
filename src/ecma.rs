@@ -622,10 +622,10 @@ impl ExtractVisitor<'_> {
                     );
                 }
             }
-            "textarea" => {
+            "textarea"
                 if !has_named_attribute(&el.attributes, "aria-label")
                     && !has_named_attribute(&el.attributes, "aria-labelledby")
-                {
+                => {
                     self.push_a11y(
                         line,
                         Severity::Warning,
@@ -633,7 +633,6 @@ impl ExtractVisitor<'_> {
                         a11y::TEXTAREA_NAME,
                     );
                 }
-            }
             _ => {}
         }
     }

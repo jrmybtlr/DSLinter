@@ -86,9 +86,7 @@ impl IgnoreEngine {
 
     /// Preserve absence of a match when layering nested ignore files.
     pub fn decision(&self, root: &Path, path: &Path) -> Option<bool> {
-        let Some(norm) = normalize_rel_path(root, path) else {
-            return None;
-        };
+        let norm = normalize_rel_path(root, path)?;
         for rule in self.rules.iter().rev() {
             if rule.set.is_match(&norm) {
                 return Some(!rule.negated);

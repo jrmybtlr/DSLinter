@@ -2,7 +2,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::lazy_regex;
 use crate::model::{CssTokenCategory, CssTokenSummary};
 
 lazy_regex!(css_var_ref_re, r"var\(\s*(--[a-zA-Z0-9][a-zA-Z0-9_-]*)");
