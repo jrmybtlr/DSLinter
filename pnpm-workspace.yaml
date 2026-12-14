@@ -4,6 +4,7 @@ packages:
   - "dashboard"
   - "demo/vue"
   - "demo/shared"
+  - "examples/*"
 
 publicHoistPattern:
   - "@inertiajs/core"
