@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Plugin, UserConfig, ViteDevServer } from "vite";
-import { transformWithEsbuild } from "vite";
+import { transformWithOxc } from "vite";
 import { previewModuleLoader } from "./previewModuleLoader";
 import { cachedUseClassy } from "./cachedUseClassy";
 import { workspaceCacheDir } from "../bin/lib/cache.mjs";
@@ -30,7 +30,7 @@ export function detectPreviewStyles(app: PreviewApp, config: UserConfig = {}): s
     return explicit.map((path: string) => resolve(app.root, path)).filter(existsSync);
   if (typeof shadcn === "string" && existsSync(resolve(app.root, shadcn)))
     return [resolve(app.root, shadcn)];
-  const input = config.build?.rollupOptions?.input;
+  const input = config.build?.rolldownOptions?.input ?? config.build?.rollupOptions?.input;
   const inputs = typeof input === "string" ? [input] : Object.values(input || {}).flat();
   const styles = new Set<string>();
   const roots = [app.root, ...(config.root ? [resolve(app.root, config.root)] : [])];
@@ -141,10 +141,9 @@ export async function previewHostConfig(
       }
       if (id === "\0dslinter-framework.ts" || id === "\0dslinter-inertia.ts") {
         const path = id === "\0dslinter-framework.ts" ? frameworkFile : shimFile;
-        return transformWithEsbuild(readFileSync(path, "utf8"), path, {
-          loader: "ts",
+        return transformWithOxc(readFileSync(path, "utf8"), path, {
+          lang: "ts",
           target: "esnext",
-          format: "esm",
         });
       }
       if (id === "\0dslinter-ecosystem") return ecosystemModule(ecosystem);
