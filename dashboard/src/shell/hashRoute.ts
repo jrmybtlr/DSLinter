@@ -2,6 +2,7 @@ export type HashRoute =
   | { view: "tokens" }
   | { view: "governance" }
   | { view: "catalog" }
+  | { view: "mcp" }
   | { view: "component"; componentId: string };
 
 function trimTrailingSlashes(path: string): string {
@@ -24,6 +25,9 @@ export function parseHashRoute(pathname: string): HashRoute {
   const path = normalizePath(pathname);
   if (path === "/" || path === "/overview" || path === "/governance") {
     return { view: "governance" };
+  }
+  if (path === "/mcp") {
+    return { view: "mcp" };
   }
   if (path === "/tokens") {
     return { view: "tokens" };
@@ -48,6 +52,8 @@ export function formatHashRoute(route: HashRoute): string {
       return "/governance";
     case "catalog":
       return "/catalog";
+    case "mcp":
+      return "/mcp";
     case "component":
       return `/component/${encodeURIComponent(route.componentId)}`;
     default:

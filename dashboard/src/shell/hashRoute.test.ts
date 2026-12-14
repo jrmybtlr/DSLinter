@@ -15,6 +15,11 @@ describe("parseHashRoute", () => {
     });
   });
 
+  it("parses and formats the MCP page", () => {
+    expect(parseHashRoute("/mcp")).toEqual({ view: "mcp" });
+    expect(formatHashRoute({ view: "mcp" })).toBe("/mcp");
+  });
+
   it("parses tokens", () => {
     expect(parseHashRoute("/tokens")).toEqual({ view: "tokens" });
   });

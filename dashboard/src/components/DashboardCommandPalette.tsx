@@ -98,6 +98,15 @@ export function DashboardCommandPalette({ catalogEntries, onNavigate, open, onOp
           >
             Design tokens
           </CommandItem>
+          <CommandItem
+            value="mcp agents ai claude cursor setup tools"
+            onSelect={() => {
+              onNavigate({ view: "mcp" });
+              close();
+            }}
+          >
+            MCP
+          </CommandItem>
         </CommandGroup>
       </CommandList>
     </CommandDialog>
