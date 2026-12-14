@@ -1,6 +1,7 @@
 {
   "name": "dslinter-monorepo",
   "private": true,
+  "packageManager": "pnpm@9.15.9",
   "workspaces": [
     "demo/inertia",
     "demo/react",
@@ -36,7 +37,8 @@
       "react-dom": "19.2.6",
       "@hono/node-server": "2.1.11",
       "esbuild": "0.28.1",
-      "tldts": "7.5.5"
+      "tldts": "7.5.5",
+      "minimatch@11": "11.0.13"
     },
     "publicHoistPattern": [
       "*react",
