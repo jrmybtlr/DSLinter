@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use oxc_ast::ast::{
-    Declaration, ExportNamedDeclaration, FormalParameters, Program, PropertyKey, Statement,
+    Declaration, ExportDeclaration, FormalParameters, Program, PropertyKey, Statement,
     TSInterfaceBody, TSLiteral, TSSignature, TSType, TSTypeLiteral, TSTypeName, TSTypeReference,
 };
 
@@ -46,7 +46,7 @@ pub fn props_from_first_param_type_annotation(
     let Some(first) = params.items.first() else {
         return Vec::new();
     };
-    let Some(note) = first.pattern.type_annotation.as_ref() else {
+    let Some(note) = first.type_annotation.as_ref() else {
         return Vec::new();
     };
     props_from_type(&note.type_annotation, shapes)
@@ -100,7 +100,7 @@ pub fn children_from_first_param_type_annotation(params: &FormalParameters<'_>) 
     let Some(first) = params.items.first() else {
         return false;
     };
-    let Some(note) = first.pattern.type_annotation.as_ref() else {
+    let Some(note) = first.type_annotation.as_ref() else {
         return false;
     };
     type_accepts_children(&note.type_annotation)
@@ -123,7 +123,7 @@ fn component_props_accepts_children(r: &TSTypeReference<'_>) -> bool {
     if sym != "ComponentProps" && sym != "ComponentPropsWithoutRef" {
         return false;
     }
-    let Some(params) = r.type_parameters.as_ref() else {
+    let Some(params) = r.type_arguments.as_ref() else {
         return false;
     };
     let Some(first) = params.params.first() else {
@@ -140,7 +140,7 @@ fn intrinsic_tag_accepts_children(ty: &TSType<'_>) -> bool {
     let TSLiteral::StringLiteral(s) = &lit.literal else {
         return false;
     };
-    intrinsic_accepts_children(s.value.as_str())
+    intrinsic_accepts_children(s.value.as_str().unwrap_or_default())
 }
 
 fn intrinsic_accepts_children(tag: &str) -> bool {
@@ -201,7 +201,7 @@ fn ingest_top_level_statement<'a>(
             let name = binding_name(&decl.id);
             interface_keys.insert(name, keys_from_interface_body(&decl.body));
         }
-        Statement::ExportNamedDeclaration(ex) => {
+        Statement::ExportDeclaration(ex) => {
             ingest_export_named(ex, alias_rhs, interface_keys);
         }
         _ => {}
@@ -209,14 +209,11 @@ fn ingest_top_level_statement<'a>(
 }
 
 fn ingest_export_named<'a>(
-    ex: &'a ExportNamedDeclaration<'a>,
+    ex: &'a ExportDeclaration<'a>,
     alias_rhs: &mut HashMap<String, &'a TSType<'a>>,
     interface_keys: &mut HashMap<String, Vec<String>>,
 ) {
-    let Some(decl) = &ex.declaration else {
-        return;
-    };
-    match decl {
+    match &ex.declaration {
         Declaration::TSTypeAliasDeclaration(decl) => {
             let name = binding_name(&decl.id);
             alias_rhs.insert(name, &decl.type_annotation);
@@ -237,7 +234,7 @@ fn keys_from_interface_body(body: &TSInterfaceBody<'_>) -> Vec<String> {
     let mut keys = Vec::new();
     for m in &body.body {
         if let TSSignature::TSPropertySignature(prop) = m {
-            if !prop.computed {
+            if !prop.key.is_computed() {
                 if let PropertyKey::StaticIdentifier(id) = &prop.key {
                     keys.push(id.name.as_str().to_string());
                 }
@@ -252,7 +249,7 @@ fn keys_from_type_literal(lit: &TSTypeLiteral<'_>) -> Vec<String> {
     let mut keys = Vec::new();
     for m in &lit.members {
         if let TSSignature::TSPropertySignature(prop) = m {
-            if !prop.computed {
+            if !prop.key.is_computed() {
                 if let PropertyKey::StaticIdentifier(id) = &prop.key {
                     keys.push(id.name.as_str().to_string());
                 }
@@ -285,6 +282,7 @@ fn type_reference_root_name<'a>(type_name: &'a TSTypeName<'a>) -> Option<&'a str
     match type_name {
         TSTypeName::IdentifierReference(id) => Some(id.name.as_str()),
         TSTypeName::QualifiedName(qn) => Some(qn.right.name.as_str()),
+        TSTypeName::ThisExpression(_) => None,
     }
 }
 
@@ -393,23 +391,18 @@ fn ingest_options_statement<'a>(
                 options_from_signatures(&decl.body.body),
             );
         }
-        Statement::ExportNamedDeclaration(ex) => {
-            let Some(decl) = &ex.declaration else {
-                return;
-            };
-            match decl {
-                Declaration::TSTypeAliasDeclaration(decl) => {
-                    alias_rhs.insert(binding_name(&decl.id), &decl.type_annotation);
-                }
-                Declaration::TSInterfaceDeclaration(decl) => {
-                    interface_options.insert(
-                        binding_name(&decl.id),
-                        options_from_signatures(&decl.body.body),
-                    );
-                }
-                _ => {}
+        Statement::ExportDeclaration(ex) => match &ex.declaration {
+            Declaration::TSTypeAliasDeclaration(decl) => {
+                alias_rhs.insert(binding_name(&decl.id), &decl.type_annotation);
             }
-        }
+            Declaration::TSInterfaceDeclaration(decl) => {
+                interface_options.insert(
+                    binding_name(&decl.id),
+                    options_from_signatures(&decl.body.body),
+                );
+            }
+            _ => {}
+        },
         _ => {}
     }
 }
@@ -526,7 +519,7 @@ fn options_from_signatures(members: &[TSSignature<'_>]) -> BTreeMap<String, Vec<
         let TSSignature::TSPropertySignature(prop) = m else {
             continue;
         };
-        if prop.computed {
+        if prop.key.is_computed() {
             continue;
         }
         let PropertyKey::StaticIdentifier(id) = &prop.key else {
@@ -555,7 +548,7 @@ fn finite_string_union(ty: &TSType<'_>) -> Option<Vec<String>> {
     let ty = ty.without_parenthesized();
     match ty {
         TSType::TSLiteralType(lit) => match &lit.literal {
-            TSLiteral::StringLiteral(s) => Some(vec![s.value.as_str().to_string()]),
+            TSLiteral::StringLiteral(s) => Some(vec![s.value.display().to_string()]),
             _ => None,
         },
         TSType::TSUnionType(u) => {

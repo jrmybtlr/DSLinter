@@ -16,8 +16,8 @@
 use std::collections::{BTreeMap, HashSet};
 
 use oxc_ast::ast::{
-    Argument, Expression, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXChild,
-    JSXElement, JSXFragment, LogicalOperator, Statement,
+    Argument, ArrowFunctionBody, Expression, JSXAttributeItem, JSXAttributeName, JSXAttributeValue,
+    JSXChild, JSXElement, JSXFragment, LogicalOperator, Statement,
 };
 
 use crate::ecma::jsx_name;
@@ -233,13 +233,13 @@ fn nodes_from_expression(
     }
     let expr = unwrap_parens(expr);
     match expr {
-        Expression::StringLiteral(s) => push_text(out, cap, s.value.as_str()),
+        Expression::StringLiteral(s) => push_text(out, cap, s.value.as_str().unwrap_or_default()),
         Expression::NumericLiteral(n) => push_text(out, cap, &n.value.to_string()),
         Expression::TemplateLiteral(tpl) if tpl.expressions.is_empty() => {
             let cooked = tpl
                 .quasis
                 .iter()
-                .map(|q| q.value.cooked.as_deref().unwrap_or(""))
+                .map(|q| q.value.cooked.and_then(|c| c.as_str()).unwrap_or(""))
                 .collect::<Vec<_>>()
                 .join("");
             push_text(out, cap, &cooked);
@@ -296,15 +296,10 @@ fn map_call_body<'a>(expr: &'a Expression<'a>) -> Option<&'a Expression<'a>> {
 
 fn returned_expression<'a>(arg: &'a Argument<'a>) -> Option<&'a Expression<'a>> {
     let body = match arg {
-        Argument::ArrowFunctionExpression(arrow) => {
-            if arrow.expression {
-                if let Some(Statement::ExpressionStatement(stmt)) = arrow.body.statements.first() {
-                    return Some(&stmt.expression);
-                }
-                return None;
-            }
-            &arrow.body
-        }
+        Argument::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => body,
+            body => return body.as_expression(),
+        },
         Argument::FunctionExpression(func) => func.body.as_ref()?,
         _ => return None,
     };
@@ -365,12 +360,12 @@ fn static_class_literals_from_call_args(args: &[Argument<'_>]) -> Vec<String> {
     let mut out = Vec::new();
     for arg in args {
         match arg {
-            Argument::StringLiteral(s) => out.push(s.value.to_string()),
+            Argument::StringLiteral(s) => out.push(s.value.display().to_string()),
             Argument::TemplateLiteral(tpl) if tpl.expressions.is_empty() => {
                 let cooked = tpl
                     .quasis
                     .iter()
-                    .map(|q| q.value.cooked.as_deref().unwrap_or(""))
+                    .map(|q| q.value.cooked.and_then(|c| c.as_str()).unwrap_or(""))
                     .collect::<Vec<_>>()
                     .join("");
                 if !cooked.is_empty() {
@@ -401,7 +396,7 @@ fn example_value_from_attr(value: &Option<JSXAttributeValue<'_>>) -> Option<Exam
     match value {
         None => Some(ExampleValue::Bool(true)), // boolean shorthand: <Comp disabled />
         Some(JSXAttributeValue::StringLiteral(s)) => {
-            Some(ExampleValue::String(s.value.to_string()))
+            Some(ExampleValue::String(s.value.display().to_string()))
         }
         Some(JSXAttributeValue::ExpressionContainer(container)) => {
             let inner = container.expression.as_expression()?;
@@ -412,14 +407,16 @@ fn example_value_from_attr(value: &Option<JSXAttributeValue<'_>>) -> Option<Exam
                 }
             }
             match inner {
-                Expression::StringLiteral(s) => Some(ExampleValue::String(s.value.to_string())),
+                Expression::StringLiteral(s) => {
+                    Some(ExampleValue::String(s.value.display().to_string()))
+                }
                 Expression::NumericLiteral(n) => Some(ExampleValue::Number(n.value)),
                 Expression::BooleanLiteral(b) => Some(ExampleValue::Bool(b.value)),
                 Expression::TemplateLiteral(tpl) if tpl.expressions.is_empty() => {
                     let cooked = tpl
                         .quasis
                         .iter()
-                        .map(|q| q.value.cooked.as_deref().unwrap_or(""))
+                        .map(|q| q.value.cooked.and_then(|c| c.as_str()).unwrap_or(""))
                         .collect::<Vec<_>>()
                         .join("");
                     Some(ExampleValue::String(cooked))

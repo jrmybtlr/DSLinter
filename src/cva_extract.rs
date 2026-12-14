@@ -58,8 +58,8 @@ fn ingest_statement_for_cva(
                 record_cva_declarator(d, out, newlines, fragments);
             }
         }
-        Statement::ExportNamedDeclaration(ex) => {
-            if let Some(Declaration::VariableDeclaration(decl)) = &ex.declaration {
+        Statement::ExportDeclaration(ex) => {
+            if let Declaration::VariableDeclaration(decl) = &ex.declaration {
                 for d in &decl.declarations {
                     record_cva_declarator(d, out, newlines, fragments);
                 }
@@ -75,7 +75,7 @@ fn record_cva_declarator(
     newlines: Option<&[usize]>,
     fragments: &mut Vec<ClassStringFragment>,
 ) {
-    let oxc_ast::ast::BindingPatternKind::BindingIdentifier(id) = &decl.id.kind else {
+    let oxc_ast::ast::BindingPattern::BindingIdentifier(id) = &decl.id else {
         return;
     };
     let Some(init) = decl.init.as_ref() else {
@@ -123,8 +123,8 @@ fn parse_cva_call(
     let mut binding = CvaBinding::default();
     let mut pending_fragments: Vec<(u32, String)> = Vec::new();
     if let Some(Argument::StringLiteral(base)) = call.arguments.first() {
-        binding.base_classes = base.value.to_string();
-        pending_fragments.push((base.span.start, base.value.to_string()));
+        binding.base_classes = base.value.display().to_string();
+        pending_fragments.push((base.span.start, base.value.display().to_string()));
     }
     let config = call.arguments.get(1)?;
     let Argument::ObjectExpression(obj) = config else {
@@ -203,7 +203,7 @@ fn parse_cva_call(
 fn static_property_key(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str().to_string()),
-        PropertyKey::StringLiteral(s) => Some(s.value.to_string()),
+        PropertyKey::StaticStringLiteral(s) => Some(s.value.display().to_string()),
         _ => None,
     }
 }
@@ -214,7 +214,7 @@ fn string_literal_value(expr: &Expression<'_>) -> Option<String> {
 
 fn string_literal_with_span(expr: &Expression<'_>) -> Option<(String, u32)> {
     match expr {
-        Expression::StringLiteral(s) => Some((s.value.to_string(), s.span.start)),
+        Expression::StringLiteral(s) => Some((s.value.display().to_string(), s.span.start)),
         _ => None,
     }
 }
@@ -222,7 +222,7 @@ fn string_literal_with_span(expr: &Expression<'_>) -> Option<(String, u32)> {
 /// Binding name from `VariantProps<typeof binding>` on the component's first parameter.
 pub fn cva_binding_name_from_params(params: &FormalParameters<'_>) -> Option<String> {
     let first = params.items.first()?;
-    let note = first.pattern.type_annotation.as_ref()?;
+    let note = first.type_annotation.as_ref()?;
     cva_binding_from_type(&note.type_annotation)
 }
 
@@ -264,7 +264,7 @@ fn variant_props_binding_from_type(ty: &TSType<'_>) -> Option<String> {
     if root != "VariantProps" {
         return None;
     }
-    let params = r.type_parameters.as_ref()?;
+    let params = r.type_arguments.as_ref()?;
     let first = params.params.first()?;
     typeof_binding_name(first)
 }
@@ -273,6 +273,7 @@ fn type_reference_root_name<'a>(type_name: &'a TSTypeName<'a>) -> Option<&'a str
     match type_name {
         TSTypeName::IdentifierReference(id) => Some(id.name.as_str()),
         TSTypeName::QualifiedName(qn) => Some(qn.right.name.as_str()),
+        TSTypeName::ThisExpression(_) => None,
     }
 }
 

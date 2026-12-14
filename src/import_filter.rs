@@ -69,7 +69,7 @@ impl ImportFilter {
             let Statement::ImportDeclaration(import) = stmt else {
                 continue;
             };
-            let spec = import.source.value.as_str();
+            let spec = import.source.value.as_str().unwrap_or_default();
             if !self.is_external_module(spec) {
                 continue;
             }
@@ -102,9 +102,11 @@ impl ImportFilter {
         let source_type =
             SourceType::from_path(parse_as_path).unwrap_or_else(|_| SourceType::tsx());
         let ParserReturn {
-            program, panicked, ..
+            program,
+            fatal_error,
+            ..
         } = Parser::new(&allocator, source, source_type).parse();
-        if panicked {
+        if fatal_error {
             return HashSet::new();
         }
         self.external_jsx_bindings_from_program(&program)

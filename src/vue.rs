@@ -8,8 +8,8 @@ use oxc_ast::ast::{
     Argument, CallExpression, Expression, ObjectExpression, ObjectPropertyKind, PropertyKey,
     TSType, TSTypeName,
 };
-use oxc_ast::visit::walk;
-use oxc_ast::Visit;
+use oxc_ast_visit::walk;
+use oxc_ast_visit::Visit;
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
 
@@ -98,12 +98,12 @@ fn extract_vue_props_via_ast(script_src: &str) -> Option<VueDeclaredProps> {
     let source_type = SourceType::tsx();
     let ParserReturn {
         program,
-        panicked,
-        errors,
+        fatal_error,
+        diagnostics,
         ..
     } = Parser::new(&allocator, script_src, source_type).parse();
     // Recovered parses can leave an incomplete AST; fall back to regex.
-    if panicked || !errors.is_empty() {
+    if fatal_error || diagnostics.has_errors() {
         return None;
     }
 
@@ -150,7 +150,7 @@ impl<'a> Visit<'a> for DefinePropsVisitor<'_> {
 
 impl DefinePropsVisitor<'_> {
     fn ingest_define_props(&mut self, expr: &CallExpression<'_>) {
-        if let Some(type_params) = expr.type_parameters.as_ref() {
+        if let Some(type_params) = expr.type_arguments.as_ref() {
             if let Some(first) = type_params.params.first() {
                 let keys = ts_shape_map::props_from_type(first, self.shapes);
                 self.props.extend(keys);
@@ -165,7 +165,7 @@ impl DefinePropsVisitor<'_> {
                 Argument::ArrayExpression(arr) => {
                     for el in &arr.elements {
                         if let Some(Expression::StringLiteral(s)) = el.as_expression() {
-                            self.props.push(s.value.as_str().to_string());
+                            self.props.push(s.value.display().to_string());
                         }
                     }
                 }
@@ -206,12 +206,12 @@ fn object_prop_keys(obj: &ObjectExpression<'_>) -> Vec<String> {
         let ObjectPropertyKind::ObjectProperty(p) = prop else {
             continue;
         };
-        if p.computed {
+        if p.key.is_computed() {
             continue;
         }
         match &p.key {
             PropertyKey::StaticIdentifier(id) => keys.push(id.name.as_str().to_string()),
-            PropertyKey::StringLiteral(s) => keys.push(s.value.as_str().to_string()),
+            PropertyKey::StaticStringLiteral(s) => keys.push(s.value.display().to_string()),
             _ => {}
         }
     }
@@ -225,17 +225,17 @@ fn object_string_defaults(obj: &ObjectExpression<'_>) -> BTreeMap<String, String
         let ObjectPropertyKind::ObjectProperty(p) = prop else {
             continue;
         };
-        if p.computed {
+        if p.key.is_computed() {
             continue;
         }
         let key = match &p.key {
             PropertyKey::StaticIdentifier(id) => id.name.as_str().to_string(),
-            PropertyKey::StringLiteral(s) => s.value.as_str().to_string(),
+            PropertyKey::StaticStringLiteral(s) => s.value.display().to_string(),
             _ => continue,
         };
         match &p.value {
             Expression::StringLiteral(s) => {
-                out.insert(key, s.value.as_str().to_string());
+                out.insert(key, s.value.display().to_string());
             }
             Expression::ObjectExpression(inner) => {
                 if let Some(default_val) = nested_default_string(inner) {
@@ -253,17 +253,17 @@ fn nested_default_string(obj: &ObjectExpression<'_>) -> Option<String> {
         let ObjectPropertyKind::ObjectProperty(p) = prop else {
             continue;
         };
-        if p.computed {
+        if p.key.is_computed() {
             continue;
         }
         let is_default = match &p.key {
             PropertyKey::StaticIdentifier(id) => id.name.as_str() == "default",
-            PropertyKey::StringLiteral(s) => s.value.as_str() == "default",
+            PropertyKey::StaticStringLiteral(s) => s.value == "default",
             _ => false,
         };
         if is_default {
             if let Expression::StringLiteral(s) = &p.value {
-                return Some(s.value.as_str().to_string());
+                return Some(s.value.display().to_string());
             }
         }
     }
@@ -278,12 +278,12 @@ fn object_prop_type_options(obj: &ObjectExpression<'_>) -> BTreeMap<String, Vec<
         let ObjectPropertyKind::ObjectProperty(p) = prop else {
             continue;
         };
-        if p.computed {
+        if p.key.is_computed() {
             continue;
         }
         let key = match &p.key {
             PropertyKey::StaticIdentifier(id) => id.name.as_str().to_string(),
-            PropertyKey::StringLiteral(s) => s.value.as_str().to_string(),
+            PropertyKey::StaticStringLiteral(s) => s.value.display().to_string(),
             _ => continue,
         };
         let options = match &p.value {
@@ -302,12 +302,12 @@ fn nested_prop_type_options(obj: &ObjectExpression<'_>) -> Option<Vec<String>> {
         let ObjectPropertyKind::ObjectProperty(p) = prop else {
             continue;
         };
-        if p.computed {
+        if p.key.is_computed() {
             continue;
         }
         let is_type = match &p.key {
             PropertyKey::StaticIdentifier(id) => id.name.as_str() == "type",
-            PropertyKey::StringLiteral(s) => s.value.as_str() == "type",
+            PropertyKey::StaticStringLiteral(s) => s.value == "type",
             _ => false,
         };
         if is_type {
@@ -337,7 +337,7 @@ fn options_from_prop_type_annotation(ty: &TSType<'_>) -> Option<Vec<String>> {
             if name != "PropType" {
                 return None;
             }
-            let params = r.type_parameters.as_ref()?;
+            let params = r.type_arguments.as_ref()?;
             let first = params.params.first()?;
             ts_shape_map::options_from_prop_type_arg(first)
         }

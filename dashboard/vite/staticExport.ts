@@ -172,7 +172,7 @@ for (const app of apps) {
       emptyOutDir: true,
       manifest: true,
       chunkSizeWarningLimit: 10_000,
-      rollupOptions: { input: { frame: "virtual:dslinter/static-entry" } },
+      rolldownOptions: { input: { frame: "virtual:dslinter/static-entry" } },
     },
   } as any);
   // A Nuxt instance holds watchers open; release it once its frame is built.
