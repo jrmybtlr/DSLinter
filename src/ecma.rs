@@ -7,13 +7,13 @@ use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Argument, BindingPatternKind, Declaration, ExportDefaultDeclarationKind, Expression,
+    Argument, BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression,
     FormalParameters, Function, JSXAttribute, JSXAttributeItem, JSXAttributeName,
     JSXAttributeValue, JSXChild, JSXElement, JSXElementName, JSXMemberExpressionObject,
     JSXOpeningElement, PropertyKey, VariableDeclarator,
 };
-use oxc_ast::visit::walk;
-use oxc_ast::Visit;
+use oxc_ast_visit::walk;
+use oxc_ast_visit::Visit;
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
@@ -43,13 +43,13 @@ pub fn analyze_ecma_for_paths(
     let source_type = SourceType::from_path(parse_as_path).unwrap_or_else(|_| SourceType::tsx());
     let ParserReturn {
         program,
-        errors,
-        panicked,
+        diagnostics,
+        fatal_error,
         ..
     } = Parser::new(&allocator, source, source_type).parse();
 
-    let parse_errors: Vec<String> = errors.iter().map(ToString::to_string).collect();
-    if panicked {
+    let parse_errors: Vec<String> = diagnostics.errors().map(ToString::to_string).collect();
+    if fatal_error {
         let mut scan = FileScan::empty(report_path.to_path_buf());
         scan.parse_errors = parse_errors;
         return scan;
@@ -126,7 +126,7 @@ fn extract_props_from_params(params: &FormalParameters<'_>) -> Vec<String> {
     let Some(first) = params.items.first() else {
         return Vec::new();
     };
-    let BindingPatternKind::ObjectPattern(obj) = &first.pattern.kind else {
+    let BindingPattern::ObjectPattern(obj) = &first.pattern else {
         return Vec::new();
     };
     let mut props: Vec<String> = Vec::new();
@@ -134,7 +134,7 @@ fn extract_props_from_params(params: &FormalParameters<'_>) -> Vec<String> {
         if let PropertyKey::StaticIdentifier(id) = &p.key {
             props.push(id.name.as_str().to_string());
         } else if p.shorthand {
-            if let BindingPatternKind::BindingIdentifier(id) = &p.value.kind {
+            if let BindingPattern::BindingIdentifier(id) = &p.value {
                 props.push(binding_name(id));
             }
         }
@@ -146,7 +146,7 @@ fn first_param_object_pattern<'a>(
     params: &'a FormalParameters<'_>,
 ) -> Option<&'a oxc_ast::ast::ObjectPattern<'a>> {
     let first = params.items.first()?;
-    let BindingPatternKind::ObjectPattern(obj) = &first.pattern.kind else {
+    let BindingPattern::ObjectPattern(obj) = &first.pattern else {
         return None;
     };
     Some(obj)
@@ -155,7 +155,7 @@ fn first_param_object_pattern<'a>(
 fn rest_binding_name(params: &FormalParameters<'_>) -> Option<String> {
     let obj = first_param_object_pattern(params)?;
     let rest = obj.rest.as_ref()?;
-    let BindingPatternKind::BindingIdentifier(id) = &rest.argument.kind else {
+    let BindingPattern::BindingIdentifier(id) = &rest.argument else {
         return None;
     };
     Some(binding_name(id))
@@ -249,7 +249,7 @@ pub(crate) fn jsx_name(name: &JSXElementName<'_>) -> Option<String> {
         JSXElementName::NamespacedName(ns) => Some(format!(
             "{}:{}",
             ns.namespace.name.as_str(),
-            ns.property.name.as_str()
+            ns.name.name.as_str()
         )),
         JSXElementName::ThisExpression(_) => Some("this".to_string()),
     }
@@ -300,7 +300,7 @@ fn props_from_attributes(items: &[JSXAttributeItem<'_>]) -> Vec<String> {
                 props.push(format!(
                     "{}:{}",
                     ns.namespace.name.as_str(),
-                    ns.property.name.as_str()
+                    ns.name.name.as_str()
                 ));
             }
         }
@@ -313,11 +313,11 @@ fn props_from_attributes(items: &[JSXAttributeItem<'_>]) -> Vec<String> {
 fn literal_value_from_jsx_attr_value(value: &Option<JSXAttributeValue<'_>>) -> Option<String> {
     match value {
         None => Some("true".to_string()), // boolean shorthand: <Comp disabled />
-        Some(JSXAttributeValue::StringLiteral(s)) => Some(s.value.to_string()),
+        Some(JSXAttributeValue::StringLiteral(s)) => Some(s.value.display().to_string()),
         Some(JSXAttributeValue::ExpressionContainer(expr)) => {
             let inner = expr.expression.as_expression()?;
             match inner {
-                Expression::StringLiteral(s) => Some(s.value.to_string()),
+                Expression::StringLiteral(s) => Some(s.value.display().to_string()),
                 Expression::NumericLiteral(n) => Some(n.value.to_string()),
                 Expression::BooleanLiteral(b) => Some(b.value.to_string()),
                 Expression::NullLiteral(_) => Some("null".to_string()),
@@ -329,7 +329,7 @@ fn literal_value_from_jsx_attr_value(value: &Option<JSXAttributeValue<'_>>) -> O
                     let cooked = tpl
                         .quasis
                         .iter()
-                        .map(|q| q.value.cooked.as_deref().unwrap_or(""))
+                        .map(|q| q.value.cooked.and_then(|c| c.as_str()).unwrap_or(""))
                         .collect::<Vec<_>>()
                         .join("");
                     Some(cooked)
@@ -350,11 +350,9 @@ fn prop_values_from_attributes(items: &[JSXAttributeItem<'_>]) -> BTreeMap<Strin
 
         let key = match &attr.name {
             JSXAttributeName::Identifier(id) => id.name.as_str().to_string(),
-            JSXAttributeName::NamespacedName(ns) => format!(
-                "{}:{}",
-                ns.namespace.name.as_str(),
-                ns.property.name.as_str()
-            ),
+            JSXAttributeName::NamespacedName(ns) => {
+                format!("{}:{}", ns.namespace.name.as_str(), ns.name.name.as_str())
+            }
         };
 
         let Some(val) = literal_value_from_jsx_attr_value(&attr.value) else {
@@ -452,7 +450,7 @@ fn href_accessibility(attrs: &[JSXAttributeItem<'_>]) -> HrefA11y {
     match &attr.value {
         None => HrefA11y::Placeholder,
         Some(JSXAttributeValue::StringLiteral(s)) => {
-            let v = s.value.trim();
+            let v = s.value.as_str().unwrap_or_default().trim();
             if v.is_empty() || v == "#" {
                 return HrefA11y::Placeholder;
             }
@@ -472,7 +470,12 @@ fn input_is_hidden(attrs: &[JSXAttributeItem<'_>]) -> bool {
         return false;
     };
     match &attr.value {
-        Some(JSXAttributeValue::StringLiteral(s)) => s.value.trim().eq_ignore_ascii_case("hidden"),
+        Some(JSXAttributeValue::StringLiteral(s)) => s
+            .value
+            .as_str()
+            .unwrap_or_default()
+            .trim()
+            .eq_ignore_ascii_case("hidden"),
         _ => false,
     }
 }
@@ -482,7 +485,9 @@ fn non_empty_string_literal_attr(attrs: &[JSXAttributeItem<'_>], name: &str) -> 
         return false;
     };
     match &attr.value {
-        Some(JSXAttributeValue::StringLiteral(s)) => !s.value.trim().is_empty(),
+        Some(JSXAttributeValue::StringLiteral(s)) => {
+            !s.value.as_str().unwrap_or_default().trim().is_empty()
+        }
         Some(JSXAttributeValue::ExpressionContainer(_)) => true,
         _ => false,
     }
@@ -624,23 +629,23 @@ impl ExtractVisitor<'_> {
             }
             "textarea"
                 if !has_named_attribute(&el.attributes, "aria-label")
-                    && !has_named_attribute(&el.attributes, "aria-labelledby")
-                => {
-                    self.push_a11y(
-                        line,
-                        Severity::Warning,
-                        "a11y-textarea-name",
-                        a11y::TEXTAREA_NAME,
-                    );
-                }
+                    && !has_named_attribute(&el.attributes, "aria-labelledby") =>
+            {
+                self.push_a11y(
+                    line,
+                    Severity::Warning,
+                    "a11y-textarea-name",
+                    a11y::TEXTAREA_NAME,
+                );
+            }
             _ => {}
         }
     }
 }
 
 impl<'a> Visit<'a> for ExtractVisitor<'_> {
-    fn visit_export_named_declaration(&mut self, decl: &oxc_ast::ast::ExportNamedDeclaration<'a>) {
-        if let Some(Declaration::FunctionDeclaration(func)) = &decl.declaration {
+    fn visit_export_declaration(&mut self, decl: &oxc_ast::ast::ExportDeclaration<'a>) {
+        if let Declaration::FunctionDeclaration(func) = &decl.declaration {
             if let Some(id) = &func.id {
                 let name = binding_name(id);
                 if is_component_identifier(&name) {
@@ -657,7 +662,7 @@ impl<'a> Visit<'a> for ExtractVisitor<'_> {
                 }
             }
         }
-        walk::walk_export_named_declaration(self, decl);
+        walk::walk_export_declaration(self, decl);
     }
 
     fn visit_function(&mut self, func: &Function<'a>, flags: ScopeFlags) {
@@ -815,7 +820,7 @@ impl<'a> Visit<'a> for ExtractVisitor<'_> {
 
 impl ExtractVisitor<'_> {
     fn try_record_component_binding(&mut self, decl: &VariableDeclarator<'_>) {
-        let BindingPatternKind::BindingIdentifier(id) = &decl.id.kind else {
+        let BindingPattern::BindingIdentifier(id) = &decl.id else {
             return;
         };
         let name = binding_name(id);
@@ -897,6 +902,23 @@ const Panel = () => <aside />;
         let used: Vec<_> = scan.usages.iter().map(|u| u.component.as_str()).collect();
         assert!(used.contains(&"Button"));
         assert!(!used.contains(&"div"));
+    }
+
+    #[test]
+    fn declared_props_from_destructured_param_with_default() {
+        let src = r#"
+type Props = { label?: string; separator?: string };
+export default function Verify({ label, separator }: Props = {}) {
+  return <div>{label}{separator}</div>;
+}
+"#;
+        let scan = analyze_ecma_file(&PathBuf::from("Verify.tsx"), src);
+        let def = scan
+            .definitions
+            .iter()
+            .find(|d| d.name == "Verify")
+            .expect("Verify definition");
+        assert_eq!(def.declared_props, vec!["label", "separator"]);
     }
 
     #[test]

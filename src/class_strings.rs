@@ -4,8 +4,8 @@ use oxc_ast::ast::{
     Argument, CallExpression, Expression, JSXAttribute, JSXAttributeName, JSXAttributeValue,
     JSXExpression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey,
 };
-use oxc_ast::visit::walk;
-use oxc_ast::Visit;
+use oxc_ast_visit::walk;
+use oxc_ast_visit::Visit;
 
 use crate::lines::line_of_offset;
 use crate::model::{
@@ -93,7 +93,7 @@ impl<'nl> ExtractVisitor<'nl> {
         match expr {
             JSXExpression::ObjectExpression(obj) => self.extract_style_object(line, obj),
             JSXExpression::StringLiteral(lit) => {
-                for (prop, val) in parse_style_string(lit.value.as_str()) {
+                for (prop, val) in parse_style_string(lit.value.as_str().unwrap_or_default()) {
                     self.push_style_value(line, prop, val);
                 }
             }
@@ -122,7 +122,11 @@ impl<'nl> ExtractVisitor<'nl> {
             match arg {
                 Argument::SpreadElement(_) => {}
                 Argument::StringLiteral(lit) => {
-                    self.push_class(line, lit.value.to_string(), ClassStringKind::ClassHelper);
+                    self.push_class(
+                        line,
+                        lit.value.display().to_string(),
+                        ClassStringKind::ClassHelper,
+                    );
                 }
                 Argument::TemplateLiteral(tpl) => {
                     for quasi in &tpl.quasis {
@@ -144,7 +148,7 @@ fn is_class_helper_name(name: &str) -> bool {
 
 fn expression_to_string(expr: &Expression<'_>) -> Option<String> {
     match expr {
-        Expression::StringLiteral(lit) => Some(lit.value.to_string()),
+        Expression::StringLiteral(lit) => Some(lit.value.display().to_string()),
         Expression::TemplateLiteral(tpl) if tpl.expressions.is_empty() => {
             tpl.quasis.first().map(|q| q.value.raw.to_string())
         }
@@ -156,7 +160,7 @@ fn expression_to_string(expr: &Expression<'_>) -> Option<String> {
 impl<'a> Visit<'a> for ExtractVisitor<'_> {
     fn visit_string_literal(&mut self, lit: &oxc_ast::ast::StringLiteral<'a>) {
         let line = self.line(lit.span.start);
-        self.push_literal(line, lit.value.to_string());
+        self.push_literal(line, lit.value.display().to_string());
         walk::walk_string_literal(self, lit);
     }
 
@@ -180,7 +184,7 @@ impl<'a> Visit<'a> for ExtractVisitor<'_> {
         if name == "style" {
             match &attr.value {
                 Some(JSXAttributeValue::StringLiteral(lit)) => {
-                    for (prop, val) in parse_style_string(lit.value.as_str()) {
+                    for (prop, val) in parse_style_string(lit.value.as_str().unwrap_or_default()) {
                         self.push_style_value(line, prop, val);
                     }
                 }
@@ -198,7 +202,11 @@ impl<'a> Visit<'a> for ExtractVisitor<'_> {
         }
         match &attr.value {
             Some(JSXAttributeValue::StringLiteral(lit)) => {
-                self.push_class(line, lit.value.to_string(), ClassStringKind::JsxAttr);
+                self.push_class(
+                    line,
+                    lit.value.display().to_string(),
+                    ClassStringKind::JsxAttr,
+                );
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => {
                 if let JSXExpression::CallExpression(call) = &container.expression {

@@ -1,10 +1,9 @@
 //! Read common alias declarations without executing a project's configuration.
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    BindingPatternKind, Expression, ObjectProperty, ObjectPropertyKind, PropertyKey,
-    VariableDeclarator,
+    BindingPattern, Expression, ObjectProperty, ObjectPropertyKind, PropertyKey, VariableDeclarator,
 };
-use oxc_ast::{visit::walk, Visit};
+use oxc_ast_visit::{walk, Visit};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::collections::BTreeMap;
@@ -15,7 +14,7 @@ type Aliases = BTreeMap<String, Vec<PathBuf>>;
 fn key_name(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(key) => Some(key.name.to_string()),
-        PropertyKey::StringLiteral(key) => Some(key.value.to_string()),
+        PropertyKey::StaticStringLiteral(key) => Some(key.value.display().to_string()),
         _ => None,
     }
 }
@@ -29,7 +28,7 @@ struct StaticAliases {
 impl StaticAliases {
     fn value(&self, expression: &Expression<'_>) -> Option<String> {
         match expression {
-            Expression::StringLiteral(value) => Some(value.value.to_string()),
+            Expression::StringLiteral(value) => Some(value.value.display().to_string()),
             Expression::Identifier(value) => self.constants.get(value.name.as_str()).cloned(),
             Expression::CallExpression(call) => {
                 let name = match &call.callee {
@@ -103,7 +102,7 @@ impl StaticAliases {
 
 impl<'a> Visit<'a> for StaticAliases {
     fn visit_variable_declarator(&mut self, declaration: &VariableDeclarator<'a>) {
-        if let BindingPatternKind::BindingIdentifier(id) = &declaration.id.kind {
+        if let BindingPattern::BindingIdentifier(id) = &declaration.id {
             if let Some(value) = declaration
                 .init
                 .as_ref()

@@ -23,7 +23,7 @@ export default defineConfig({
   root,
   cacheDir: "/tmp/dslinter-provider-browser-cache",
   optimizeDeps: { entries: ["dashboard/tests/previewRecovery/index.html"] },
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     dedupe: ["react", "react-dom", "vue"],
     alias: {
