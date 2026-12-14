@@ -4,7 +4,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CatalogComponent, WorkspaceReport } from "../types/report";
 import { readPreviewStatus, recordPreviewStatus } from "../../vite/previewStatus";
-import { appForComponent, summarizePreviewStatus, writePreviewFixture } from "./previews";
+import {
+  appForComponent,
+  checkPreviewArgs,
+  checkPreviews,
+  summarizePreviewStatus,
+  writePreviewFixture,
+} from "./previews";
 
 function component(
   rel_path: string,
@@ -116,5 +122,47 @@ describe("dslinter_write_preview_fixture", () => {
     expect(() => writePreviewFixture(report, root, card.id, { apps: [], statusPath })).toThrow(
       "No React app",
     );
+  });
+});
+
+describe("dslinter_check_previews", () => {
+  type Callback = (error: Error | null, stdout: string, stderr: string) => void;
+  function fakeRun(code: number | null, stdout: string, stderr = "") {
+    const calls: string[][] = [];
+    const run = ((_file: string, args: string[], _options: unknown, callback: Callback) => {
+      calls.push(args);
+      const error = code ? Object.assign(new Error(`exit ${code}`), { code }) : null;
+      callback(error, stdout, stderr);
+    }) as unknown as typeof import("node:child_process").execFile;
+    return { run, calls };
+  }
+  const summary = {
+    checked: 3,
+    rendered: 1,
+    failing: 2,
+    skipped: [],
+    failures: [
+      { id: "a#A", name: "A", app: "web", path: "a", status: "error" },
+      { id: "b#B", name: "B", app: "web", path: "b", status: "error" },
+    ],
+  };
+
+  it("passes components as single arguments so names never become flags", () => {
+    expect(
+      checkPreviewArgs("/repo", { components: ["--json", "Card"], app: "web" }).slice(1),
+    ).toEqual(["check", "/repo", "--json", "--component=--json", "--component=Card", "--app=web"]);
+  });
+
+  it("returns results when previews fail (exit 1) and trims to the limit", async () => {
+    const { run, calls } = fakeRun(1, JSON.stringify(summary));
+    const result = await checkPreviews("/repo", { components: ["A"], limit: 1 }, run);
+    expect(calls[0]).toContain("--component=A");
+    expect(result.failures).toHaveLength(1);
+    expect(result.note).toBe("Showing 1 of 2 failures.");
+  });
+
+  it("reports the CLI's error when the check could not run", async () => {
+    const { run } = fakeRun(2, "", "dslinter check needs Playwright to open previews");
+    await expect(checkPreviews("/repo", {}, run)).rejects.toThrow(/needs Playwright/);
   });
 });

@@ -84,7 +84,7 @@ const WORKFLOWS = [
   {
     title: "Fix failing previews",
     steps: [
-      "Browse components in this explorer: each default preview records whether it rendered",
+      "dslinter_check_previews renders every preview headlessly (or run npx dslinter check); browsing here records results too",
       "dslinter_failing_previews lists the failures and the setup each one needs",
       'dslinter_write_preview_fixture for failures with setup_action "fixture", then make the sample data realistic',
     ],

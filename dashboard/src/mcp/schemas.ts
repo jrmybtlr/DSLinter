@@ -56,6 +56,16 @@ export const failingPreviewsInput = z.object({
   limit: z.number().int().positive().max(500).optional(),
 });
 
+export const checkPreviewsInput = z.object({
+  components: z
+    .array(z.string().min(1))
+    .max(200)
+    .optional()
+    .describe("Only these components (id or unique name). Omit to check the whole catalog"),
+  app: z.string().optional().describe("Only components that preview in this app"),
+  limit: z.number().int().positive().max(500).optional().describe("Most failures to return"),
+});
+
 export const writePreviewFixtureInput = z.object({
   component: z
     .string()

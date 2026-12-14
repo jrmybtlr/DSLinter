@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import { resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { enrichCatalog } from "../../bin/lib/enrich-catalog.mjs";
 import { discoverApps } from "../../bin/lib/workspace.mjs";
 import { catalogFromReport, resolveCatalogComponent } from "../explorer/catalog";
@@ -99,9 +101,9 @@ export function summarizePreviewStatus(
   };
   if (checked.size === 0)
     summary.note =
-      "No preview results recorded yet. Run `npx dslinter` and open component pages; each default preview records whether it rendered.";
+      "No preview results recorded yet. Call dslinter_check_previews (or run `npx dslinter check`) to render every preview headlessly; previews opened in `npx dslinter` are recorded too.";
   else if (summary.unchecked > 0)
-    summary.note = `${summary.unchecked} components have not been previewed in the explorer yet.`;
+    summary.note = `${summary.unchecked} components have not been checked yet. dslinter_check_previews checks them.`;
   return summary;
 }
 
@@ -161,4 +163,72 @@ export function writePreviewFixture(
       ? "Created the preview adapter. Restart a running explorer so its preview host loads the new file."
       : "Added the fixture. Edit the sample values to match real data; TODO comments mark required props DSLinter could not sample.",
   };
+}
+
+export type PreviewCheckSummary = {
+  checked: number;
+  rendered: number;
+  failing: number;
+  skipped: { id: string; name: string; path: string; reason: string }[];
+  failures: {
+    id: string;
+    name: string;
+    app: string;
+    path: string;
+    message?: string;
+    failurePhase?: string;
+    setupAction?: "notification" | "fixture";
+  }[];
+};
+
+const CLI = fileURLToPath(new URL("../../bin/dslinter.mjs", import.meta.url));
+
+/** Arguments for `dslinter check --json`; component names never become flags. */
+export function checkPreviewArgs(
+  scanPath: string,
+  options: { components?: string[]; app?: string } = {},
+): string[] {
+  const args = [CLI, "check", scanPath, "--json"];
+  for (const component of options.components ?? []) args.push(`--component=${component}`);
+  if (options.app) args.push(`--app=${options.app}`);
+  return args;
+}
+
+/**
+ * Run the headless check in a child process (it starts its own explorer and browser, whose
+ * output must stay off the MCP server's stdio). Exit 1 only means some previews failed.
+ */
+export function checkPreviews(
+  scanPath: string,
+  options: { components?: string[]; app?: string; limit?: number } = {},
+  run: typeof execFile = execFile,
+): Promise<PreviewCheckSummary & { note?: string }> {
+  return new Promise((resolvePromise, reject) => {
+    run(
+      process.execPath,
+      checkPreviewArgs(scanPath, options),
+      { cwd: scanPath, timeout: 30 * 60_000, maxBuffer: 64 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        const code = (error as { code?: unknown } | null)?.code;
+        if (error && code !== 1) {
+          const detail = String(stderr).trim().split("\n").slice(-20).join("\n");
+          reject(new Error(detail || error.message));
+          return;
+        }
+        try {
+          const summary = JSON.parse(String(stdout)) as PreviewCheckSummary;
+          const limit = options.limit ?? 100;
+          resolvePromise({
+            ...summary,
+            failures: summary.failures.slice(0, limit),
+            ...(summary.failing > limit
+              ? { note: `Showing ${limit} of ${summary.failing} failures.` }
+              : {}),
+          });
+        } catch {
+          reject(new Error(`dslinter check returned no results. ${String(stderr).trim()}`));
+        }
+      },
+    );
+  });
 }
