@@ -105,7 +105,7 @@ export function DashboardCommandPalette({ catalogEntries, onNavigate, open, onOp
               close();
             }}
           >
-            MCP for agents
+            MCP
           </CommandItem>
         </CommandGroup>
       </CommandList>

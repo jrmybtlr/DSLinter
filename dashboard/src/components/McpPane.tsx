@@ -152,7 +152,7 @@ export function McpPane() {
   return (
     <div className="min-h-0 flex-1 overflow-auto bg-muted/40">
       <header className="border-b border-border bg-card px-8 py-6">
-        <h1 className="text-lg font-semibold tracking-tight text-foreground">MCP server</h1>
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">MCP</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
           <span className="font-mono">npx dslinter mcp</span> gives coding agents the same catalog,
           findings and previews you see here, so they reuse your components, follow your tokens and

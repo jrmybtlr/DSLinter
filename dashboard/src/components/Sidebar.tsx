@@ -243,7 +243,7 @@ export function Sidebar({
           className={navButtonClass(mcpActive)}
           data-nav-active={mcpActive ? "true" : undefined}
         >
-          MCP for agents
+          MCP
         </button>
 
         {sectionLabel(
