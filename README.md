@@ -100,6 +100,15 @@ npx dslinter --report --fail-on-drift
 
 In CI, the default command runs a one-shot report. Explicit `--output` and baseline-update commands write the requested artifacts. Normal reports, watch mode, and the explorer use the tool cache (`~/Library/Caches/dslinter` on macOS, the user's cache directory on Linux, and LocalAppData on Windows). Override it with `DSLINTER_CACHE_DIR`.
 
+### Check every preview
+
+```sh
+npx dslinter check
+npx dslinter check --component Button --json
+```
+
+`check` starts the explorer without opening a window (or reuses one that is running), renders each component's default preview in headless Chromium, and lists the ones that fail. It exits 1 when any preview fails, so it can gate CI. Results are saved where `dslinter_failing_previews` reads them. It needs Playwright in your project (`npm install -D playwright && npx playwright install chromium`); `DSLINTER_CHROMIUM` points it at another Chrome or Chromium. `--app`, `--concurrency` (default 4) and `--timeout` (seconds per preview, default 45) tune a run.
+
 Schema v4 adds `components`, an import-aware catalog containing:
 
 - `id`: source-relative module plus resolved declaration/export identity.
@@ -122,7 +131,7 @@ Legacy `files`, `playgrounds`, and name-based `usage_by_component` fields remain
 }
 ```
 
-Tools expose scans, catalog entries, component APIs, usage examples, findings, tokens, policy, agent context, and baseline drift. Two tools close the loop on previews: `dslinter_failing_previews` lists components whose default preview failed in the explorer (results are recorded as you browse `npx dslinter`, in the tool cache), and `dslinter_write_preview_fixture` writes a sample-data fixture for one of them into its app's `dslinter.preview.tsx`. `DSLINTER_SCAN_ROOT`, `DSLINTER_REPORT_PATH`, and `DSLINTER_MCP_DEV_URL` override their defaults.
+Tools expose scans, catalog entries, component APIs, usage examples, findings, tokens, policy, agent context, and baseline drift. Three tools close the loop on previews: `dslinter_check_previews` renders every component's default preview in a headless browser, `dslinter_failing_previews` lists the ones that failed (results are recorded by that check and as you browse `npx dslinter`, in the tool cache), and `dslinter_write_preview_fixture` writes a sample-data fixture for one of them into its app's `dslinter.preview.tsx`. `DSLINTER_SCAN_ROOT`, `DSLINTER_REPORT_PATH`, and `DSLINTER_MCP_DEV_URL` override their defaults.
 
 ## Development
 

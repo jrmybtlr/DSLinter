@@ -20,6 +20,7 @@ import {
   checkPathsInput,
   componentInput,
   diffSinceInput,
+  checkPreviewsInput,
   failingPreviewsInput,
   findingsInput,
   scanInput,
@@ -28,7 +29,7 @@ import {
   usageExamplesInput,
   writePreviewFixtureInput,
 } from "./schemas";
-import { listFailingPreviews, writePreviewFixture } from "./previews";
+import { checkPreviews, listFailingPreviews, writePreviewFixture } from "./previews";
 import { mcpToolDescription } from "./toolCatalog";
 import { computeDrift, findingsForPaths, suggestFix } from "./verify-loop";
 
@@ -216,6 +217,21 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
       inputSchema: failingPreviewsInput,
     },
     async (args) => jsonResult(listFailingPreviews(await cache.getReport(), args)),
+  );
+
+  server.registerTool(
+    "dslinter_check_previews",
+    {
+      description: mcpToolDescription("dslinter_check_previews"),
+      inputSchema: checkPreviewsInput,
+    },
+    async (args) => {
+      try {
+        return jsonResult(await checkPreviews(config.scanPath, args));
+      } catch (error) {
+        return jsonResult({ error: error instanceof Error ? error.message : String(error) }, true);
+      }
+    },
   );
 
   server.registerTool(

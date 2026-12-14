@@ -25,7 +25,8 @@ export const MCP_TOOL_GROUPS: Record<McpToolGroup, { title: string; summary: str
   },
   previews: {
     title: "Previews",
-    summary: "Find components whose explorer preview fails and give them sample data.",
+    summary:
+      "Check every component preview headlessly, find the ones that fail, and give them sample data.",
   },
 };
 
@@ -105,7 +106,14 @@ export const MCP_TOOLS: McpToolInfo[] = [
     group: "previews",
     args: "app?, limit?",
     description:
-      "List components whose zero-config preview failed in the DSLinter explorer, with the error and the setup the explorer suggests. Results come from previews opened in `npx dslinter`; `unchecked` counts components not previewed yet.",
+      "List components whose zero-config preview failed in the DSLinter explorer, with the error and the setup the explorer suggests. Results come from previews opened in `npx dslinter` or checked with dslinter_check_previews (`npx dslinter check`); `unchecked` counts components not checked yet.",
+  },
+  {
+    name: "dslinter_check_previews",
+    group: "previews",
+    args: "components?, app?, limit?",
+    description:
+      "Render component previews in a headless browser (like `npx dslinter check`) and return which fail and why; results are saved for dslinter_failing_previews. Pass components to recheck a few after a fix: the whole catalog can take minutes. Needs Playwright in the project.",
   },
   {
     name: "dslinter_write_preview_fixture",
