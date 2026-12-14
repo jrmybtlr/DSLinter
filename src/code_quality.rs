@@ -9,8 +9,8 @@ use crate::text_patterns::{suppression_match_iter, todo_marker_match_iter};
 use oxc_ast::ast::{
     CallExpression, DebuggerStatement, Expression, JSXChild, JSXFragment, Program, TryStatement,
 };
-use oxc_ast::visit::walk;
-use oxc_ast::Visit;
+use oxc_ast_visit::walk;
+use oxc_ast_visit::Visit;
 
 const LARGE_FILE_LINES: usize = 400;
 

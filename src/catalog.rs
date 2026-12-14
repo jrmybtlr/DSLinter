@@ -4,7 +4,7 @@ use std::path::{Component, Path, PathBuf};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    BindingPatternKind, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
+    BindingPattern, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
     Statement,
 };
 use oxc_parser::Parser;
@@ -65,7 +65,7 @@ fn module_info(path: &Path, source: &str) -> Module {
                 if import.import_kind.is_type() {
                     continue;
                 }
-                let spec = import.source.value.to_string();
+                let spec = import.source.value.display().to_string();
                 info.dependencies.push(spec.clone());
                 for binding in import.specifiers.iter().flatten() {
                     let (local, imported) = match binding {
@@ -85,42 +85,46 @@ fn module_info(path: &Path, source: &str) -> Module {
                     info.imports.insert(local, (spec.clone(), imported));
                 }
             }
-            Statement::ExportNamedDeclaration(export) if !export.export_kind.is_type() => {
-                if let Some(source) = &export.source {
-                    info.dependencies.push(source.value.to_string());
-                }
-                if let Some(decl) = &export.declaration {
-                    let names: Vec<String> = match decl {
-                        Declaration::FunctionDeclaration(f) => {
-                            f.id.iter().map(|id| id.name.to_string()).collect()
-                        }
-                        Declaration::ClassDeclaration(c) => {
-                            c.id.iter().map(|id| id.name.to_string()).collect()
-                        }
-                        Declaration::VariableDeclaration(v) => v
-                            .declarations
-                            .iter()
-                            .filter_map(|d| match &d.id.kind {
-                                BindingPatternKind::BindingIdentifier(id) => {
-                                    Some(id.name.to_string())
-                                }
-                                _ => None,
-                            })
-                            .collect(),
-                        _ => vec![],
-                    };
-                    for name in names {
-                        info.exports.insert(name.clone(), (None, name));
+            Statement::ExportDeclaration(export) => {
+                let names: Vec<String> = match &export.declaration {
+                    Declaration::FunctionDeclaration(f) => {
+                        f.id.iter().map(|id| id.name.to_string()).collect()
                     }
+                    Declaration::ClassDeclaration(c) => {
+                        c.id.iter().map(|id| id.name.to_string()).collect()
+                    }
+                    Declaration::VariableDeclaration(v) => v
+                        .declarations
+                        .iter()
+                        .filter_map(|d| match &d.id {
+                            BindingPattern::BindingIdentifier(id) => Some(id.name.to_string()),
+                            _ => None,
+                        })
+                        .collect(),
+                    _ => vec![],
+                };
+                for name in names {
+                    info.exports.insert(name.clone(), (None, name));
                 }
+            }
+            Statement::ExportNamedDeclaration(export) if !export.export_kind.is_type() => {
                 for spec in &export.specifiers {
                     if !spec.export_kind.is_type() {
                         info.exports.insert(
                             spec.exported.name().to_string(),
-                            (
-                                export.source.as_ref().map(|s| s.value.to_string()),
-                                spec.local.name().to_string(),
-                            ),
+                            (None, spec.local.name().to_string()),
+                        );
+                    }
+                }
+            }
+            Statement::ExportFromDeclaration(export) if !export.export_kind.is_type() => {
+                let source = export.source.value.display().to_string();
+                info.dependencies.push(source.clone());
+                for spec in &export.specifiers {
+                    if !spec.export_kind.is_type() {
+                        info.exports.insert(
+                            spec.exported.name().to_string(),
+                            (Some(source.clone()), spec.local.name().to_string()),
                         );
                     }
                 }
@@ -143,7 +147,7 @@ fn module_info(path: &Path, source: &str) -> Module {
                 info.exports.insert("default".into(), (None, name));
             }
             Statement::ExportAllDeclaration(export) if !export.export_kind.is_type() => {
-                info.stars.push(export.source.value.to_string())
+                info.stars.push(export.source.value.display().to_string())
             }
             _ => {}
         }
