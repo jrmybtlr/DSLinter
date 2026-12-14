@@ -9,8 +9,8 @@
   "dependencies": {
     "@dslinter/fixture-ui": "workspace:*",
     "@inertiajs/vue3": "^3.11.0",
-    "reka-ui": "^2.11.0",
-    "vue": "^3.5.46"
+    "reka-ui": "^2.12.0",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
