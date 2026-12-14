@@ -116,8 +116,8 @@ importers:
         specifier: ^8.4.3
         version: 8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vite-plugin-useclassy:
-        specifier: ^3.2.0
-        version: 3.2.0(react@19.2.6)(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: ^4.0.0
+        version: 4.0.0(react@19.2.6)(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -156,8 +156,8 @@ importers:
         specifier: ^3.11.0
         version: 3.11.0(axios@1.21.1)(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@laravel/passkeys':
-        specifier: ^0.2.0
-        version: 0.2.0(react@19.2.6)(vue@3.5.47(@typescript/typescript6@6.0.2))
+        specifier: ^0.4.1
+        version: 0.4.1(react@19.2.6)(vue@3.5.47(@typescript/typescript6@6.0.2))
       '@radix-ui/react-avatar':
         specifier: ^1.3.4
         version: 1.3.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -222,8 +222,8 @@ importers:
         specifier: workspace:*
         version: link:../../dashboard
       globals:
-        specifier: ^15.15.0
-        version: 15.15.0
+        specifier: ^17.15.0
+        version: 17.15.0
       input-otp:
         specifier: ^1.5.0
         version: 1.5.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -231,8 +231,8 @@ importers:
         specifier: ^3.2.1
         version: 3.2.1(fontaine@1.1.1(esbuild@0.28.1)(postcss@8.5.35)(rolldown@1.4.0)(rollup@4.68.8)(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       lucide-react:
-        specifier: ^0.475.0
-        version: 0.475.0(react@19.2.6)
+        specifier: ^1.90.0
+        version: 1.90.0(@types/react@19.3.3)(react@19.2.6)
       react:
         specifier: 19.2.6
         version: 19.2.6
@@ -405,8 +405,8 @@ importers:
         specifier: ^3.11.0
         version: 3.11.0(axios@1.21.1)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@laravel/passkeys':
-        specifier: ^0.2.0
-        version: 0.2.0(react@19.2.6)(vue@3.5.47(@typescript/typescript6@6.0.2))
+        specifier: ^0.4.1
+        version: 0.4.1(react@19.2.6)(vue@3.5.47(@typescript/typescript6@6.0.2))
       '@radix-ui/react-avatar':
         specifier: ^1.3.1
         version: 1.3.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -468,8 +468,8 @@ importers:
         specifier: ^10.0.7
         version: 10.1.0
       globals:
-        specifier: ^15.15.0
-        version: 15.15.0
+        specifier: ^17.15.0
+        version: 17.15.0
       input-otp:
         specifier: ^1.5.0
         version: 1.5.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -477,8 +477,8 @@ importers:
         specifier: ^3.2.1
         version: 3.2.1(fontaine@1.1.1(esbuild@0.28.1)(postcss@8.5.35)(rolldown@1.4.0)(rollup@4.68.8)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       lucide-react:
-        specifier: ^0.475.0
-        version: 0.475.0(react@19.2.6)
+        specifier: ^1.90.0
+        version: 1.90.0(@types/react@19.3.3)(react@19.2.6)
       react:
         specifier: 19.2.6
         version: 19.2.6
@@ -505,11 +505,11 @@ importers:
         version: 8.4.3(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
     optionalDependencies:
       '@rollup/rollup-linux-x64-gnu':
-        specifier: 4.9.5
-        version: 4.9.5
+        specifier: 4.70.2
+        version: 4.70.2
       '@rollup/rollup-win32-x64-msvc':
-        specifier: 4.9.5
-        version: 4.9.5
+        specifier: 4.70.2
+        version: 4.70.2
       '@tailwindcss/oxide-linux-x64-gnu':
         specifier: ^4.3.5
         version: 4.3.5
@@ -641,8 +641,8 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       lucide-react:
-        specifier: ^0.475.0
-        version: 0.475.0(react@19.2.6)
+        specifier: ^1.90.0
+        version: 1.90.0(@types/react@19.3.3)(react@19.2.6)
       react:
         specifier: 19.2.6
         version: 19.2.6
@@ -1502,13 +1502,13 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@laravel/passkeys@0.2.0':
-    resolution: {integrity: sha512-K+owv26weKrYaoTJutqU40UsJZpwYkqB9jdlz5Bv/C54nxj2+Py9jbVwxASWg21fLsPhn3ngPKZE5RnfakCQKg==}
+  '@laravel/passkeys@0.4.1':
+    resolution: {integrity: sha512-og3qrXHy0Q8naRkSg2Yo8BMwvr5P7fEoxqYSN8NGZ0hg44vSGeY8hFUyjnQxZmZcJk2IMWmTFS+O5G3FnCLqlQ==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       react: 19.2.6
       svelte: ^5.0.0
-      vue: ^3.0.0
+      vue: ^3.3.0
     peerDependenciesMeta:
       react:
         optional: true
@@ -3709,11 +3709,6 @@ packages:
     cpu: [x64]
     os: [linux]
 
-  '@rollup/rollup-linux-x64-gnu@4.9.5':
-    resolution: {integrity: sha512-Dq1bqBdLaZ1Gb/l2e5/+o3B18+8TI9ANlA1SkejZqDgdU/jK/ThYaMPMJpVMMXy2uRHvGKbkz9vheVGdq3cJfA==}
-    cpu: [x64]
-    os: [linux]
-
   '@rollup/rollup-linux-x64-musl@4.68.8':
     resolution: {integrity: sha512-7EGVL9rYRYQZe3UC8JQzfBN9rxk484Rfs4u/yGWumTYKUdJt6tmdP+0Y3qHvAvzJCQ+JQM5rSqZbVyrJARlGpA==}
     cpu: [x64]
@@ -3751,11 +3746,6 @@ packages:
 
   '@rollup/rollup-win32-x64-msvc@4.70.2':
     resolution: {integrity: sha512-X7FT0rNtt+BsMBV4A3pIK2TRbyfS1LwslTz0qw7cThJ4FUQntijz4DdMpFHE+Xf3bs+L+v1wofO59bSFCNDvHA==}
-    cpu: [x64]
-    os: [win32]
-
-  '@rollup/rollup-win32-x64-msvc@4.9.5':
-    resolution: {integrity: sha512-1q+mykKE3Vot1kaFJIDoUFv5TuW+QQVaf2FmTT9krg86pQrGStOSJJ0Zil7CFagyxDuouTepzt5Y5TVzyajOdQ==}
     cpu: [x64]
     os: [win32]
 
@@ -6102,8 +6092,8 @@ packages:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
-  globals@15.15.0:
-    resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
+  globals@17.15.0:
+    resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
     engines: {node: '>=18'}
 
   globalthis@1.0.4:
@@ -6739,10 +6729,14 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@0.475.0:
-    resolution: {integrity: sha512-NJzvVu1HwFVeZ+Gwq2q00KygM1aBhy/ZrhY9FsAgJtpB+E4R7uxRk9M2iKvHa6/vNxZydIB59htha4c2vvwvVg==}
+  lucide-react@1.90.0:
+    resolution: {integrity: sha512-XI8n7p0/a/mayznuOyYTGudRESzIJcjJfQkZw7/leue3gAjr7wQYcSNnrI1ZY05avg9c1mbyOm+JobTKmfq5nw==}
     peerDependencies:
+      '@types/react': '*'
       react: 19.2.6
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   magic-regexp@0.11.3:
     resolution: {integrity: sha512-TH4TARp4mhXXG54LyDZjxeDQhSD7/j4pyL4ES5GSqpWvr+2MTrqcSg1Io5+LN3uOIyQgZKIGAsgMASbBIrR2SQ==}
@@ -8588,13 +8582,16 @@ packages:
   vite-plugin-full-reload@1.2.0:
     resolution: {integrity: sha512-kz18NW79x0IHbxRSHm0jttP4zoO9P9gXh+n6UTwlNKnviTTEpOlum6oS9SmecrTtSr+muHEn5TUuC75UovQzcA==}
 
-  vite-plugin-useclassy@3.2.0:
-    resolution: {integrity: sha512-9QxKE3/oWX8fBONeN7JdTOi/DYSjl0/0xSo+dBVihhGNNeKZfuy6RSCwMwWHAVL6eGWSYxlHaH5fEbZDEysZPg==}
+  vite-plugin-useclassy@4.0.0:
+    resolution: {integrity: sha512-KiHwif/8Q3rXq5ZTvfaBx8jCZ7+EsLUBxnGw2g3QxeKDSGqd8hOwM1onwNekPViE2AtoFCllpD9+++BiehQOZw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       react: 19.2.6
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   vite@8.4.3:
     resolution: {integrity: sha512-mnTcDbQ162pSk9n/6RODI/jK0pz5CbqL23sIqwq6QUB3yseRLQZQX0lzrKP73vccwiE0aKCcI/WDQVX2dlp2Yg==}
@@ -9853,7 +9850,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@laravel/passkeys@0.2.0(react@19.2.6)(vue@3.5.47(@typescript/typescript6@6.0.2))':
+  '@laravel/passkeys@0.4.1(react@19.2.6)(vue@3.5.47(@typescript/typescript6@6.0.2))':
     dependencies:
       '@simplewebauthn/browser': 13.3.0
     optionalDependencies:
@@ -12175,9 +12172,6 @@ snapshots:
   '@rollup/rollup-linux-x64-gnu@4.70.2':
     optional: true
 
-  '@rollup/rollup-linux-x64-gnu@4.9.5':
-    optional: true
-
   '@rollup/rollup-linux-x64-musl@4.68.8':
     optional: true
 
@@ -12200,9 +12194,6 @@ snapshots:
     optional: true
 
   '@rollup/rollup-win32-x64-msvc@4.70.2':
-    optional: true
-
-  '@rollup/rollup-win32-x64-msvc@4.9.5':
     optional: true
 
   '@rtsao/scc@1.1.0': {}
@@ -14797,7 +14788,7 @@ snapshots:
       minipass: 7.1.3
       path-scurry: 3.0.3
 
-  globals@15.15.0: {}
+  globals@17.15.0: {}
 
   globalthis@1.0.4:
     dependencies:
@@ -15410,9 +15401,11 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@0.475.0(react@19.2.6):
+  lucide-react@1.90.0(@types/react@19.3.3)(react@19.2.6):
     dependencies:
       react: 19.2.6
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   magic-regexp@0.11.3(@babel/parser@7.29.19)(esbuild@0.28.1)(rolldown@1.3.4)(rollup@4.68.8)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
@@ -17770,10 +17763,11 @@ snapshots:
       picocolors: 1.1.1
       picomatch: 2.3.2
 
-  vite-plugin-useclassy@3.2.0(react@19.2.6)(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
+  vite-plugin-useclassy@4.0.0(react@19.2.6)(vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
-      react: 19.2.6
       vite: 8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+    optionalDependencies:
+      react: 19.2.6
 
   vite@8.4.3(@types/node@26.6.10)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
