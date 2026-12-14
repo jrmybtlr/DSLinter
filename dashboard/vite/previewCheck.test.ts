@@ -109,6 +109,7 @@ describe("waitForCatalog", () => {
 
 function fakeBrowser(respond: (target: string) => Record<string, unknown> | null) {
   const visits: string[] = [];
+  let inPage = 0;
   let open = 0;
   let peak = 0;
   const browser: CheckBrowser = {
@@ -124,6 +125,10 @@ function fakeBrowser(respond: (target: string) => Record<string, unknown> | null
             deliver = resolve;
             setTimeout(() => reject(new Error(`Timeout ${timeout}ms exceeded`)), timeout);
           });
+        },
+        async evaluate(_script, path) {
+          inPage++;
+          await this.goto(new URL(path, "http://127.0.0.1:5175/").toString());
         },
         async goto(url) {
           visits.push(url);
@@ -150,7 +155,7 @@ function fakeBrowser(respond: (target: string) => Record<string, unknown> | null
     },
     async close() {},
   };
-  return { browser, visits, peak: () => peak };
+  return { browser, visits, peak: () => peak, inPage: () => inPage };
 }
 
 const targets: PreviewCheckTarget[] = ["A", "B", "C", "D", "E"].map((name) => ({
@@ -163,7 +168,7 @@ const targets: PreviewCheckTarget[] = ["A", "B", "C", "D", "E"].map((name) => ({
 describe("checkPreviews", () => {
   it("opens each component page in its app and reports what the explorer recorded", async () => {
     const statusPath = join(mkdtempSync(join(tmpdir(), "dslinter-check-")), "status.json");
-    const { browser, visits, peak } = fakeBrowser((id) =>
+    const { browser, visits, peak, inPage } = fakeBrowser((id) =>
       id.endsWith("#B")
         ? { status: "error", message: "boom", failurePhase: "render", setupAction: "fixture" }
         : { status: "rendered" },
@@ -191,6 +196,8 @@ describe("checkPreviews", () => {
     });
     expect(visits[0]).toBe("http://127.0.0.1:5175/component/web%2FA.tsx%23A?app=web");
     expect(peak()).toBe(2);
+    // Two pages load the explorer once each; later components open without a reload.
+    expect(inPage()).toBe(3);
     expect(seen).toEqual([1, 2, 3, 4, 5]);
     // The explorer server records reported results itself; nothing extra is written here.
     expect(readPreviewStatus(statusPath).apps).toEqual({});
@@ -198,7 +205,7 @@ describe("checkPreviews", () => {
 
   it("retries a preview that never reports once, then records it as failed", async () => {
     const statusPath = join(mkdtempSync(join(tmpdir(), "dslinter-check-")), "status.json");
-    const { browser, visits } = fakeBrowser((id) =>
+    const { browser, visits, inPage } = fakeBrowser((id) =>
       id.endsWith("#A") ? null : { status: "rendered" },
     );
     const results = await checkPreviews({
@@ -209,6 +216,8 @@ describe("checkPreviews", () => {
       timeoutMs: 50,
     });
     expect(visits.filter((url) => url.includes("A.tsx"))).toHaveLength(2);
+    // After a failure the page reloads rather than trusting the in-page state.
+    expect(inPage()).toBe(0);
     expect(results[0]).toMatchObject({ status: "error", failurePhase: "connect" });
     expect(results[0].message).toContain("did not finish");
     expect(readPreviewStatus(statusPath).apps.web["web/A.tsx#A"]).toMatchObject({

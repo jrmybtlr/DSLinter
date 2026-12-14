@@ -99,6 +99,7 @@ export async function waitForCatalog(
 export type CheckRequest = { method(): string; url(): string; postData(): string | null };
 export type CheckPage = {
   goto(url: string): Promise<unknown>;
+  evaluate(script: (url: string) => void, url: string): Promise<unknown>;
   waitForRequest(
     predicate: (request: CheckRequest) => boolean,
     options: { timeout: number },
@@ -123,19 +124,42 @@ export function componentUrl(explorerUrl: string, target: PreviewCheckTarget): s
   return url.toString();
 }
 
+/** The app each page's explorer has loaded, so the next component can open without a reload. */
+const loadedApp = new WeakMap<CheckPage, string>();
+
+/** Client-side navigation, as the explorer's own links do: the shell and its report stay loaded. */
+function navigateInPage(url: string) {
+  history.pushState(null, "", url);
+  dispatchEvent(new PopStateEvent("popstate"));
+}
+
+async function openComponent(page: CheckPage, explorerUrl: string, target: PreviewCheckTarget) {
+  const url = componentUrl(explorerUrl, target);
+  if (loadedApp.get(page) === target.app) {
+    const { pathname, search } = new URL(url);
+    await page.evaluate(navigateInPage, pathname + search);
+    return;
+  }
+  loadedApp.delete(page);
+  await page.goto(url);
+  loadedApp.set(page, target.app);
+}
+
 async function checkOne(
   page: CheckPage,
   explorerUrl: string,
   target: PreviewCheckTarget,
   timeoutMs: number,
+  reload = false,
 ): Promise<{ result: PreviewCheckResult; recorded: boolean }> {
+  if (reload) loadedApp.delete(page);
   const reported = page.waitForRequest(
     (request) => statusBody(request)?.componentId === target.id,
     { timeout: timeoutMs },
   );
   reported.catch(() => {});
   try {
-    await page.goto(componentUrl(explorerUrl, target));
+    await openComponent(page, explorerUrl, target);
     const request = await reported;
     // The explorer server writes the result; wait so the status file has it when we return.
     await request.response().catch(() => {});
@@ -153,6 +177,7 @@ async function checkOne(
     }
     return { result, recorded: true };
   } catch (error) {
+    loadedApp.delete(page);
     const timedOut = error instanceof Error && /timeout/i.test(error.message);
     return {
       result: {
@@ -169,7 +194,8 @@ async function checkOne(
 }
 
 /**
- * Open each component page and collect the result its default preview reports. The first
+ * Open each component page and collect the result its default preview reports. A page
+ * reloads only to change app; otherwise it navigates in place like the explorer's links. The first
  * component runs alone so the preview server's dependency optimization settles before pages
  * load in parallel; a connect failure is retried once, since a Vite reload can cut a frame off.
  */
@@ -191,7 +217,7 @@ export async function checkPreviews(options: {
     const target = targets[index];
     let outcome = await checkOne(page, explorerUrl, target, timeoutMs);
     if (outcome.result.status === "error" && outcome.result.failurePhase === "connect")
-      outcome = await checkOne(page, explorerUrl, target, timeoutMs);
+      outcome = await checkOne(page, explorerUrl, target, timeoutMs, true);
     // A result the explorer never reported is recorded here so agents still see it.
     if (!outcome.recorded) {
       const { id, app, name: _name, path: _path, ...entry } = outcome.result;
