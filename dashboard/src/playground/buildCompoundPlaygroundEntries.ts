@@ -128,7 +128,7 @@ export function valuesToProps(
   return valuesToComponentProps(controls, [], values, undefined, exportName);
 }
 
-export function buildCompoundPlaygroundEntryForTarget(
+function buildCompoundPlaygroundEntryForTarget(
   family: CompoundFamily,
   targetName: string,
   mod: Record<string, unknown>,

@@ -50,3 +50,15 @@ export const suggestFixInput = z.object({
   path: z.string().optional(),
   component: z.string().optional(),
 });
+
+export const failingPreviewsInput = z.object({
+  app: z.string().optional().describe("Only this app id (as the explorer lists it)"),
+  limit: z.number().int().positive().max(500).optional(),
+});
+
+export const writePreviewFixtureInput = z.object({
+  component: z
+    .string()
+    .min(1)
+    .describe("Component id (path#Export) or a name that is unique in the catalog"),
+});

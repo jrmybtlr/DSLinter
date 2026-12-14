@@ -10,7 +10,7 @@ import {
   SKIP_PLAYGROUND_PROPS,
 } from "./controls";
 
-export function coerceDeclaredPropKind(v: unknown): DeclaredPropKind | undefined {
+function coerceDeclaredPropKind(v: unknown): DeclaredPropKind | undefined {
   if (
     v === "boolean" ||
     v === "string" ||

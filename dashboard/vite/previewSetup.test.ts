@@ -249,7 +249,7 @@ describe("preview setup request", () => {
       created: true,
       reloaded: true,
     });
-    expect(f.onSaved).toHaveBeenCalledWith(f.app);
+    expect(f.onSaved).toHaveBeenCalledWith(f.app, expect.any(String));
   });
   it.each([{ token: "wrong" }, { origin: "https://unrelated.example" }])(
     "requires a verified same-origin action: %s",

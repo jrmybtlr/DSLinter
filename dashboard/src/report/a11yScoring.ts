@@ -1,6 +1,6 @@
 import type { Severity } from "../types/report";
 
-export function a11yScoreFromSeverities(severities: Severity[]): number {
+function a11yScoreFromSeverities(severities: Severity[]): number {
   let penalty = 0;
   for (const severity of severities) {
     if (severity === "error") penalty += 25;

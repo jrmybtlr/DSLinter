@@ -5,6 +5,7 @@ import { usePreviewSectionTheme } from "../shell/previewSectionTheme";
 import { PREVIEW_PROTOCOL, type PreviewCommand, type PreviewResponse } from "./protocol";
 import { PreviewFailureNotice } from "./PreviewFailureNotice";
 import { previewHeightLimit } from "./previewSizing";
+import { reportPreviewStatus } from "./reportPreviewStatus";
 
 type Props = {
   component: CatalogComponent;
@@ -36,6 +37,7 @@ export function PreviewFrame({
   const host = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const origin = useRef<string | null>(null);
+  const lastReported = useRef<string | null>(null);
   const latest = useRef({
     explicitKeys,
     component,
@@ -71,6 +73,7 @@ export function PreviewFrame({
   const frameTheme = useMemo(() => resolvedTheme, [app, revision]);
 
   useEffect(() => {
+    lastReported.current = null;
     setStatus(null);
     setHeight(undefined);
     setHeightLimited(false);
@@ -146,7 +149,20 @@ export function PreviewFrame({
         }
         return;
       }
-      if (message.type === "rendered" || message.type === "error") setStatus(message);
+      if (message.type === "rendered" || message.type === "error") {
+        setStatus(message);
+        // Only the default render says whether the zero-config setup works for this component.
+        const reported = `${message.type}:${message.message ?? ""}`;
+        if (
+          !compact &&
+          !latest.current.explicitKeys?.length &&
+          context.setupToken &&
+          lastReported.current !== reported
+        ) {
+          lastReported.current = reported;
+          reportPreviewStatus(app, latest.current.component.id, message, context.setupToken);
+        }
+      }
       latest.current.onResponse?.(message);
       if (message.type === "a11y" || message.type === "error")
         latest.current.onScanPending?.(false);

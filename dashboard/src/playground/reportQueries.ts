@@ -33,7 +33,7 @@ export function findPlaygroundSpecByRelPath(
 }
 
 /** First spec emitted for an exact export name. */
-export function findPlaygroundSpecForExport(
+function findPlaygroundSpecForExport(
   report: WorkspaceReport | null | undefined,
   exportName: string,
 ): PlaygroundSpec | undefined {

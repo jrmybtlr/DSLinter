@@ -10,6 +10,9 @@ import { openFileInEditor } from "./openFileInEditor.mjs";
 import { reactGrab } from "./reactGrab";
 import { randomBytes } from "node:crypto";
 import { previewSetupMiddleware } from "./previewSetup";
+import { clearPreviewStatus, previewStatusMiddleware, previewStatusPath } from "./previewStatus";
+import { catalogFromReport } from "../src/explorer/catalog";
+import type { WorkspaceReport } from "../src/types/report";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const scanRoot = process.env.DSLINTER_SCAN_ROOT!;
@@ -17,6 +20,19 @@ const cache = process.env.DSLINTER_CACHE_PATH!;
 const apps: PreviewApp[] = JSON.parse(process.env.DSLINTER_APPS || "[]");
 const previews = new Map<string, Promise<ViteDevServer>>();
 const setupToken = randomBytes(24).toString("hex");
+const appIds = new Set(apps.map((app) => app.id));
+let scanned: { mtimeMs: number; root: string; ids: Set<string> } | undefined;
+/** Component ids and root of the current scan, re-read only when the report changes. */
+function currentScan() {
+  const path = process.env.DSLINTER_REPORT_PATH!;
+  const { mtimeMs } = statSync(path);
+  if (scanned?.mtimeMs !== mtimeMs) {
+    const report: WorkspaceReport = JSON.parse(readFileSync(path, "utf8"));
+    const ids = new Set(catalogFromReport(report).map((component) => component.id));
+    scanned = { mtimeMs, root: report.root, ids };
+  }
+  return scanned;
+}
 const plugin: Plugin = {
   name: "dslinter-explorer",
   resolveId(id) {
@@ -35,11 +51,23 @@ const plugin: Plugin = {
         apps,
         scanRoot,
         report: () => JSON.parse(readFileSync(process.env.DSLINTER_REPORT_PATH!, "utf8")),
-        onSaved: async (app) => {
+        onSaved: async (app, componentId) => {
+          // The recorded failure predates the new setup; the next render records again.
+          try {
+            clearPreviewStatus(previewStatusPath(currentScan().root), componentId);
+          } catch {}
           const pending = previews.get(app.id);
           previews.delete(app.id);
           if (pending) await (await pending).close();
         },
+      }),
+    );
+    server.middlewares.use(
+      previewStatusMiddleware({
+        token: setupToken,
+        apps: () => appIds,
+        componentIds: () => currentScan().ids,
+        path: () => previewStatusPath(currentScan().root),
       }),
     );
     server.middlewares.use(async (req, res, next) => {

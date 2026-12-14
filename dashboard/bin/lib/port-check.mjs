@@ -24,7 +24,7 @@ function isListening(port, host) {
  * @param {number} port
  * @param {string} [host] When set, only that address (e.g. `127.0.0.1` for the Rust scanner).
  */
-export async function isPortInUse(port, host) {
+async function isPortInUse(port, host) {
   if (host) return isListening(port, host);
   if (await isListening(port, "127.0.0.1")) return true;
   try {
@@ -51,7 +51,7 @@ export async function findAvailablePort(start, tries = 32) {
 /**
  * @param {number} port
  */
-export function describePortOccupant(port) {
+function describePortOccupant(port) {
   if (process.platform === "win32") {
     const r = spawnSync("netstat", ["-ano"], { encoding: "utf8" });
     const line = (r.stdout ?? "")

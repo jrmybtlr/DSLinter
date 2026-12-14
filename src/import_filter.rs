@@ -4,9 +4,7 @@
 use std::collections::HashSet;
 
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
-use oxc_ast::ast::{
-    ImportDeclarationSpecifier, Program, Statement,
-};
+use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
 
@@ -43,9 +41,7 @@ impl ImportFilter {
                 .unwrap_or_else(|e| panic!("invalid external_import_patterns entry {raw:?}: {e}"));
             builder.add(glob);
         }
-        let external_patterns = builder
-            .build()
-            .expect("external_import_patterns globset");
+        let external_patterns = builder.build().expect("external_import_patterns globset");
 
         Self {
             local_prefixes,
@@ -64,7 +60,10 @@ impl ImportFilter {
     }
 
     /// Local JSX binding names (`SheetPrimitive`, `CheckIcon`, …) from external imports.
-    pub fn external_jsx_bindings_from_program<'a>(&self, program: &'a Program<'a>) -> HashSet<String> {
+    pub fn external_jsx_bindings_from_program<'a>(
+        &self,
+        program: &'a Program<'a>,
+    ) -> HashSet<String> {
         let mut out = HashSet::new();
         for stmt in &program.body {
             let Statement::ImportDeclaration(import) = stmt else {
@@ -79,9 +78,7 @@ impl ImportFilter {
             };
             for s in specifiers {
                 let local = match s {
-                    ImportDeclarationSpecifier::ImportSpecifier(spec) => {
-                        spec.local.name.as_str()
-                    }
+                    ImportDeclarationSpecifier::ImportSpecifier(spec) => spec.local.name.as_str(),
                     ImportDeclarationSpecifier::ImportDefaultSpecifier(spec) => {
                         spec.local.name.as_str()
                     }
@@ -102,9 +99,11 @@ impl ImportFilter {
         parse_as_path: &std::path::Path,
     ) -> HashSet<String> {
         let allocator = oxc_allocator::Allocator::default();
-        let source_type = SourceType::from_path(parse_as_path).unwrap_or_else(|_| SourceType::tsx());
-        let ParserReturn { program, panicked, .. } =
-            Parser::new(&allocator, source, source_type).parse();
+        let source_type =
+            SourceType::from_path(parse_as_path).unwrap_or_else(|_| SourceType::tsx());
+        let ParserReturn {
+            program, panicked, ..
+        } = Parser::new(&allocator, source, source_type).parse();
         if panicked {
             return HashSet::new();
         }
@@ -200,7 +199,10 @@ export function Page() {
 
     #[test]
     fn jsx_binding_root_splits_member_expression() {
-        assert_eq!(jsx_binding_root("SheetPrimitive.Description"), "SheetPrimitive");
+        assert_eq!(
+            jsx_binding_root("SheetPrimitive.Description"),
+            "SheetPrimitive"
+        );
         assert_eq!(jsx_binding_root("Button"), "Button");
     }
 }

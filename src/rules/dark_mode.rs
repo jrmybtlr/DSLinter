@@ -34,8 +34,24 @@ fn is_probable_bg_color_class(token: &str) -> bool {
         return false;
     };
     const NON_COLOR_BG_KEYS: &[&str] = &[
-        "clip", "origin", "blend", "gradient", "repeat", "no-repeat", "fixed", "local", "scroll",
-        "center", "top", "bottom", "left", "right", "cover", "contain", "none", "auto",
+        "clip",
+        "origin",
+        "blend",
+        "gradient",
+        "repeat",
+        "no-repeat",
+        "fixed",
+        "local",
+        "scroll",
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "cover",
+        "contain",
+        "none",
+        "auto",
     ];
     if NON_COLOR_BG_KEYS
         .iter()

@@ -175,7 +175,7 @@ export function unusedComponentsFromReport(
 export type GovernanceInventoryTab = "all" | "a11y" | "code" | "token" | "candidates" | "unused";
 
 /** Recommended (2+ uses) hardcoded values across colors, arbitrary classes, and inline styles. */
-export function recommendedTokenCandidateCount(report: WorkspaceReport | null | undefined): number {
+function recommendedTokenCandidateCount(report: WorkspaceReport | null | undefined): number {
   const c = report?.token_candidates;
   if (!c) return 0;
   return [...c.colors, ...c.arbitrary_classes, ...c.inline_styles].filter((t) => t.recommended)

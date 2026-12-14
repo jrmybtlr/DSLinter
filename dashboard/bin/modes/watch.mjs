@@ -1,9 +1,6 @@
 import { resolve } from "node:path";
 import { defaultReportPath } from "../lib/project-root.mjs";
-import {
-  enrichPlaygroundsFromTs,
-  watchEnrichPlaygroundsFromTs,
-} from "../lib/enrich-playgrounds-from-ts.mjs";
+import { watchEnrichPlaygroundsFromTs } from "../lib/enrich-playgrounds-from-ts.mjs";
 import { spawnScanner } from "../lib/run-scanner.mjs";
 
 /**
@@ -59,22 +56,4 @@ export async function runWatchMode({ scanPath, projectRoot, outputPath, scannerA
     if (signal) process.kill(process.pid, signal);
     else process.exit(code ?? 0);
   });
-}
-
-/**
- * One-shot enrichment after dev mode's initial scanner write (best-effort).
- * @param {{ projectRoot: string; reportPath: string }} opts
- */
-export async function enrichAfterInitialScan({ projectRoot, reportPath }) {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    try {
-      const { statSync } = await import("node:fs");
-      statSync(reportPath);
-      break;
-    } catch {
-      await new Promise((r) => setTimeout(r, 150));
-    }
-  }
-  await enrichPlaygroundsFromTs({ projectRoot, reportPath });
 }

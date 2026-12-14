@@ -2,7 +2,6 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::sync::OnceLock;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -13,104 +12,60 @@ use oxc_ast::visit::walk;
 use oxc_ast::Visit;
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
-use regex::Regex;
 
 use crate::code_quality;
 use crate::ecma::analyze_ecma_for_paths;
 use crate::import_filter::ImportFilter;
 use crate::lines::{line_of_offset, newline_offsets, offset_line};
-use crate::model::{ComponentDefinition, DefinitionKind, FileScan, JsxUsage, LintFinding, Severity};
+use crate::model::{
+    ComponentDefinition, DefinitionKind, FileScan, JsxUsage, LintFinding, Severity,
+};
 use crate::ts_shape_map;
 use crate::util::{a11y, kebab};
 
 // ── Static regex helpers (compiled once) ────────────────────────────────────
 
-fn script_block_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?si)<script([^>]*)>(.*?)</script>"#).unwrap())
-}
+lazy_regex!(script_block_re, r#"(?si)<script([^>]*)>(.*?)</script>"#);
 
-fn template_block_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r#"(?si)<template(?:\s[^>]*)?>(.*?)</template>"#).unwrap()
-    })
-}
+lazy_regex!(
+    template_block_re,
+    r#"(?si)<template(?:\s[^>]*)?>(.*?)</template>"#
+);
 
-fn img_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?si)<img\s([^>]*?)\s*/?>"#).unwrap())
-}
+lazy_regex!(img_re, r#"(?si)<img\s([^>]*?)\s*/?>"#);
 
-fn anchor_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?si)<a(\s[^>]*)?>"#).unwrap())
-}
+lazy_regex!(anchor_re, r#"(?si)<a(\s[^>]*)?>"#);
 
-fn input_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?si)<input\s([^>]*?)\s*/?>"#).unwrap())
-}
+lazy_regex!(input_re, r#"(?si)<input\s([^>]*?)\s*/?>"#);
 
-fn select_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?si)<select(\s[^>]*)?>"#).unwrap())
-}
+lazy_regex!(select_re, r#"(?si)<select(\s[^>]*)?>"#);
 
-fn textarea_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?si)<textarea(\s[^>]*)?>"#).unwrap())
-}
+lazy_regex!(textarea_re, r#"(?si)<textarea(\s[^>]*)?>"#);
 
-fn template_pascal_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r#"<([A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*)"#).unwrap()
-    })
-}
+lazy_regex!(
+    template_pascal_re,
+    r#"<([A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*)"#
+);
 
-fn template_kebab_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"<([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"#).unwrap())
-}
+lazy_regex!(template_kebab_re, r#"<([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"#);
 
-/// `defineProps(['a', 'b'])` – array form (regex fallback / Options API shared helpers).
-fn define_props_array_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r#"defineProps\s*\(\s*\[([^\]]*)\]"#).unwrap()
-    })
-}
+// `defineProps(['a', 'b'])` – array form (regex fallback / Options API shared helpers).
+lazy_regex!(define_props_array_re, r#"defineProps\s*\(\s*\[([^\]]*)\]"#);
 
-/// Options API `props: ['a', 'b']`.
-fn options_props_array_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"props\s*:\s*\[([^\]]*)\]"#).unwrap())
-}
+// Options API `props: ['a', 'b']`.
+lazy_regex!(options_props_array_re, r#"props\s*:\s*\[([^\]]*)\]"#);
 
-/// Options API `props: { … }` — opening only; body extracted with brace balancing.
-fn options_props_object_open_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"props\s*:\s*\{"#).unwrap())
-}
+// Options API `props: { … }` — opening only; body extracted with brace balancing.
+lazy_regex!(options_props_object_open_re, r#"props\s*:\s*\{"#);
 
-/// `defineProps({ … })` opening — body extracted with brace balancing (regex fallback).
-fn define_props_object_open_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"defineProps\s*\(\s*\{"#).unwrap())
-}
+// `defineProps({ … })` opening — body extracted with brace balancing (regex fallback).
+lazy_regex!(define_props_object_open_re, r#"defineProps\s*\(\s*\{"#);
 
-/// Quoted string literal (single or double quotes).
-fn quoted_string_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"['"]([A-Za-z_$][A-Za-z0-9_$]*)['"]"#).unwrap())
-}
+// Quoted string literal (single or double quotes).
+lazy_regex!(quoted_string_re, r#"['"]([A-Za-z_$][A-Za-z0-9_$]*)['"]"#);
 
-/// Bare identifier key (start of an object property).
-fn ident_key_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?m)^\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:"#).unwrap())
-}
+// Bare identifier key (start of an object property).
+lazy_regex!(ident_key_re, r#"(?m)^\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:"#);
 
 fn lang_is_ts(attrs: &str) -> bool {
     attrs.contains("lang=\"ts\"")
@@ -772,7 +727,11 @@ pub fn analyze_vue_file(path: &Path, source: &str, import_filter: &ImportFilter)
     if !vue_props.props.is_empty() {
         let component_name =
             kebab::component_name_from_path(path).unwrap_or_else(|| "default".into());
-        if let Some(def) = scan.definitions.iter_mut().find(|d| d.name == component_name) {
+        if let Some(def) = scan
+            .definitions
+            .iter_mut()
+            .find(|d| d.name == component_name)
+        {
             if def.declared_props.is_empty() {
                 def.declared_props = vue_props.props;
             }
@@ -795,13 +754,21 @@ pub fn analyze_vue_file(path: &Path, source: &str, import_filter: &ImportFilter)
         }
     }
 
-    if !scan.definitions.iter().any(|d| d.kind == DefinitionKind::ExportDefaultAnonymous) {
+    if !scan
+        .definitions
+        .iter()
+        .any(|d| d.kind == DefinitionKind::ExportDefaultAnonymous)
+    {
         let name = kebab::component_name_from_path(path).unwrap_or_else(|| "Component".into());
         if !scan.definitions.iter().any(|d| d.name == name) {
             scan.definitions.push(ComponentDefinition {
-                name, kind: DefinitionKind::ExportDefaultAnonymous, line: 1,
-                declared_props: Vec::new(), declared_prop_options: Default::default(),
-                declared_prop_defaults: Default::default(), cva_binding_name: None,
+                name,
+                kind: DefinitionKind::ExportDefaultAnonymous,
+                line: 1,
+                declared_props: Vec::new(),
+                declared_prop_options: Default::default(),
+                declared_prop_defaults: Default::default(),
+                cva_binding_name: None,
             });
         }
     }
@@ -854,7 +821,7 @@ fn merge_template_usages(
             continue;
         }
         let whole = cap.get(0).unwrap();
-        let line = line_of_offset(&newlines, template_inner_start + whole.start());
+        let line = line_of_offset(newlines, template_inner_start + whole.start());
         let (props, prop_values) = template_tag_props(&template[whole.end()..]);
         usages.push(JsxUsage {
             component,
@@ -869,7 +836,7 @@ fn merge_template_usages(
         let raw = cap.get(1).unwrap().as_str();
         let component = kebab::kebab_to_pascal(raw);
         let whole = cap.get(0).unwrap();
-        let line = line_of_offset(&newlines, template_inner_start + whole.start());
+        let line = line_of_offset(newlines, template_inner_start + whole.start());
         let (props, prop_values) = template_tag_props(&template[whole.end()..]);
         usages.push(JsxUsage {
             component,
@@ -888,15 +855,16 @@ const VUE_NON_PROP_ATTRS: &[&str] = &["key", "ref", "class", "style", "is"];
 /// runs to the end of the template; parsing stops at the first unquoted `>`.
 ///
 /// Returns sorted, de-duplicated camelCase prop names plus statically-known values.
-fn template_tag_props(
-    rest: &str,
-) -> (Vec<String>, std::collections::BTreeMap<String, String>) {
+fn template_tag_props(rest: &str) -> (Vec<String>, std::collections::BTreeMap<String, String>) {
     let mut props = Vec::new();
     let mut values = std::collections::BTreeMap::new();
     let bytes = rest.as_bytes();
     let mut i = 0;
     // The tag name must end here; otherwise this was a partial match.
-    if bytes.first().is_some_and(|b| !b.is_ascii_whitespace() && *b != b'>' && *b != b'/') {
+    if bytes
+        .first()
+        .is_some_and(|b| !b.is_ascii_whitespace() && *b != b'>' && *b != b'/')
+    {
         return (props, values);
     }
 
@@ -1089,20 +1057,46 @@ import RangeField from './RangeField.vue'
 </script>
 "#;
         let scan = analyze_vue_file(&PathBuf::from("Page.vue"), src, &ImportFilter::default());
-        let first = scan.usages.iter().find(|u| u.props.contains(&"max".to_string()))
+        let first = scan
+            .usages
+            .iter()
+            .find(|u| u.props.contains(&"max".to_string()))
             .expect("pascal usage with props");
         assert_eq!(
             first.props,
-            vec!["ariaLabel", "disabled", "label", "max", "open", "size", "step"]
+            vec![
+                "ariaLabel",
+                "disabled",
+                "label",
+                "max",
+                "open",
+                "size",
+                "step"
+            ]
         );
-        assert_eq!(first.prop_values.get("label").map(String::as_str), Some("Wind"));
-        assert_eq!(first.prop_values.get("step").map(String::as_str), Some("0.01"));
-        assert_eq!(first.prop_values.get("size").map(String::as_str), Some("sm"));
-        assert_eq!(first.prop_values.get("disabled").map(String::as_str), Some("true"));
+        assert_eq!(
+            first.prop_values.get("label").map(String::as_str),
+            Some("Wind")
+        );
+        assert_eq!(
+            first.prop_values.get("step").map(String::as_str),
+            Some("0.01")
+        );
+        assert_eq!(
+            first.prop_values.get("size").map(String::as_str),
+            Some("sm")
+        );
+        assert_eq!(
+            first.prop_values.get("disabled").map(String::as_str),
+            Some("true")
+        );
         assert!(!first.prop_values.contains_key("max"));
         assert!(!first.prop_values.contains_key("ariaLabel"));
 
-        let kebab = scan.usages.iter().find(|u| u.props.contains(&"maxValue".to_string()))
+        let kebab = scan
+            .usages
+            .iter()
+            .find(|u| u.props.contains(&"maxValue".to_string()))
             .expect("kebab usage with props");
         assert_eq!(kebab.props, vec!["maxValue", "modelValue"]);
     }
@@ -1216,7 +1210,11 @@ defineProps({
   disabled: Boolean,
 })
 </script>"#;
-        let scan = analyze_vue_file(&PathBuf::from("MyButton.vue"), src, &ImportFilter::default());
+        let scan = analyze_vue_file(
+            &PathBuf::from("MyButton.vue"),
+            src,
+            &ImportFilter::default(),
+        );
         let def = scan
             .definitions
             .iter()
@@ -1246,7 +1244,11 @@ const props = defineProps({
   },
 })
 </script>"#;
-        let scan = analyze_vue_file(&PathBuf::from("UiButton.vue"), src, &ImportFilter::default());
+        let scan = analyze_vue_file(
+            &PathBuf::from("UiButton.vue"),
+            src,
+            &ImportFilter::default(),
+        );
         let def = scan
             .definitions
             .iter()
@@ -1258,12 +1260,27 @@ const props = defineProps({
             "{:?}",
             def.declared_props
         );
-        assert_eq!(def.declared_prop_defaults.get("type").map(String::as_str), Some("button"));
-        assert_eq!(def.declared_prop_defaults.get("color").map(String::as_str), Some("primary"));
-        assert_eq!(def.declared_prop_defaults.get("size").map(String::as_str), Some("md"));
+        assert_eq!(
+            def.declared_prop_defaults.get("type").map(String::as_str),
+            Some("button")
+        );
+        assert_eq!(
+            def.declared_prop_defaults.get("color").map(String::as_str),
+            Some("primary")
+        );
+        assert_eq!(
+            def.declared_prop_defaults.get("size").map(String::as_str),
+            Some("md")
+        );
         assert_eq!(
             def.declared_prop_options.get("type").map(|v| v.as_slice()),
-            Some(&["button".to_string(), "reset".to_string(), "submit".to_string()][..])
+            Some(
+                &[
+                    "button".to_string(),
+                    "reset".to_string(),
+                    "submit".to_string()
+                ][..]
+            )
         );
         assert_eq!(
             def.declared_prop_options.get("color").map(|v| v.as_slice()),
@@ -1291,7 +1308,11 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'md',
 })
 </script>"#;
-        let scan = analyze_vue_file(&PathBuf::from("UiButton.vue"), src, &ImportFilter::default());
+        let scan = analyze_vue_file(
+            &PathBuf::from("UiButton.vue"),
+            src,
+            &ImportFilter::default(),
+        );
         let def = scan
             .definitions
             .iter()
@@ -1305,14 +1326,26 @@ const props = withDefaults(defineProps<Props>(), {
         );
         assert_eq!(
             def.declared_prop_options.get("type").map(|v| v.as_slice()),
-            Some(&["button".to_string(), "reset".to_string(), "submit".to_string()][..])
+            Some(
+                &[
+                    "button".to_string(),
+                    "reset".to_string(),
+                    "submit".to_string()
+                ][..]
+            )
         );
         assert_eq!(
             def.declared_prop_options.get("size").map(|v| v.as_slice()),
             Some(&["sm".to_string(), "md".to_string(), "lg".to_string()][..])
         );
-        assert_eq!(def.declared_prop_defaults.get("type").map(String::as_str), Some("button"));
-        assert_eq!(def.declared_prop_defaults.get("size").map(String::as_str), Some("md"));
+        assert_eq!(
+            def.declared_prop_defaults.get("type").map(String::as_str),
+            Some("button")
+        );
+        assert_eq!(
+            def.declared_prop_defaults.get("size").map(String::as_str),
+            Some("md")
+        );
     }
 
     #[test]
@@ -1330,10 +1363,20 @@ defineProps<{
             .iter()
             .find(|d| d.name == "Chip")
             .expect("Chip definition");
-        assert!(def.declared_props.contains(&"title".to_string()), "{:?}", def.declared_props);
-        assert!(def.declared_props.contains(&"variant".to_string()), "{:?}", def.declared_props);
+        assert!(
+            def.declared_props.contains(&"title".to_string()),
+            "{:?}",
+            def.declared_props
+        );
+        assert!(
+            def.declared_props.contains(&"variant".to_string()),
+            "{:?}",
+            def.declared_props
+        );
         assert_eq!(
-            def.declared_prop_options.get("variant").map(|v| v.as_slice()),
+            def.declared_prop_options
+                .get("variant")
+                .map(|v| v.as_slice()),
             Some(&["solid".to_string(), "outline".to_string()][..])
         );
     }

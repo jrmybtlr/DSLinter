@@ -9,6 +9,7 @@ import { CatalogPane } from "../components/CatalogPane";
 import { GovernancePane } from "../components/GovernancePane";
 import { Sidebar } from "../components/Sidebar";
 import { TokensPane } from "../components/TokensPane";
+import { McpPane } from "../components/McpPane";
 import { DashboardCommandPalette } from "../components/DashboardCommandPalette";
 import {
   componentCatalogNamesFromReport,
@@ -116,6 +117,8 @@ export function DashboardLayoutInner({
   let main: ReactNode;
   if (route.view === "tokens") {
     main = <TokensPane tokenCatalog={tokenCatalog} dslinterReport={dslinterReport.report} />;
+  } else if (route.view === "mcp") {
+    main = <McpPane />;
   } else if (route.view === "governance") {
     main = (
       <GovernancePane

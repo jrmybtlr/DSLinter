@@ -4,14 +4,15 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use dslinter::scan_pipeline::{scan_paths_parallel, scan_paths_sequential, PARALLEL_SCAN_THRESHOLD};
+use dslinter::scan_pipeline::{
+    scan_paths_parallel, scan_paths_sequential, PARALLEL_SCAN_THRESHOLD,
+};
 
 #[test]
 fn demo_workspace_scan_completes_within_budget() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("demo/react");
     let config = dslinter::config::DslintConfig::load_from_root(&root).expect("config");
-    let paths =
-        dslinter::scan::collect_component_files(&root, &root, &config).expect("paths");
+    let paths = dslinter::scan::collect_component_files(&root, &root, &config).expect("paths");
     assert!(!paths.is_empty(), "demo should have component files");
 
     let start = Instant::now();
@@ -41,7 +42,9 @@ fn synthetic_tree_uses_single_read_pipeline() {
         fs::write(&path, body).expect("write");
     }
 
-    let paths: Vec<PathBuf> = (0..8).map(|i| root.join(format!("Component{i}.tsx"))).collect();
+    let paths: Vec<PathBuf> = (0..8)
+        .map(|i| root.join(format!("Component{i}.tsx")))
+        .collect();
 
     let config = dslinter::config::DslintConfig::default();
     let seq_start = Instant::now();
@@ -58,12 +61,8 @@ fn synthetic_tree_uses_single_read_pipeline() {
     assert_eq!(par_sources.len(), 8);
 
     let config = dslinter::config::DslintConfig::default();
-    let seq_report = dslinter::rules::evaluate_workspace(
-        root.to_path_buf(),
-        seq_files,
-        seq_sources,
-        &config,
-    );
+    let seq_report =
+        dslinter::rules::evaluate_workspace(root.to_path_buf(), seq_files, seq_sources, &config);
     assert!(
         seq_report
             .findings
@@ -73,8 +72,16 @@ fn synthetic_tree_uses_single_read_pipeline() {
     );
 
     // Sanity: both modes finish quickly on tiny trees.
-    assert!(seq_elapsed < Duration::from_secs(5), "seq {:?}", seq_elapsed);
-    assert!(par_elapsed < Duration::from_secs(5), "par {:?}", par_elapsed);
+    assert!(
+        seq_elapsed < Duration::from_secs(5),
+        "seq {:?}",
+        seq_elapsed
+    );
+    assert!(
+        par_elapsed < Duration::from_secs(5),
+        "par {:?}",
+        par_elapsed
+    );
 }
 
 #[test]

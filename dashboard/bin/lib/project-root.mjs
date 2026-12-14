@@ -135,18 +135,6 @@ export function defaultReportPath(scanPath, outputFlag) {
 }
 
 /**
- * Log when scan was promoted from a subdirectory to the project root.
- * @param {{ promoted: boolean; originalPath?: string; scanPath: string }} info
- * @deprecated Subdirectory scans are no longer promoted; use {@link logScanScopeHint}.
- */
-export function logScanRootPromotion(info) {
-  if (!info.promoted || !info.originalPath) return;
-  process.stderr.write(
-    `dslinter: using project root ${info.scanPath} (was ${info.originalPath}).\n`,
-  );
-}
-
-/**
  * Log when scanning a subdirectory while config/report use the project root.
  * @param {{
  *   scanPath: string;
@@ -167,27 +155,6 @@ export function logScanScopeHint(info) {
   process.stderr.write(
     `dslinter: scanning ${rel} (project root: ${projectAbs}). Run from repo root for a full-repo scan.\n`,
   );
-}
-
-/**
- * @deprecated Use {@link logScanRootPromotion} after {@link promoteScanToProjectRoot}.
- * @param {string} scanPath absolute or relative scan path
- * @param {{ outputPath?: string | null }} [opts]
- */
-export function warnIfSubdirectoryScan(scanPath, opts = {}) {
-  const scanAbs = resolve(scanPath);
-  const viteRoot = findViteRoot(scanAbs);
-  if (!viteRoot) return;
-  const viteAbs = resolve(viteRoot);
-  if (scanAbs === viteAbs) return;
-
-  process.stderr.write(
-    "dslinter: using project root for scan (subdirectory paths shorten playground rel_path).\n",
-  );
-  if (!opts.outputPath) {
-    const reportAt = defaultReportPath(viteAbs, null);
-    process.stderr.write(`dslinter: report → ${reportAt}\n`);
-  }
 }
 
 /**

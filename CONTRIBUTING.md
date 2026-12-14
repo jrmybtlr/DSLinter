@@ -86,3 +86,7 @@ gh workflow run release-napi-bindings.yml --ref v0.1.12
 ```
 
 CI workflow: [`.github/workflows/release-napi-bindings.yml`](.github/workflows/release-napi-bindings.yml) builds all platform bindings and publishes `@dslinter/binding-*` plus `dslinter`.
+
+## Gotchas
+
+- **Radix `SelectValue` ignores `className`.** `@radix-ui/react-select` never applies `className` or `style` to the value node, so a custom label beside `<SelectValue className="sr-only" />` still shows the portaled item text (labels double up, e.g. `mdmd`). Put the custom label as children of `SelectValue` instead; Radix then skips portaling the item text.

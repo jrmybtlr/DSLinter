@@ -29,7 +29,7 @@ const ESC = "\u001b";
 const ANSI_RE = new RegExp(`${ESC}\\[[0-9;]*m`, "g");
 
 /** @param {string} s */
-export function stripAnsi(s) {
+function stripAnsi(s) {
   return s.replace(ANSI_RE, "");
 }
 

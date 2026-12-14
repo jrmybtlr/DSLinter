@@ -11,7 +11,5 @@ pub fn rule_matches_pattern(rule_id: &str, pattern: &str) -> bool {
 }
 
 pub fn rule_suppressed_by_patterns(rule_id: &str, patterns: &[String]) -> bool {
-    patterns
-        .iter()
-        .any(|p| rule_matches_pattern(rule_id, p))
+    patterns.iter().any(|p| rule_matches_pattern(rule_id, p))
 }

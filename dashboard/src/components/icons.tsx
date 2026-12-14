@@ -59,7 +59,7 @@ export const IconX = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElemen
 );
 IconX.displayName = "IconX";
 
-export const IconSun = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement>>(
+const IconSun = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement>>(
   ({ className, ...props }, ref) => (
     <svg ref={ref} {...strokeIconProps} className={cn(className)} {...props}>
       <circle cx="12" cy="12" r="4" />
@@ -69,7 +69,7 @@ export const IconSun = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElem
 );
 IconSun.displayName = "IconSun";
 
-export const IconMoon = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement>>(
+const IconMoon = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement>>(
   ({ className, ...props }, ref) => (
     <svg ref={ref} {...strokeIconProps} className={cn(className)} {...props}>
       <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />

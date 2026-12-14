@@ -9,7 +9,7 @@ import { Faker, base, en } from "@faker-js/faker";
 const faker = new Faker({ locale: [en, base] });
 
 /** Fixed so snapshots and previews stay stable between runs. */
-export const SAMPLE_EPOCH = Date.UTC(2025, 5, 2, 9);
+const SAMPLE_EPOCH = Date.UTC(2025, 5, 2, 9);
 
 function seedFor(key, index) {
   let hash = 2166136261;

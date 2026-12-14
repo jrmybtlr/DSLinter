@@ -1,19 +1,19 @@
 import type { PlaygroundControl } from "../types/controls";
 import type { DeclaredPropKind, UsageSummary } from "../types/report";
 
-export const CHILDREN_SLOT_DEFAULT = "Example";
+const CHILDREN_SLOT_DEFAULT = "Example";
 
 /** Never surfaced as playground controls or preview props. */
 export const SKIP_PLAYGROUND_PROPS = new Set(["key", "ref", "props"]);
 
 /** Styling props kept in the panel but without generated placeholder defaults. */
-export const PASSTHROUGH_STRING_PROPS = new Set(["className", "style"]);
+const PASSTHROUGH_STRING_PROPS = new Set(["className", "style"]);
 
 export function isPassthroughStringProp(key: string): boolean {
   return PASSTHROUGH_STRING_PROPS.has(key);
 }
 
-export function stringDefaultForProp(key: string): string {
+function stringDefaultForProp(key: string): string {
   if (isPassthroughStringProp(key)) return "";
   return defaultStringForProp(key);
 }
@@ -27,7 +27,7 @@ export type PlaygroundFunctionControl = Extract<PlaygroundControl, { type: "func
 export type PlaygroundNodeControl = Extract<PlaygroundControl, { type: "node" }>;
 
 /** Parts like BreadcrumbSeparator default to an icon when children is omitted. */
-export function usesIconChildrenFallback(exportName: string): boolean {
+function usesIconChildrenFallback(exportName: string): boolean {
   return exportName.endsWith("Separator");
 }
 
@@ -50,7 +50,7 @@ export function childrenControl(exportName?: string): PlaygroundNodeControl {
   };
 }
 
-export function nodeControlForProp(key: string): PlaygroundNodeControl {
+function nodeControlForProp(key: string): PlaygroundNodeControl {
   return {
     key,
     label: key,
@@ -107,7 +107,7 @@ export function isLikelyStringArrayProp(name: string): boolean {
 }
 
 /** React event / callback props (`onClick`, `onDelete`). */
-export function isLikelyFunctionProp(name: string): boolean {
+function isLikelyFunctionProp(name: string): boolean {
   return name.length > 2 && name.startsWith("on") && name[2] === name[2]!.toUpperCase();
 }
 
@@ -123,13 +123,13 @@ export function resolveEffectivePropKind(
   return kind;
 }
 
-export function stringArrayDefaultForProp(key: string): string {
+function stringArrayDefaultForProp(key: string): string {
   const k = key.toLowerCase();
   if (k === "errors" || k === "messages") return "Something went wrong.";
   return "First item\nSecond item";
 }
 
-export function stringArrayControlForProp(key: string): PlaygroundStringArrayControl {
+function stringArrayControlForProp(key: string): PlaygroundStringArrayControl {
   return {
     key,
     label: key,
@@ -140,7 +140,7 @@ export function stringArrayControlForProp(key: string): PlaygroundStringArrayCon
   };
 }
 
-export function numberArrayControlForProp(key: string): PlaygroundNumberArrayControl {
+function numberArrayControlForProp(key: string): PlaygroundNumberArrayControl {
   return {
     key,
     label: key,
@@ -151,10 +151,7 @@ export function numberArrayControlForProp(key: string): PlaygroundNumberArrayCon
   };
 }
 
-export function iconControlForProp(
-  key: string,
-  typeLabel = "ComponentType",
-): PlaygroundIconControl {
+function iconControlForProp(key: string, typeLabel = "ComponentType"): PlaygroundIconControl {
   return {
     key,
     label: key,
@@ -164,7 +161,7 @@ export function iconControlForProp(
   };
 }
 
-export function objectControlForProp(key: string, typeLabel = "object"): PlaygroundObjectControl {
+function objectControlForProp(key: string, typeLabel = "object"): PlaygroundObjectControl {
   return {
     key,
     label: key,
@@ -174,10 +171,7 @@ export function objectControlForProp(key: string, typeLabel = "object"): Playgro
   };
 }
 
-export function functionControlForProp(
-  key: string,
-  typeLabel = "function",
-): PlaygroundFunctionControl {
+function functionControlForProp(key: string, typeLabel = "function"): PlaygroundFunctionControl {
   return {
     key,
     label: key,
@@ -188,7 +182,7 @@ export function functionControlForProp(
 }
 
 /** Display-only control when we cannot honestly edit the prop. */
-export function unknownControlForProp(key: string, typeLabel = "unknown"): PlaygroundObjectControl {
+function unknownControlForProp(key: string, typeLabel = "unknown"): PlaygroundObjectControl {
   return objectControlForProp(key, typeLabel);
 }
 
@@ -254,7 +248,7 @@ export function controlForPropKind(
   }
 }
 
-export function defaultStringForProp(key: string): string {
+function defaultStringForProp(key: string): string {
   if (key === "href") return "/governance";
   const k = key.toLowerCase();
   if (k === "title" || k === "label" || k === "text" || k === "name" || k === "heading") {

@@ -23,7 +23,7 @@ export type PlaygroundJoinSkip = {
 const DEFAULT_CONSUMER_STRIP_PREFIXES = ["src/", "resources/js/"] as const;
 const consumerGlobKeyFromRelPath = createConsumerGlobKeyFromRelPath();
 
-export function viteDevMode(): boolean {
+function viteDevMode(): boolean {
   return Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
 }
 
@@ -71,7 +71,7 @@ export { defaultEmbedGlobKeyFromRelPath } from "./embedGlobKey";
  * When `rel_path` is a bare filename (subdirectory scan), find a unique module key
  * whose path ends with `/${relPath}` (consumer glob or embed keys).
  */
-export function findUniqueModuleKeyBySuffix(
+function findUniqueModuleKeyBySuffix(
   relPath: string,
   modules: BuildPlaygroundModules,
 ): string | undefined {
