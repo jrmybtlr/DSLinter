@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, type ChildProcess } from "node:child_process";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { enrichCatalog } from "../../bin/lib/enrich-catalog.mjs";
@@ -198,17 +198,29 @@ export function checkPreviewArgs(
  * Run the headless check in a child process (it starts its own explorer and browser, whose
  * output must stay off the MCP server's stdio). Exit 1 only means some previews failed.
  */
+const runningChecks = new Set<ChildProcess>();
+
+/** Stop any `dslinter check` children (each owns an explorer and a browser) when the server exits. */
+export function stopPreviewChecks(): void {
+  for (const child of runningChecks) child.kill();
+  runningChecks.clear();
+}
+
 export function checkPreviews(
   scanPath: string,
   options: { components?: string[]; app?: string; limit?: number } = {},
   run: typeof execFile = execFile,
 ): Promise<PreviewCheckSummary & { note?: string }> {
   return new Promise((resolvePromise, reject) => {
-    run(
+    let finished = false;
+    let child: ChildProcess | undefined = undefined;
+    child = run(
       process.execPath,
       checkPreviewArgs(scanPath, options),
       { cwd: scanPath, timeout: 30 * 60_000, maxBuffer: 64 * 1024 * 1024 },
       (error, stdout, stderr) => {
+        finished = true;
+        if (child) runningChecks.delete(child);
         const code = (error as { code?: unknown } | null)?.code;
         if (error && code !== 1) {
           const detail = String(stderr).trim().split("\n").slice(-20).join("\n");
@@ -230,5 +242,6 @@ export function checkPreviews(
         }
       },
     );
+    if (child && !finished) runningChecks.add(child);
   });
 }

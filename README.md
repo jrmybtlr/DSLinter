@@ -89,6 +89,7 @@ Existing `definePlayground` APIs and embedded dashboards remain available. `npx 
 
 ```sh
 npx dslinter --report
+npx dslinter report path/to/app   # same as --report path/to/app
 npx dslinter --report --json
 npx dslinter --report --output public/dslinter-report.json
 npx dslinter --watch
