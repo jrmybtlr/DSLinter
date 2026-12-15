@@ -1,6 +1,6 @@
 /**
  * Legacy demo helper — delegates TS playground enrichment to the shared CLI module.
- * Prefer `dslinter . --report` which enriches automatically.
+ * Prefer `dslinter --report` which enriches automatically.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

@@ -193,7 +193,7 @@ export function playgroundJoinDetailMessage(
   if (skip?.reason === "module_not_found") {
     const { globKey, rel_path } = skip;
     const subdirHint = !rel_path.includes("/")
-      ? " This usually means the scanner was run from a subdirectory. Re-run from the project root: npx dslinter ."
+      ? " This usually means the scanner was run from a subdirectory. Re-run from the project root: npx dslinter"
       : "";
     if (globKey.startsWith("@dslinter-scan/")) {
       return [

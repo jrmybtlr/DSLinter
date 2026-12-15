@@ -11,9 +11,9 @@ npm install -D dslinter
 npx dslinter
 ```
 
-DSLinter opens the Dashboard URL in your browser. No config, stories, app routes, Vite edits, or generated project files are required. Reports and generated assets go to an external tool cache. Set `DSLINTER_OPEN_BROWSER=0` to keep browser opening disabled.
+That's the whole command: run it in your project folder and DSLinter scans that folder. No path argument is needed. DSLinter opens the Dashboard URL in your browser. No config, stories, app routes, Vite edits, or generated project files are required. Reports and generated assets go to an external tool cache. Set `DSLINTER_OPEN_BROWSER=0` to keep browser opening disabled.
 
-In a workspace, the catalog aggregates local packages. Choose the application that supplies preview dependencies and styling in the app selector, or select it at startup:
+Run it from the root of a workspace to aggregate every local package into one catalog. Choose the application that supplies preview dependencies and styling in the app selector, or select it at startup:
 
 ```sh
 npx dslinter --app apps/web
@@ -21,7 +21,7 @@ npx dslinter --app my-app-package-name
 npx dslinter path/to/project
 ```
 
-Without an explicit path, DSLinter discovers the containing workspace or application. An explicit path restricts the scan boundary. `include_dirs` in existing `.dslinter.json` files restricts the catalog, while usage is still counted outside those directories within the scan boundary. Nested ignore files are respected.
+Without a path, DSLinter scans the current folder. From a subfolder inside an app, such as `src/components`, it scans that whole app; from an app inside a monorepo, it scans just that app (run it from the repo root to include the other packages). A path, such as `npx dslinter path/to/project`, scans that folder instead. `include_dirs` in existing `.dslinter.json` files restricts the catalog, while usage is still counted outside those directories within the scan boundary. Nested ignore files are respected.
 
 ## Live examples
 

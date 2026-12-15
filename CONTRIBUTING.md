@@ -49,7 +49,7 @@ Before calling a release beta-ready:
 - [ ] `pnpm --filter dslinter test` (dashboard vitest) passes
 - [ ] `demo/react` and `demo/inertia`: `npx dslinter` opens Dashboard with live previews
 - [ ] `cd demo/react && npx dslinter mcp --self-test` (and inertia equivalent) pass
-- [ ] CI recipe documented: `npx dslinter --report . --fail-on-warnings` and optional `--fail-on-drift`
+- [ ] CI recipe documented: `npx dslinter --report --fail-on-warnings` and optional `--fail-on-drift`
 - [ ] Cargo.toml version matches npm `dslinter` version
 
 See [ROADMAP.md](ROADMAP.md) for phased product goals.

@@ -7,7 +7,7 @@ npm install -D dslinter
 npx dslinter
 ```
 
-No project files are created during default startup. DSLinter discovers your workspace, components, Vite apps, aliases, and styles; reports and generated assets live in a tool cache. Choose the preview application in the explorer or pass `--app <path-or-package-name>`.
+Run it in your project folder; with no path argument it scans the current folder (or the whole app when you are in one of its subfolders). `npx dslinter path/to/project` scans another folder. No project files are created during default startup. DSLinter discovers your workspace, components, Vite apps, aliases, and styles; reports and generated assets live in a tool cache. Choose the preview application in the explorer or pass `--app <path-or-package-name>`.
 
 See the [project guide](https://github.com/jrmybtlr/DSLinter#readme) for examples, reports, schema v4, adapters, and MCP.
 

@@ -41,7 +41,7 @@ if (rawArgs.includes("--version") || rawArgs.includes("-V")) {
 
 if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
   process.stdout.write(
-    "DSLinter explorer: npx dslinter [PATH] [--app APP]\nDefault: discover the workspace and start the interactive catalog.\n--app selects a Vite app by workspace path or package name.\ncheck opens every preview headlessly and reports which fail (needs Playwright).\ninit creates one optional preview adapter; init --legacy keeps the original registry scaffolding.\n\n",
+    "DSLinter explorer: npx dslinter [PATH] [--app APP]\nRun it in your project folder: with no PATH it scans the current folder (or the app containing it) and starts the interactive catalog.\n--app selects a Vite app by workspace path or package name.\ncheck opens every preview headlessly and reports which fail (needs Playwright).\ninit creates one optional preview adapter; init --legacy keeps the original registry scaffolding.\n\n",
   );
   runScannerInternal(["--help"]);
 }

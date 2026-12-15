@@ -41,6 +41,35 @@ describe("resolveScanPath", () => {
     expect(resolveScanPath(".", sub)).not.toBe(root);
   });
 
+  it("stays in an app inside a workspace instead of jumping to the workspace root", () => {
+    const root = mkdtempSync(join(tmpdir(), "dslinter-scan-workspace-app-"));
+    writeFileSync(join(root, "pnpm-workspace.yaml"), "packages: ['apps/*']\n");
+    writeFileSync(join(root, "package.json"), "{}\n");
+    const app = join(root, "apps", "web");
+    mkdirSync(join(app, "src", "components"), { recursive: true });
+    writeFileSync(join(app, "package.json"), "{}\n");
+    expect(resolveScanPath(null, app)).toBe(app);
+    expect(resolveScanPath(null, join(app, "src", "components"))).toBe(app);
+    expect(resolveScanPath(null, root)).toBe(root);
+  });
+
+  it("keeps a folder of apps below a workspace root as the scan path", () => {
+    const root = mkdtempSync(join(tmpdir(), "dslinter-scan-workspace-apps-"));
+    writeFileSync(join(root, "package.json"), JSON.stringify({ workspaces: ["examples/*"] }));
+    const examples = join(root, "examples");
+    mkdirSync(join(examples, "shop"), { recursive: true });
+    writeFileSync(join(examples, "shop", "vite.config.ts"), "export default {};\n");
+    expect(resolveScanPath(null, examples)).toBe(examples);
+  });
+
+  it("widens to the app root from a subfolder of a standalone app", () => {
+    const root = mkdtempSync(join(tmpdir(), "dslinter-scan-standalone-"));
+    writeFileSync(join(root, "package.json"), "{}\n");
+    const sub = join(root, "src", "components");
+    mkdirSync(sub, { recursive: true });
+    expect(resolveScanPath(null, sub)).toBe(root);
+  });
+
   it("honors explicit positional path", () => {
     const root = mkdtempSync(join(tmpdir(), "dslinter-scan-explicit-"));
     const demo = join(root, "demo");
