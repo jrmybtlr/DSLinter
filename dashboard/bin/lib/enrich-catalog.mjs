@@ -75,7 +75,7 @@ function sampleForType(checker, type, key = "value", depth = 0, seen = new Set()
     ).filter((value) => value !== undefined);
   const properties = type.getProperties();
   if (!properties.length || properties.length > 40) return undefined;
-  return Object.fromEntries(
+  const sampled = Object.fromEntries(
     properties
       .slice(0, 20)
       .map((property) => [
@@ -91,6 +91,9 @@ function sampleForType(checker, type, key = "value", depth = 0, seen = new Set()
       ])
       .filter(([, value]) => value !== undefined),
   );
+  // `{}` for a type with members (say one whose member types did not resolve) is worse than no
+  // value: an optional `routes?: { submit: UrlMethodPair }` then crashes on `routes.submit.url`.
+  return Object.keys(sampled).length ? sampled : undefined;
 }
 
 /**

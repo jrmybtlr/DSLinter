@@ -76,7 +76,13 @@ export async function startExplorer(options, settings = {}) {
   );
   const server = spawn(
     process.execPath,
-    ["--import", "tsx", fileURLToPath(new URL("../../vite/explorerServer.ts", import.meta.url))],
+    // tsx/esm, not tsx: the full hook also transpiles require()d ESM from node_modules and drops
+    // import.meta.resolve, which @vitejs/plugin-react's React Compiler preset calls.
+    [
+      "--import",
+      "tsx/esm",
+      fileURLToPath(new URL("../../vite/explorerServer.ts", import.meta.url)),
+    ],
     {
       cwd: fileURLToPath(new URL("../..", import.meta.url)),
       stdio: quiet ? ["ignore", "pipe", "pipe", "ipc"] : ["inherit", "inherit", "inherit", "ipc"],
