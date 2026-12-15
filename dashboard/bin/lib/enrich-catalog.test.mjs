@@ -493,6 +493,7 @@ describe("structural preview inference", () => {
     expect(component.metadata_error).toBeUndefined();
     const props = component.preview.sample_props;
     expect(props.rows).toHaveLength(6);
+    expect(enrichCatalog(JSON.parse(JSON.stringify(report)), root)).toBe(false);
     expect(props.status).toBe("published");
     expect(props.rows.map((row) => row.id)).toContain(props.selectedId);
     for (const row of props.rows) expect(row.total).toBeCloseTo(row.price * row.quantity);

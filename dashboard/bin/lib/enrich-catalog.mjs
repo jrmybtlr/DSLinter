@@ -889,7 +889,8 @@ export function enrichCatalog(report, scanRoot) {
   const vuePrograms = new Map();
   for (const component of report.components) {
     const spec = component.preview;
-    delete spec.sample_min_rows;
+    // Keep key order stable for the serialized comparison used by waitForCatalog.
+    spec.sample_min_rows = undefined;
     spec.declared_props ||= [];
     const path = resolve(root, spec.rel_path);
     try {
