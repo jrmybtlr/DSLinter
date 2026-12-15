@@ -25,6 +25,10 @@ export type PreviewResponse = {
   contextDiagnostic?: import("./providerRecovery").ContextDiagnostic;
   adapterExample?: string;
   setupAction?: "notification" | "fixture";
+  /** Why the last empty attempt was empty: nothing was rendered, or what rendered is hidden. */
+  emptyReason?: "nothing" | "hidden";
+  /** Framework warnings logged while the preview mounted, such as a missing required prop. */
+  warnings?: string[];
   /** Summaries of the props the last render attempt passed, keyed by prop name. */
   attemptedProps?: Record<string, string>;
   event?: string;

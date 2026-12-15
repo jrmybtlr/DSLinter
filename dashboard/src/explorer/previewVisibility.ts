@@ -12,7 +12,7 @@ export function hasVisiblePreview(root: HTMLElement): boolean {
   const elements = [
     ...root.querySelectorAll<HTMLElement>("*"),
     ...document.querySelectorAll<HTMLElement>(
-      '[role="dialog"] *,[role="menu"] *,[role="listbox"] *,[data-radix-popper-content-wrapper] *',
+      'dialog[open] *,[role="dialog"] *,[role="menu"] *,[role="listbox"] *,[data-radix-popper-content-wrapper] *',
     ),
   ];
   return elements.some((element) => {
@@ -49,4 +49,38 @@ export function hasVisiblePreview(root: HTMLElement): boolean {
       return rect.width > 0 && rect.height > 0;
     });
   });
+}
+
+/**
+ * Jump finished-length animations and transitions to their end state, so an entry effect
+ * (`animation: fade 400ms backwards`, a Vue <Transition>) is judged by where it lands rather
+ * than its transparent first frame. Infinite animations keep running.
+ */
+export function settleAnimations(document: Document): void {
+  for (const animation of document.getAnimations?.() || []) {
+    const end = animation.effect?.getComputedTiming().endTime;
+    if (typeof end !== "number" || !Number.isFinite(end)) continue;
+    try {
+      animation.finish();
+    } catch {
+      // A paused or idle animation with no timeline cannot finish; leave it.
+    }
+  }
+}
+
+/**
+ * Open native <dialog> elements that a component renders closed and opens itself later
+ * (`dialog.value.showModal()` from a parent or a store). Returns how many were opened.
+ */
+export function openClosedDialogs(document: Document): number {
+  let opened = 0;
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog:not([open])")) {
+    try {
+      dialog.show();
+      opened++;
+    } catch {
+      // A dialog that is not connected or is already modal elsewhere stays as it is.
+    }
+  }
+  return opened;
 }
