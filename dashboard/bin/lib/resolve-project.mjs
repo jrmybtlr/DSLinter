@@ -1,4 +1,4 @@
-import { findWorkspaceRoot } from "./workspace.mjs";
+import { isAppRoot, isWorkspaceRoot } from "./workspace.mjs";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { findViteRoot } from "./project-root.mjs";
@@ -45,8 +45,24 @@ export function resolveProjectRoot(cwd = process.cwd()) {
 }
 
 /**
+ * Default scan path for a bare `dslinter`: the current directory. From a folder inside an
+ * app (e.g. `src/components`) it widens to that app's root (nearest package.json, Vite or
+ * Nuxt config), but never jumps up to a workspace root: in a monorepo, running from an app
+ * scans that app, and running from the repo root scans everything.
+ * @param {string} [cwd]
+ * @returns {string} absolute path
+ */
+export function defaultScanPath(cwd = process.cwd()) {
+  const start = resolve(cwd);
+  for (let dir = start; ; dir = dirname(dir)) {
+    if (isAppRoot(dir)) return dir === start || !isWorkspaceRoot(dir) ? dir : start;
+    if (existsSync(join(dir, ".git")) || dirname(dir) === dir) return start;
+  }
+}
+
+/**
  * Resolve the scan path (file-walk boundary): explicit positional relative to cwd;
- * otherwise the workspace or nearest app. `"."` is literal cwd.
+ * otherwise {@link defaultScanPath}. `"."` is literal cwd.
  * @param {string | null | undefined} explicitPath user positional or null for default
  * @param {string} [cwd]
  * @returns {string} absolute path
@@ -55,7 +71,7 @@ export function resolveScanPath(explicitPath, cwd = process.cwd()) {
   if (explicitPath != null && explicitPath !== "") {
     return resolve(cwd, explicitPath);
   }
-  return findWorkspaceRoot(cwd) ?? resolveProjectRoot(cwd);
+  return defaultScanPath(cwd);
 }
 
 /**

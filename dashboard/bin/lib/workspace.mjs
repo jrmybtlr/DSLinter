@@ -29,10 +29,24 @@ function readPackage(root) {
   }
 }
 
+/** A pnpm/npm/yarn workspace root (pnpm-workspace.yaml or package.json `workspaces`). */
+export function isWorkspaceRoot(dir) {
+  return existsSync(join(dir, "pnpm-workspace.yaml")) || Boolean(readPackage(dir).workspaces);
+}
+
+/** A project or app folder: has a package.json, or a Vite/Nuxt config of its own. */
+export function isAppRoot(dir) {
+  if (existsSync(join(dir, "package.json"))) return true;
+  try {
+    return Boolean(appConfig(readdirSync(dir)));
+  } catch {
+    return false;
+  }
+}
+
 export function findWorkspaceRoot(start) {
   for (let dir = resolve(start); ; dir = dirname(dir)) {
-    const pkg = readPackage(dir);
-    if (existsSync(join(dir, "pnpm-workspace.yaml")) || pkg.workspaces) return dir;
+    if (isWorkspaceRoot(dir)) return dir;
     if (existsSync(join(dir, ".git")) || dirname(dir) === dir) break;
   }
   return null;

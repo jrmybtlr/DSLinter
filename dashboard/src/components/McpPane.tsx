@@ -189,9 +189,10 @@ export function McpPane() {
             <CodeBlock code={client.code} label={`${client.label} setup`} />
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            The server reads the same report as this explorer. Keep{" "}
-            <span className="font-mono">npx dslinter</span> running for live results; otherwise it
-            scans on demand. Check the setup with{" "}
+            Like <span className="font-mono">npx dslinter</span>, the server scans the folder it
+            starts in, so your agent should launch it from your project folder. It reads the same
+            report as this explorer: keep <span className="font-mono">npx dslinter</span> running
+            for live results; otherwise it scans on demand. Check the setup with{" "}
             <span className="font-mono">npx dslinter mcp --self-test</span>.
           </p>
         </Section>

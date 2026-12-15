@@ -77,7 +77,7 @@ export function runInitMode(opts = {}) {
         "  import { buildPlaygroundEntries } from './playground/buildRegistry';",
         "  <DashboardLayout playgroundEntries={buildPlaygroundEntries(dslinterReport.report)} ... />",
         "",
-        "Run the scanner from the repo root: npx dslinter .",
+        "Run the scanner from the repo root: npx dslinter",
         "",
       ].join("\n"),
     );
