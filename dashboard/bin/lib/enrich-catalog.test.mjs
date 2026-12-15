@@ -59,6 +59,16 @@ describe("catalog metadata", () => {
     expect(component.preview.sample_props.user).toEqual(user);
   });
 
+  it("resolves paths from report.root when the scan was asked for a folder inside it", () => {
+    const { root, report, component } = project(
+      "export default function Example({ label }: { label: string }) { return <div>{label}</div> }",
+    );
+    report.root = root;
+    enrichCatalog(report, join(root, "src"));
+    expect(component.metadata_error).toBeUndefined();
+    expect(component.preview.declared_prop_kinds.label).toBe("string");
+  });
+
   it("uses Vue compiler metadata for slots, models, emits and required data", () => {
     const { root, report, component } = project(
       `<script setup lang="ts">

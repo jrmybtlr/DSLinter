@@ -161,6 +161,15 @@ export async function runCheckMode({ argv, cwd = process.cwd() }) {
       app: appFilter,
       selected,
     });
+    if (!targets.length) {
+      // A check that opened nothing would pass in CI while guarding nothing.
+      log(
+        `dslinter check: no previews to check (the scan of ${report.root} found ` +
+          `${report.components?.length ?? 0} components)\n`,
+      );
+      if (explorer.started && explorer.logs()) log(`\nExplorer output:\n${explorer.logs()}\n`);
+      return 2;
+    }
     log(`Checking ${targets.length} preview${targets.length === 1 ? "" : "s"}…\n`);
     browser = await check.launchBrowser(chromium);
     const progress = process.stderr.isTTY && !options.json;

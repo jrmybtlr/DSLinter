@@ -86,5 +86,20 @@ jobs:
       - name: Smoke-test dslinter CLI via NAPI
         run: node dashboard/bin/dslinter.mjs --version
 
+      - name: Install Chromium for preview checks
+        run: pnpm --filter dslinter exec playwright install --with-deps --only-shell chromium
+
+      # Renders every preview headlessly; fails when one errors, renders nothing or hangs.
+      # `check .` scopes each run to its app so the two runs don't share one workspace report.
+      # These run before "Build demo": `dslinter --build` scaffolds a .dslinter.json at the
+      # workspace root in CI, which then hides examples/ from the react-shadcn scan.
+      - name: Check previews (demo/react)
+        working-directory: demo/react
+        run: node ../../dashboard/bin/dslinter.mjs check .
+
+      - name: Check previews (examples/react-shadcn)
+        working-directory: examples/react-shadcn
+        run: node ../../dashboard/bin/dslinter.mjs check .
+
       - name: Build demo
         run: pnpm --filter dslinter-demo run build

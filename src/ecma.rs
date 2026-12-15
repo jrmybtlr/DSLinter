@@ -179,11 +179,13 @@ fn merge_declared_props(
         keys.extend(crate::ts_shape_map::props_from_first_param_type_annotation(
             params, ts_shapes,
         ));
-        if crate::ts_shape_map::children_from_first_param_type_annotation(params)
-            && !keys.iter().any(|k| k == "children")
-        {
-            keys.push("children".to_string());
-        }
+    }
+    // `children` stays API surface either way: `{ className, ...props }: ComponentProps<"div">`
+    // forwards children through the rest binding, and previews need to know to pass some.
+    if crate::ts_shape_map::children_from_first_param_type_annotation(params)
+        && !keys.iter().any(|k| k == "children")
+    {
+        keys.push("children".to_string());
     }
     dedupe_props_preserve_order(&mut keys);
     keys
@@ -1120,6 +1122,22 @@ function Checkbox({
         assert!(cb.declared_props.contains(&"checked".to_string()));
         assert!(!cb.declared_props.contains(&"props".to_string()));
         assert!(!cb.declared_props.contains(&"type".to_string()));
+    }
+
+    #[test]
+    fn rest_binding_over_intrinsic_props_still_declares_children() {
+        let src = r#"
+function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={className} {...props} />;
+}
+"#;
+        let scan = analyze_ecma_file(&PathBuf::from("alert.tsx"), src);
+        let title = scan
+            .definitions
+            .iter()
+            .find(|d| d.name == "AlertTitle")
+            .expect("AlertTitle definition");
+        assert_eq!(title.declared_props, vec!["className", "children"]);
     }
 
     #[test]
