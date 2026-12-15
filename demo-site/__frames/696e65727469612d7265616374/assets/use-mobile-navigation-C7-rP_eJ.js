@@ -1,1 +1,0 @@
-import{o as e}from"./frame-BNPFFcMz.js";var t=e({useMobileNavigation:()=>n});function n(){return r}function r(){document.body.style.removeProperty(`pointer-events`)}export{t as n,n as t};

@@ -1,1 +1,0 @@
-import{n as e,o as t}from"./frame-CtwqiNvf.js";import{t as n}from"./dist-FLUQgT2i.js";var r=t(e(),1),i=Object.defineProperty,a=(e,t)=>i(e,`name`,{value:t,configurable:!0}),o=r.useId||(()=>void 0),s=0;function c(e){let[t,i]=r.useState(o());return n(()=>{e||i(e=>e??String(s++))},[e]),e||(t?`radix-${t}`:``)}a(c,`useId`);export{c as t};
