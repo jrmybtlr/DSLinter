@@ -24,8 +24,15 @@ export async function runBuildMode({
   const scanAbs = resolve(scanPath);
   const projectAbs = resolve(projectRoot);
   const reportPath = defaultReportPath(scanAbs, outputPath);
+  const viteRoot = findViteRoot(process.cwd());
+  if (!viteRoot) {
+    process.stderr.write("dslinter: --build requires a Vite project (vite.config.* not found).\n");
+    process.exit(1);
+  }
+  // Scaffold setup in the app being built. In a monorepo the scan path (and so projectRoot) is
+  // the workspace root, and a config written there applies to every scan below it.
   await ensureMinimalSetup({
-    targetDir: projectAbs,
+    targetDir: viteRoot,
     reportPath,
     yes,
   });
@@ -41,12 +48,6 @@ export async function runBuildMode({
     projectRoot: projectAbs,
     reportPath,
   });
-
-  const viteRoot = findViteRoot(process.cwd());
-  if (!viteRoot) {
-    process.stderr.write("dslinter: --build requires a Vite project (vite.config.* not found).\n");
-    process.exit(1);
-  }
 
   const viteBin = resolveViteBin(viteRoot);
   if (!viteBin) {
