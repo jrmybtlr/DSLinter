@@ -11,6 +11,7 @@
 - `dslinter report <path>` opens the explorer for a saved report ([#135](https://github.com/jrmybtlr/DSLinter/pull/135))
 - MCP preview tools and an MCP how-to page in the dashboard ([#122](https://github.com/jrmybtlr/DSLinter/pull/122))
 - **preview:** Zero-config previews for router/store apps and realistic sample data ([#112](https://github.com/jrmybtlr/DSLinter/pull/112), [#113](https://github.com/jrmybtlr/DSLinter/pull/113))
+- **preview:** More Vue components render (dialogs, animations, `defineModel`, `ResizeObserver`, `Suspense`, map-key sample data), and empty previews explain why ([#137](https://github.com/jrmybtlr/DSLinter/pull/137))
 - **tokens:** Rank hardcoded colors, arbitrary classes, and inline styles as token candidates ([#111](https://github.com/jrmybtlr/DSLinter/pull/111))
 
 ### 🩹 Fixes
