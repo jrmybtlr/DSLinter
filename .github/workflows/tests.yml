@@ -93,10 +93,11 @@ jobs:
         run: pnpm --filter dslinter exec playwright install --with-deps --only-shell chromium
 
       # Renders every preview headlessly; fails when one errors, renders nothing or hangs.
+      # `check .` scopes each run to its app so the two runs don't share one workspace report.
       - name: Check previews (demo/react)
         working-directory: demo/react
-        run: node ../../dashboard/bin/dslinter.mjs check
+        run: node ../../dashboard/bin/dslinter.mjs check .
 
       - name: Check previews (examples/react-shadcn)
         working-directory: examples/react-shadcn
-        run: node ../../dashboard/bin/dslinter.mjs check
+        run: node ../../dashboard/bin/dslinter.mjs check .
