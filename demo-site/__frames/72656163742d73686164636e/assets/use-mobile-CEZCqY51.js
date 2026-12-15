@@ -1,0 +1,1 @@
+import{n as e,o as t}from"./frame-CtwqiNvf.js";var n=t(e(),1),r=typeof window>`u`?void 0:window.matchMedia(`(max-width: 767px)`);function i(e){return r?(r.addEventListener(`change`,e),()=>{r.removeEventListener(`change`,e)}):()=>{}}function a(){return r?.matches??!1}function o(){return!1}function s(){return(0,n.useSyncExternalStore)(i,a,o)}export{s as useIsMobile};

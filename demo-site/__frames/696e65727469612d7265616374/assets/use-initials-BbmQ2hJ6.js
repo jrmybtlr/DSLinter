@@ -1,0 +1,1 @@
+import{o as e}from"./frame-BNPFFcMz.js";var t=e({useInitials:()=>n});function n(){return r}function r(e){if(!e?.trim())return``;let t=e.trim().split(` `).filter(Boolean);return t.length===0?``:t.length===1?t[0].charAt(0).toUpperCase():`${t[0].charAt(0)}${t[t.length-1].charAt(0)}`.toUpperCase()}export{t as n,n as t};

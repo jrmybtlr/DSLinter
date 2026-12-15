@@ -1,0 +1,1 @@
+import{n as e,o as t}from"./frame-CtwqiNvf.js";var n=t(e(),1),r=globalThis?.document?n.useLayoutEffect:()=>{};export{r as t};
