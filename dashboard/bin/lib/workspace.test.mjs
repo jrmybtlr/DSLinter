@@ -31,7 +31,9 @@ describe("workspace discovery", () => {
     expect(selectApp(apps, "web").id).toBe("apps/web");
     expect(selectApp(apps, null, join(root, "apps/admin/src")).framework).toBe("vue");
     expect(findWorkspaceRoot(join(root, "apps/admin"))).toBe(root);
-    expect(resolveScanAndProjectRoots(null, join(root, "apps/admin")).scanPath).toBe(root);
+    expect(resolveScanAndProjectRoots(null, join(root, "apps/admin")).scanPath).toBe(
+      join(root, "apps/admin"),
+    );
     expect(workspaceCacheDir(root).startsWith(root + "/")).toBe(false);
     expect(readdirSync(root, { recursive: true })).toEqual(before);
   });

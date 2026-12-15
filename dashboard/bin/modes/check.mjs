@@ -9,7 +9,8 @@ import { startExplorer, version } from "./explore.mjs";
 const USAGE = `Usage: dslinter check [PATH] [options]
 
 Open every component preview in a headless browser and record whether its default
-render works. Results are what the MCP tool dslinter_failing_previews reports.
+render works. Without PATH, checks the current folder (like \`dslinter\`).
+Results are what the MCP tool dslinter_failing_previews reports.
 Exits 1 when a preview fails. Needs Playwright (npm install -D playwright).
 
 Options:

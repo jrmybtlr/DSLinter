@@ -37,7 +37,7 @@ pnpm install && cd demo/react && pnpm dev
 
 `npm run dev` runs **`dslinter`** ([scripts/dev.mjs](./scripts/dev.mjs)): watch + scanner HTTP on **7878** + Vite (`--mode serve`). Vite proxies `/dslinter-report.json` and `/events` (see [vite.config.ts](./vite.config.ts)) so the dashboard updates over **SSE**.
 
-Equivalent from `demo/react/`: `npx dslinter .`
+Equivalent from `demo/react/`: `npx dslinter`
 
 | Script                    | When to use                                                          |
 | ------------------------- | -------------------------------------------------------------------- |
