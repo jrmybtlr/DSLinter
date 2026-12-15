@@ -1,4 +1,4 @@
-import { createApp, h, shallowRef, nextTick, type App, type Component } from "vue";
+import { createApp, h, shallowRef, nextTick, Suspense, type App, type Component } from "vue";
 import type { CatalogComponent } from "../types/report";
 import type { DemoNode } from "./recipes";
 import type { FrameworkMount, PreviewAdapter } from "./protocol";
@@ -50,19 +50,35 @@ export async function mount(
   ...args: Parameters<typeof mountWith> extends [...infer Rest, unknown] ? Rest : never
 ): Promise<FrameworkMount> {
   const active: EcosystemId[] = [];
-  const installs: Install[] = [];
+  const setup: MountSetup = { installs: [], suspense: false };
   for (;;) {
     try {
-      const session = await mountWith(...args, installs);
-      return active.length ? { ...session, environment: ecosystemLabels(active) } : session;
+      const session = await mountWith(...args, setup);
+      const environment = [
+        ...ecosystemLabels(active),
+        ...(setup.suspense ? ["<Suspense> for async setup"] : []),
+      ];
+      return environment.length ? { ...session, environment } : session;
     } catch (error) {
+      if (error instanceof NeedsSuspense && !setup.suspense) {
+        setup.suspense = true;
+        continue;
+      }
       const missing = missingEcosystem(error, "vue", active);
       if (!missing) throw error;
       active.push(missing);
-      installs.push(await ecosystemInstall(missing));
+      setup.installs.push(await ecosystemInstall(missing));
     }
   }
 }
+
+type MountSetup = { installs: Install[]; suspense: boolean };
+
+/** An async setup() renders nothing outside <Suspense>; the mount is retried inside one. */
+class NeedsSuspense extends Error {}
+const ASYNC_SETUP_WARNING = /setup function returned a promise, but no <Suspense> boundary/;
+/** How long an async setup may take before the preview is judged without it. */
+const SUSPENSE_TIMEOUT = 5000;
 
 /** Unresolved router components only warn; they are failures when a router is available. */
 function isEcosystemWarning(message: string): boolean {
@@ -96,8 +112,11 @@ async function mountWith(
   adapter: PreviewAdapter,
   emit: (event: string, value: unknown) => void,
   override: Component | undefined,
-  environment: Install[],
+  { installs: environment, suspense }: MountSetup,
 ): Promise<FrameworkMount> {
+  let asyncSetup = false;
+  let resolveSuspense: () => void = () => {};
+  const suspended = new Promise<void>((resolve) => (resolveSuspense = resolve));
   const values = shallowRef(initialValues);
   let failure: Error | undefined;
   let mounting = true;
@@ -144,14 +163,18 @@ async function mountWith(
     if (typeof type === "string") return h(type, props, node.children?.map(render));
     return h(type, props, slots);
   }
+  function content(): any {
+    if (isPreviewDefinition(override)) {
+      const node = h(override.component, values.value);
+      return override.decorate ? h(override.decorate, { node }) : node;
+    }
+    return override ? h(override, values.value) : render(tree);
+  }
   const app = createApp({
-    render: () => {
-      if (isPreviewDefinition(override)) {
-        const node = h(override.component, values.value);
-        return override.decorate ? h(override.decorate, { node }) : node;
-      }
-      return override ? h(override, values.value) : render(tree);
-    },
+    render: () =>
+      suspense
+        ? h(Suspense, { onResolve: () => resolveSuspense() }, { default: content })
+        : content(),
   });
   function capture(error: unknown): void {
     if (!failure || contextRequirement(error))
@@ -173,7 +196,8 @@ async function mountWith(
       previousError?.(error, instance, info);
     };
     app.config.warnHandler = (message, instance, trace) => {
-      if (EXPLAINING_WARNING.test(message))
+      if (!suspense && ASYNC_SETUP_WARNING.test(message)) asyncSetup = true;
+      if (EXPLAINING_WARNING.test(message) && !ASYNC_SETUP_WARNING.test(message))
         (globalThis as { __dslinterWarnings?: string[] }).__dslinterWarnings?.push(message);
       if (
         isMissingInjectionWarning(message) ||
@@ -185,6 +209,12 @@ async function mountWith(
     };
     app.mount(container);
     await nextTick();
+    if (asyncSetup) throw new NeedsSuspense("The component has an async setup()");
+    if (suspense)
+      await Promise.race([
+        suspended,
+        new Promise<void>((resolve) => setTimeout(resolve, SUSPENSE_TIMEOUT)),
+      ]);
     if (failure) throw failure;
     mounting = false;
     return {

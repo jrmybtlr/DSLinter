@@ -378,6 +378,60 @@ function createVueProgram(paths, projectRoot, root) {
   return { program, checker: program.getTypeChecker() };
 }
 
+/**
+ * A string prop used as a key into a constant map (`ICONS[props.id]`, `{{ LABELS[status] }}`)
+ * renders nothing for an invented value. Use the map's first key instead.
+ */
+function applyMapKeys(spec, checker, sf, template = "") {
+  const strings = new Set(
+    Object.entries(spec.declared_prop_kinds || {})
+      .filter(([, kind]) => kind === "string")
+      .map(([name]) => name),
+  );
+  if (!strings.size) return;
+  const lookups = [];
+  (function visit(node) {
+    if (ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression)) {
+      let key = node.argumentExpression;
+      while (
+        ts.isAsExpression(key) ||
+        ts.isParenthesizedExpression(key) ||
+        ts.isNonNullExpression(key) ||
+        ts.isSatisfiesExpression(key)
+      )
+        key = key.expression;
+      const name = ts.isIdentifier(key)
+        ? key.text
+        : ts.isPropertyAccessExpression(key) && ts.isIdentifier(key.name)
+          ? key.name.text
+          : undefined;
+      if (name) lookups.push([node.expression.text, name]);
+    }
+    ts.forEachChild(node, visit);
+  })(sf);
+  for (const match of template.matchAll(
+    /(?<![\w$.])([A-Za-z_$][\w$]*)\[\s*(?:props\.)?([A-Za-z_$][\w$]*)\s*\]/g,
+  ))
+    lookups.push([match[1], match[2]]);
+  const scope = new Map(
+    checker.getSymbolsInScope(sf, ts.SymbolFlags.Value).map((symbol) => [symbol.name, symbol]),
+  );
+  for (const [map, prop] of lookups) {
+    if (!strings.has(prop) || spec.declared_prop_options?.[prop]) continue;
+    const symbol = scope.get(map);
+    if (!symbol) continue;
+    const type = checker.getTypeOfSymbolAtLocation(symbol, sf);
+    // Only maps with written-out keys: an index signature (`Record<string, T>`) names none.
+    const keys = type
+      .getProperties()
+      .map((property) => property.name)
+      .filter((key) => !key.startsWith("__"));
+    if (!keys.length || keys.includes(spec.sample_props?.[prop])) continue;
+    spec.sample_props ||= {};
+    spec.sample_props[prop] = keys[0];
+  }
+}
+
 function vueMetadata(spec, path, compiler, bundle) {
   const source = readFileSync(path, "utf8");
   const { descriptor, errors } = compiler.parse(source, { filename: path });
@@ -478,6 +532,7 @@ function vueMetadata(spec, path, compiler, bundle) {
         : undefined;
     if (sample !== undefined) spec.sample_props[key] = sample;
   }
+  applyMapKeys(spec, checker, sf, descriptor.template?.content);
   if (descriptor.template) {
     const template = compiler.compileTemplate({
       source: descriptor.template.content,
@@ -868,6 +923,7 @@ export function enrichCatalog(report, scanRoot) {
             );
           }
           applyType(spec, checker, propType, sf);
+          applyMapKeys(spec, checker, sf);
           for (const model of spec.models || []) {
             if (
               spec.declared_prop_kinds?.[model] === "unknown" ||

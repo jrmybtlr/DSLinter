@@ -136,6 +136,30 @@ describe("catalog metadata", () => {
     expect(component.preview.render_gates).toEqual(["swarm && ready"]);
   });
 
+  it("samples a key of the constant map that a string prop indexes", () => {
+    const vue = project(
+      `<script setup lang="ts">
+      const ICONS = { sunny: [".#."], rain: ["#.#"] } as const;
+      const props = defineProps<{ id: string; label: string }>();
+      const rows = computed(() => ICONS[props.id as keyof typeof ICONS] ?? []);
+      </script><template><svg v-if="rows.length">{{ LABELS[label] }}</svg></template>`,
+      "vue",
+    );
+    enrichCatalog(vue.report, vue.root);
+    expect(vue.component.metadata_error).toBeUndefined();
+    expect(vue.component.preview.sample_props.id).toBe("sunny");
+    // An unknown map (not in scope) leaves the generated value alone.
+    expect(vue.component.preview.sample_props.label).not.toBe("sunny");
+    const react = project(
+      "const NAMES: Record<string, string> = {}; const COLORS = { red: '#f00', blue: '#00f' };\n" +
+        "export default function Example({ tone, name }: { tone: string; name: string }) { return <i style={{ color: COLORS[tone as 'red'] }}>{NAMES[name]}</i> }",
+    );
+    enrichCatalog(react.report, react.root);
+    expect(react.component.preview.sample_props.tone).toBe("red");
+    // A Record<string, …> has no written-out keys to choose from.
+    expect(react.component.preview.sample_props.name).toEqual(expect.any(String));
+  });
+
   it("infers props when the root tsconfig only references app projects", () => {
     const { root, report, component } = project(
       "export default function Example({label}: {label: string}) { return <button>{label}</button> }",
