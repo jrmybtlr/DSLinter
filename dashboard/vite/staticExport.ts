@@ -2,7 +2,7 @@
  * Build a static, server-free copy of the explorer: the dashboard shell, the scan report, and
  * one prebuilt preview frame per app with every previewable module bundled ahead of time.
  *
- *   node --import tsx vite/staticExport.ts <report.json> <outDir> [appId ...]
+ *   node --import tsx/esm vite/staticExport.ts <report.json> <outDir> [appId ...]
  *
  * The output is plain files (deployable to any static host). Live rescans, "open in editor" and
  * "Add preview setup" need the dev server and are not available in an export.

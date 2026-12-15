@@ -91,8 +91,6 @@ jobs:
 
       # Renders every preview headlessly; fails when one errors, renders nothing or hangs.
       # `check .` scopes each run to its app so the two runs don't share one workspace report.
-      # These run before "Build demo": `dslinter --build` scaffolds a .dslinter.json at the
-      # workspace root in CI, which then hides examples/ from the react-shadcn scan.
       - name: Check previews (demo/react)
         working-directory: demo/react
         run: node ../../dashboard/bin/dslinter.mjs check .
@@ -100,6 +98,32 @@ jobs:
       - name: Check previews (examples/react-shadcn)
         working-directory: examples/react-shadcn
         run: node ../../dashboard/bin/dslinter.mjs check .
+
+      # Inertia pages import Wayfinder routes, which Laravel generates (they are gitignored).
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+
+      - name: Generate Laravel routes for demo/inertia
+        working-directory: demo/inertia
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          php artisan wayfinder:generate --with-form
+
+      - name: Check previews (demo/inertia)
+        working-directory: demo/inertia
+        run: node ../../dashboard/bin/dslinter.mjs check .
+
+      # Builds a preview frame for every example app, as the hosted demo does.
+      - name: Static export (examples)
+        run: |
+          node dashboard/bin/dslinter.mjs examples --report --output "$RUNNER_TEMP/examples-report.json"
+          pnpm --filter dslinter export:static "$RUNNER_TEMP/examples-report.json" "$RUNNER_TEMP/static-export"
+          test -f "$RUNNER_TEMP/static-export/index.html"
 
       - name: Build demo
         run: pnpm --filter dslinter-demo run build
