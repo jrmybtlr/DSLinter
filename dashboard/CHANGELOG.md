@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.10.0
+
+[compare changes](https://github.com/jrmybtlr/DSLinter/compare/v0.9.3...v0.10.0)
+
+### 🚀 Enhancements
+
+- Bare `dslinter` / `npx dslinter` scans the current folder ([#133](https://github.com/jrmybtlr/DSLinter/pull/133))
+- `dslinter check` renders every preview headlessly, for CI ([#126](https://github.com/jrmybtlr/DSLinter/pull/126))
+- `dslinter report <path>` opens the explorer for a saved report ([#135](https://github.com/jrmybtlr/DSLinter/pull/135))
+- MCP preview tools and an MCP how-to page in the dashboard ([#122](https://github.com/jrmybtlr/DSLinter/pull/122))
+- **preview:** Zero-config previews for router/store apps and realistic sample data ([#112](https://github.com/jrmybtlr/DSLinter/pull/112), [#113](https://github.com/jrmybtlr/DSLinter/pull/113))
+- **tokens:** Rank hardcoded colors, arbitrary classes, and inline styles as token candidates ([#111](https://github.com/jrmybtlr/DSLinter/pull/111))
+
+### 🩹 Fixes
+
+- `dslinter mcp` starts reliably and exits when the client disconnects ([#122](https://github.com/jrmybtlr/DSLinter/pull/122), [#135](https://github.com/jrmybtlr/DSLinter/pull/135))
+- Inertia previews and static export no longer break on the React Compiler preset ([#134](https://github.com/jrmybtlr/DSLinter/pull/134))
+- react-shadcn preview failures ([#129](https://github.com/jrmybtlr/DSLinter/pull/129))
+- `dslinter --build` scaffolds `.dslinter.json` in the app, not the repo root ([#131](https://github.com/jrmybtlr/DSLinter/pull/131))
+
+### 📦 Dependencies
+
+- oxc parser 0.163, Vite 8, plugin-react 6, TypeScript 7 ([#127](https://github.com/jrmybtlr/DSLinter/pull/127))
+- lucide-react 1.x, vite-plugin-useclassy 4, plus Dependabot security bumps ([#130](https://github.com/jrmybtlr/DSLinter/pull/130), [#132](https://github.com/jrmybtlr/DSLinter/pull/132), [#123](https://github.com/jrmybtlr/DSLinter/pull/123), [#110](https://github.com/jrmybtlr/DSLinter/pull/110))
+
+### ❤️ Contributors
+
+- Jeremy Butler
+- Claude <noreply@anthropic.com>
+
 ## v0.9.3
 
 [compare changes](https://github.com/jrmybtlr/DSLinter/compare/v0.9.2...v0.9.3)
