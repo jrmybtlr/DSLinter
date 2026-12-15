@@ -558,7 +558,7 @@ export function ComponentPlaygroundPane({
         <section
           id="examples"
           data-preview-theme={sectionTheme}
-          className="ds-playground-dot-surface relative border-b bg-background px-16 py-24"
+          className="ds-playground-dot-surface relative border-b bg-background px-[clamp(16px,4%,40px)] py-10"
         >
           <PreviewSectionThemeContext.Provider value={sectionTheme}>
             <div ref={previewMeasureRef}>

@@ -163,6 +163,7 @@ export interface PlaygroundSpec {
   /** Vue `v-if`/`v-show` conditions near the template root that read no prop (internal state). */
   render_gates?: string[];
   visibility_values?: Record<string, string | number | boolean | string[] | number[]>;
+  sample_min_rows?: Record<string, number>;
   sample_props?: Record<string, unknown>;
   slots?: string[];
   models?: string[];

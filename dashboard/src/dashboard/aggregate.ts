@@ -1,3 +1,4 @@
+import { recommendedCandidates } from "../report/tokenCandidates";
 import { pillarForRule } from "../mcp/rule-catalog";
 import type {
   ComponentDefinition,
@@ -174,14 +175,6 @@ export function unusedComponentsFromReport(
 
 export type GovernanceInventoryTab = "all" | "a11y" | "code" | "token" | "candidates" | "unused";
 
-/** Recommended (2+ uses) hardcoded values across colors, arbitrary classes, and inline styles. */
-function recommendedTokenCandidateCount(report: WorkspaceReport | null | undefined): number {
-  const c = report?.token_candidates;
-  if (!c) return 0;
-  return [...c.colors, ...c.arbitrary_classes, ...c.inline_styles].filter((t) => t.recommended)
-    .length;
-}
-
 export function governanceTabCounts(
   report: WorkspaceReport | null | undefined,
 ): Record<GovernanceInventoryTab, number> {
@@ -203,7 +196,7 @@ export function governanceTabCounts(
     else if (pillar === "token") counts.token += 1;
   }
 
-  counts.candidates = recommendedTokenCandidateCount(report);
+  counts.candidates = recommendedCandidates(report.token_candidates).length;
   counts.unused = unusedComponentsFromReport(report).length;
   return counts;
 }

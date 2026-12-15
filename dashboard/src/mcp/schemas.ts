@@ -27,6 +27,7 @@ export const usageExamplesInput = z.object({
 });
 
 export const tokensInput = z.object({
+  candidate_limit: z.number().int().positive().max(100).optional(),
   category: z.enum(["color", "spacing", "radius", "typography", "other"]).optional(),
 });
 

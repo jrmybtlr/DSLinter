@@ -1,6 +1,7 @@
 import type { CatalogComponent, LintFinding } from "../types/report";
 
 export const PREVIEW_PROTOCOL = "dslinter-preview-v1";
+export const MAX_PREVIEW_MESSAGE = 2000;
 export type PreviewProvenance = "override" | "usage" | "recipe" | "generated";
 export type PreviewCommand = {
   protocol: typeof PREVIEW_PROTOCOL;
@@ -15,7 +16,8 @@ export type PreviewCommand = {
 };
 export type PreviewResponse = {
   protocol: typeof PREVIEW_PROTOCOL;
-  type: "ready" | "rendered" | "error" | "event" | "resize" | "a11y";
+  type: "ready" | "rendered" | "error" | "event" | "resize" | "a11y" | "quality";
+  warnings?: string[];
   provenance?: PreviewProvenance;
   message?: string;
   failurePhase?: "connect" | "render" | "update";

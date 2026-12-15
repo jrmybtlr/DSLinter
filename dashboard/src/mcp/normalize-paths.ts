@@ -1,6 +1,6 @@
 import type { LintFinding, WorkspaceReport } from "../types/report";
 
-function normalizeOnePath(path: string, root: string): string {
+export function normalizeOnePath(path: string, root: string): string {
   if (!path) return path;
   const normRoot = root.replace(/\\/g, "/").replace(/\/$/, "");
   const normPath = path.replace(/\\/g, "/");
@@ -58,8 +58,17 @@ export function normalizeReportPaths(report: WorkspaceReport): WorkspaceReport {
   };
 }
 
-export function findingMatchesPath(finding: LintFinding, pathFilter: string): boolean {
-  const norm = pathFilter.replace(/\\/g, "/");
-  const fp = finding.path.replace(/\\/g, "/");
-  return fp === norm || fp.endsWith("/" + norm) || fp.endsWith(norm);
+/** Explicit paths are rooted in the workspace. Bare filenames match any directory. */
+export function matchingPaths(paths: string[], root: string) {
+  const exact = new Set<string>();
+  const names = new Set<string>();
+  for (const path of paths) {
+    const normalized = normalizeOnePath(path, root).replace(/^\.\//, "");
+    if (/[\\/]/.test(path)) exact.add(normalized);
+    else names.add(normalized);
+  }
+  return (finding: LintFinding) => {
+    const path = normalizeOnePath(finding.path, root);
+    return exact.has(path) || names.has(path.slice(path.lastIndexOf("/") + 1));
+  };
 }

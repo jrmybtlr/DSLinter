@@ -136,7 +136,7 @@ export function createDslinterMcpServer(config: McpConfig, cache: ReportCache): 
     },
     async (args) => {
       const report = await cache.getReport();
-      return jsonResult(tokenSummary(report, args.category));
+      return jsonResult(tokenSummary(report, args.category, args.candidate_limit));
     },
   );
 

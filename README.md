@@ -34,6 +34,12 @@ DSLinter tries, in order:
 
 Generated data, automatically revealed content, and substituted Inertia context are labelled. Object-array samples retain their structure, and untouched optional controls leave component defaults intact. Family recipes include the selected export and its required ancestors; content previews open their owner when needed. Component and provider imports use Vite-managed module entries to share context across hot updates. If all strategies fail, the explorer shows the attempts and error alongside the API and source usage. It never removes a component merely because its preview failed.
 
+For typed dashboard data, DSLinter uses component names, prop names and record fields to recognize invoices, traffic analytics and team directories. Generated rows use repeatable sample values. Invoice totals include tax, traffic conversion rates are fractions of visitor counts, and team members have roles that match their departments. Declared literal choices take precedence over these suggestions.
+
+For other typed components, generated samples also match selected IDs to a single list of records, link nullable parent IDs to a root, order date ranges and calculate totals from unit prices and quantities. DSLinter reads common React and Vue expressions such as `items.length > 5`, `rows[4]` and `status === "published"` without executing them. Collections default to three rows and are capped at twelve. Optional scalar controls retain their defaults.
+
+Open **Preview checks** below the main example when warnings appear. These checks flag possible issues such as insufficient rows, invalid text, repeated placeholders, failed images and horizontal overflow. The preview stays interactive and the checks run again after changes. Intentional overflow and example text can also trigger warnings.
+
 The initial recipe set covers Button, Input, Checkbox, Switch, Card, Dialog, Select, Tabs, Popover, and Tooltip. React shadcn compositions and Vue/Reka compositions use their actual exports. Customized or incomplete contracts fall back to source examples and generated demos. React and Vue previews can recover from missing-provider errors when exactly one matching export is verified in the component's local source dependencies. DSLinter mounts that real provider, labels the supplied context, and includes it in copied snippets. Canonical-id adapter fixtures can supply provider props. Recovery stops at four added providers; ambiguous requirements and bare Vue injection warnings show configuration guidance. Explicit previews and configured wrappers remain authoritative. Providers requiring application services or backend data may still need an adapter.
 
 Supported preview hosts are React and Vue 3 applications using Vite, including Laravel/Inertia. Next.js and Nuxt runtime integration are outside this release. The dashboard retains token and governance views, CI reporting, baseline drift, and MCP access.
@@ -131,6 +137,8 @@ Legacy `files`, `playgrounds`, and name-based `usage_by_component` fields remain
   }
 }
 ```
+
+To find repeated hardcoded values, call `dslinter_get_tokens` with `{"candidate_limit": 10}`. The response includes the total number of recommendations and the ten most frequent candidates, with source locations and suggested replacements where available. Add `"category": "color"` to narrow both definitions and recommendations. Omit `candidate_limit` for definitions and usage alone.
 
 Tools expose scans, catalog entries, component APIs, usage examples, findings, tokens, policy, agent context, and baseline drift. Three tools close the loop on previews: `dslinter_check_previews` renders every component's default preview in a headless browser, `dslinter_failing_previews` lists the ones that failed (results are recorded by that check and as you browse `npx dslinter`, in the tool cache), and `dslinter_write_preview_fixture` writes a sample-data fixture for one of them into its app's `dslinter.preview.tsx`. `DSLINTER_SCAN_ROOT`, `DSLINTER_REPORT_PATH`, and `DSLINTER_MCP_DEV_URL` override their defaults.
 

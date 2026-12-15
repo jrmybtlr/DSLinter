@@ -21,6 +21,8 @@ describe("previewBleeds", () => {
   });
 
   it("bleeds navigation, header, footer, and aside landmarks", () => {
+    expect(previewBleeds(node("MAIN"))).toBe(true);
+    expect(previewBleeds(node("DIV", { role: "main" }))).toBe(true);
     expect(previewBleeds(node("NAV"))).toBe(true);
     expect(previewBleeds(node("HEADER"))).toBe(true);
     expect(previewBleeds(node("FOOTER"))).toBe(true);
@@ -63,8 +65,8 @@ describe("previewBleeds", () => {
 
 describe("previewPadding", () => {
   it("returns stage padding when the preview does not bleed", () => {
-    expect(previewPadding(false, false)).toBe("64px");
-    expect(previewPadding(true, false)).toBe("32px");
+    expect(previewPadding(false, false)).toBe("40px min(5vw, 48px)");
+    expect(previewPadding(true, false)).toBe("24px min(4vw, 24px)");
   });
 
   it("returns zero when the preview bleeds", () => {

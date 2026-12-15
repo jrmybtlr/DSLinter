@@ -34,3 +34,30 @@ describe("sample values", () => {
     expect(image).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
   });
 });
+
+describe("dashboard samples", () => {
+  it("keeps identity fields consistent across naming conventions and call order", () => {
+    for (const row of [0, 1, 2]) {
+      const email = sampleString("email", row);
+      const first = sampleString("firstName", row);
+      const last = sampleString("last_name", row);
+      expect(sampleString("name", row)).toBe(`${first} ${last}`);
+      expect(sampleString("initials", row)).toBe(first[0] + last[0]);
+      expect(email).toBe(`${sampleString("username", row)}@example.test`);
+    }
+  });
+
+  it("steps dates separately from timestamps and ignores unrelated suffixes", () => {
+    expect(sampleString("start_date", 1)).toBe("2025-06-03");
+    expect(sampleString("updatedAt", 1)).toBe("2025-06-02T10:00:00");
+    expect(sampleString("format")).toBe("Example format");
+    expect(sampleString("candidate")).toBe("Example candidate");
+  });
+
+  it("keeps progress and probabilities within their scales", () => {
+    expect(sampleNumber("min")).toBeLessThan(sampleNumber("value"));
+    expect(sampleNumber("max")).toBeGreaterThan(sampleNumber("value"));
+    expect(sampleNumber("conversionRatio")).toBeLessThan(1);
+    expect(sampleNumber("duration")).toBe(1);
+  });
+});

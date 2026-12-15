@@ -1,3 +1,4 @@
+import { inferSampleHints, relateSamples } from "./sample-inference.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve, relative, basename, isAbsolute } from "node:path";
 import { createRequire } from "node:module";
@@ -8,7 +9,13 @@ import {
   extractFiniteStringUnion,
 } from "./infer-prop-types-from-ts.mjs";
 import { discoverApps } from "./workspace.mjs";
-import { sampleDate, sampleNumber, sampleString } from "./sample-values.mjs";
+import {
+  sampleDate,
+  sampleElementKey,
+  sampleNumber,
+  sampleRecord,
+  sampleString,
+} from "./sample-values.mjs";
 
 function compilerFor(path, root) {
   try {
@@ -26,7 +33,17 @@ function compilerFor(path, root) {
 /** Arrays get a few rows so lists, separators and "first item" logic all have something to show. */
 const SAMPLE_ROWS = 3;
 
-function sampleForType(checker, type, key = "value", depth = 0, seen = new Set(), index = 0) {
+function sampleProp(checker, type, key, componentName, hints, spec) {
+  const minimum = hints.get(key)?.minimum;
+  if (minimum && checker.getElementTypeOfArrayType(checker.getNonNullableType(type)))
+    (spec.sample_min_rows ||= {})[key] = minimum;
+  const hint = /^(items|rows|data|records|series|points|results)$/i.test(key)
+    ? `${componentName} ${key}`
+    : key;
+  return sampleForType(checker, type, key, 0, new Set(), 0, hint, hints.get(key));
+}
+
+function sampleForType(checker, type, key, depth, seen, index, hint = key, behavior) {
   type = checker.getNonNullableType(type);
   // Generic components (`<script setup generic="T extends Row">`, `List<T extends Row>`).
   if (type.flags & ts.TypeFlags.TypeParameter) {
@@ -43,6 +60,15 @@ function sampleForType(checker, type, key = "value", depth = 0, seen = new Set()
     const members = type.types.filter(
       (member) => !(member.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)),
     );
+    if (behavior?.choice && members.some((m) => m.isStringLiteral() && m.value === behavior.choice))
+      return behavior.choice;
+    // Vary status badges across rows without inventing values outside the declared union.
+    if (
+      /(status|priority)$/i.test(key) &&
+      members.length &&
+      members.every((m) => m.isStringLiteral())
+    )
+      return members[index % members.length].value;
     // `number | string` usually means "a number, possibly preformatted"; a number works for both.
     const plain = (flag) => members.find((member) => member.flags === flag);
     const preferred =
@@ -56,6 +82,8 @@ function sampleForType(checker, type, key = "value", depth = 0, seen = new Set()
       depth,
       seen,
       index,
+      hint,
+      behavior,
     );
   }
   if (type.isStringLiteral() || type.isNumberLiteral()) return type.value;
@@ -69,31 +97,67 @@ function sampleForType(checker, type, key = "value", depth = 0, seen = new Set()
   if (type.getSymbol()?.getName() === "Date") return sampleDate(index);
   if (["Map", "Set", "Promise", "RegExp"].includes(type.getSymbol()?.getName())) return undefined;
   const element = checker.getElementTypeOfArrayType(type);
-  if (element)
-    return Array.from({ length: SAMPLE_ROWS }, (_, row) =>
-      sampleForType(checker, element, "item", depth + 1, next, row),
+  if (element) {
+    const rows = Array.from({ length: behavior?.rows ?? SAMPLE_ROWS }, (_, row) =>
+      sampleForType(checker, element, sampleElementKey(key), depth + 1, next, row, hint),
     ).filter((value) => value !== undefined);
+    // Nullable parent links allow a real root. Never create a self-referencing tree.
+    const parent = element.getProperty("parentId");
+    if (parent && rows.length && rows.every((row) => row && Object.hasOwn(row, "parentId"))) {
+      const link = checker.getTypeOfSymbol(parent);
+      const kind = checker.getNonNullableType(link).flags;
+      const nullable = link.isUnion() && link.types.some((t) => t.flags & ts.TypeFlags.Null);
+      const id = rows[0].id;
+      if (
+        nullable &&
+        rows.slice(1).every((row) => row.id !== id) &&
+        ((kind === ts.TypeFlags.String && typeof id === "string") ||
+          (kind === ts.TypeFlags.Number && typeof id === "number"))
+      ) {
+        rows[0].parentId = null;
+        for (const row of rows.slice(1)) row.parentId = id;
+      }
+    }
+    return rows;
+  }
   const properties = type.getProperties();
   if (!properties.length || properties.length > 40) return undefined;
-  const sampled = Object.fromEntries(
+  const typeName = type.aliasSymbol?.name || type.getSymbol()?.getName() || "";
+  const record = sampleRecord(
+    `${hint} ${typeName}`,
+    properties.map((property) => property.name),
+    index,
+  );
+  const types = {};
+  const samples = Object.fromEntries(
     properties
       .slice(0, 20)
-      .map((property) => [
-        property.name,
-        sampleForType(
-          checker,
-          checker.getTypeOfSymbol(property),
-          property.name,
-          depth + 1,
-          next,
-          index,
-        ),
-      ])
+      .map((property) => {
+        const name = property.name;
+        const field = checker.getNonNullableType(checker.getTypeOfSymbol(property));
+        if (field.flags === ts.TypeFlags.Number) types[name] = "number";
+        if (field.flags === ts.TypeFlags.String) types[name] = "string";
+        const value = record[name.replace(/_/g, "").toLowerCase()];
+        if (
+          field.getSymbol()?.getName() === "Date" &&
+          typeof value === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(value)
+        )
+          return [name, { $dslinter: "date", value: `${value}T09:00:00.000Z` }];
+        // Literal unions, branded types and nested objects keep their own sampling rules.
+        if (
+          (field.flags === ts.TypeFlags.String && typeof value === "string") ||
+          (field.flags === ts.TypeFlags.Number && typeof value === "number") ||
+          (field.flags & ts.TypeFlags.Boolean && typeof value === "boolean")
+        )
+          return [name, value];
+        return [name, sampleForType(checker, field, name, depth + 1, next, index)];
+      })
       .filter(([, value]) => value !== undefined),
   );
   // `{}` for a type with members (say one whose member types did not resolve) is worse than no
   // value: an optional `routes?: { submit: UrlMethodPair }` then crashes on `routes.submit.url`.
-  return Object.keys(sampled).length ? sampled : undefined;
+  return Object.keys(samples).length ? relateSamples(samples, types) : undefined;
 }
 
 /**
@@ -130,7 +194,7 @@ function propsVariant(checker, type) {
   );
 }
 
-function applyType(spec, checker, type, location) {
+function applyType(spec, checker, type, location, componentName, hints) {
   type = propsVariant(checker, type);
   const props = type
     .getProperties()
@@ -165,10 +229,11 @@ function applyType(spec, checker, type, location) {
       !/^on[A-Z]/.test(property.name) &&
       !["children", "className", "style", "class", "as", "asChild"].includes(property.name)
     ) {
-      const sample = sampleForType(checker, type, property.name);
+      const sample = sampleProp(checker, type, property.name, componentName, hints, spec);
       if (sample !== undefined) spec.sample_props[property.name] = sample;
     }
   }
+  relateSamples(spec.sample_props, spec.declared_prop_type_labels, hints);
 }
 
 const RUNTIME_PROP_TYPES = {
@@ -182,7 +247,7 @@ const RUNTIME_PROP_TYPES = {
 };
 
 /** Options API style: `defineProps({ items: { type: Array as PropType<Item[]>, required: true } })`. */
-function applyRuntimeProps(spec, checker, argument, sf) {
+function applyRuntimeProps(spec, checker, argument, sf, componentName, hints) {
   spec.sample_props ||= {};
   spec.declared_prop_kinds ||= {};
   spec.declared_prop_optional ||= {};
@@ -239,7 +304,7 @@ function applyRuntimeProps(spec, checker, argument, sf) {
         spec.declared_prop_kinds[name],
       );
       if ((required || (data && !defaulted)) && !/^on[A-Z]/.test(name)) {
-        const sample = sampleForType(checker, type, name);
+        const sample = sampleProp(checker, type, name, componentName, hints, spec);
         if (sample !== undefined) spec.sample_props[name] = sample;
       }
     } else if (constructor) {
@@ -249,6 +314,7 @@ function applyRuntimeProps(spec, checker, argument, sf) {
       if (sample !== undefined) spec.sample_props[name] = sample;
     }
   }
+  relateSamples(spec.sample_props, spec.declared_prop_type_labels, hints);
 }
 
 function nearestTsconfig(path, root) {
@@ -432,7 +498,7 @@ function applyMapKeys(spec, checker, sf, template = "") {
   }
 }
 
-function vueMetadata(spec, path, compiler, bundle) {
+function vueMetadata(spec, path, compiler, bundle, componentName) {
   const source = readFileSync(path, "utf8");
   const { descriptor, errors } = compiler.parse(source, { filename: path });
   if (errors.length) throw new Error(String(errors[0]));
@@ -440,6 +506,7 @@ function vueMetadata(spec, path, compiler, bundle) {
   const virtualPath = path + ".ts";
   const { program, checker } = bundle;
   const sf = program.getSourceFile(virtualPath);
+  const hints = inferSampleHints(sf, descriptor.template?.content);
   spec.slots = [];
   spec.models = [];
   spec.emits = [];
@@ -448,16 +515,23 @@ function vueMetadata(spec, path, compiler, bundle) {
     if (!ts.isObjectLiteralExpression(options)) return;
     for (const property of options.properties)
       if (ts.isPropertyAssignment(property) && property.name.getText(sf) === "props")
-        applyRuntimeProps(spec, checker, property.initializer, sf);
+        applyRuntimeProps(spec, checker, property.initializer, sf, componentName, hints);
   }
   function visit(node) {
     if (ts.isExportAssignment(node) && !node.isExportEquals) optionsApiProps(node.expression);
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
       const name = node.expression.text;
       if (name === "defineProps" && node.typeArguments?.[0])
-        applyType(spec, checker, checker.getTypeFromTypeNode(node.typeArguments[0]), sf);
+        applyType(
+          spec,
+          checker,
+          checker.getTypeFromTypeNode(node.typeArguments[0]),
+          sf,
+          componentName,
+          hints,
+        );
       else if (name === "defineProps" && node.arguments[0])
-        applyRuntimeProps(spec, checker, node.arguments[0], sf);
+        applyRuntimeProps(spec, checker, node.arguments[0], sf, componentName, hints);
       // Options API: `defineComponent({ props: {...} })`.
       if (name === "defineComponent" && node.arguments[0]) optionsApiProps(node.arguments[0]);
       if (name === "defineModel") {
@@ -526,7 +600,7 @@ function vueMetadata(spec, path, compiler, bundle) {
   for (const { key, type, constructor } of models) {
     if (spec.sample_props[key] !== undefined) continue;
     const sample = type
-      ? sampleForType(checker, type, key)
+      ? sampleProp(checker, type, key, componentName, hints, spec)
       : constructor
         ? constructor[1](key)
         : undefined;
@@ -790,8 +864,10 @@ function visibilityValue(spec, key) {
   const kind = spec.declared_prop_kinds?.[key];
   if (kind === "boolean") return true;
   if (kind === "number") return sampleNumber(key, 0);
-  if (kind === "stringArray") return [0, 1, 2].map((index) => sampleString("item", index));
-  if (kind === "numberArray") return [1, 2, 3];
+  if (kind === "stringArray" || kind === "numberArray") {
+    const generate = kind === "stringArray" ? sampleString : sampleNumber;
+    return Array.from({ length: SAMPLE_ROWS }, (_, row) => generate(sampleElementKey(key), row));
+  }
   if (kind === "object") return undefined;
   return `Example ${key}`;
 }
@@ -813,6 +889,7 @@ export function enrichCatalog(report, scanRoot) {
   const vuePrograms = new Map();
   for (const component of report.components) {
     const spec = component.preview;
+    delete spec.sample_min_rows;
     spec.declared_props ||= [];
     const path = resolve(root, spec.rel_path);
     try {
@@ -868,7 +945,13 @@ export function enrichCatalog(report, scanRoot) {
             .filter((path) => nearestTsconfig(path, root) === projectRoot);
           vuePrograms.set(projectRoot, createVueProgram(paths, projectRoot, root));
         }
-        vueMetadata(spec, path, compilerFor(path, root), vuePrograms.get(projectRoot));
+        vueMetadata(
+          spec,
+          path,
+          compilerFor(path, root),
+          vuePrograms.get(projectRoot),
+          component.name,
+        );
       } else {
         const projectRoot = nearestTsconfig(path, root);
         if (!programs.has(projectRoot)) {
@@ -922,7 +1005,8 @@ export function enrichCatalog(report, scanRoot) {
               spec.declared_props.includes(name),
             );
           }
-          applyType(spec, checker, propType, sf);
+          const hints = inferSampleHints(signature?.declaration);
+          applyType(spec, checker, propType, sf, component.name, hints);
           applyMapKeys(spec, checker, sf);
           for (const model of spec.models || []) {
             if (
