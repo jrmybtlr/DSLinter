@@ -30,6 +30,12 @@ function parseServePort(raw) {
  */
 export function parseDslinterArgs(argv) {
   const modes = [];
+  // `dslinter report [PATH]` is the subcommand spelling of `--report`, like `check`, `mcp` and
+  // `init`; without this, "report" became the scan path and the explorer started instead.
+  if (argv[0] === "report") {
+    modes.push("report");
+    argv = argv.slice(1);
+  }
   const scannerArgs = [];
   let yes = false;
   let app = null;

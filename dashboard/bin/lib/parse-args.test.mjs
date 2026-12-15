@@ -20,6 +20,27 @@ describe("parseDslinterArgs", () => {
     expect(() => parseDslinterArgs(["--report", "--watch"])).toThrow(/mutually exclusive/);
   });
 
+  it("treats a leading report subcommand as --report", () => {
+    const prev = process.env.CI;
+    delete process.env.CI;
+    const p = parseDslinterArgs(["report", "demo", "--json"]);
+    expect(p.mode).toBe("report");
+    expect(p.explicitScanPath).toBe("demo");
+    expect(p.scannerArgs).toEqual(["demo", "--json"]);
+    expect(parseDslinterArgs(["report"]).explicitScanPath).toBeNull();
+    expect(() => parseDslinterArgs(["report", "--watch"])).toThrow(/mutually exclusive/);
+    process.env.CI = prev;
+  });
+
+  it("only treats report as a subcommand in first position", () => {
+    const prev = process.env.CI;
+    delete process.env.CI;
+    const p = parseDslinterArgs(["--app", "web", "report"]);
+    expect(p.mode).toBe("dev");
+    expect(p.explicitScanPath).toBe("report");
+    process.env.CI = prev;
+  });
+
   it("passes through scanner flags", () => {
     const p = parseDslinterArgs(["--report", "demo", "-p", "--json"]);
     expect(p.mode).toBe("report");

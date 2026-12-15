@@ -29,7 +29,12 @@ import {
   usageExamplesInput,
   writePreviewFixtureInput,
 } from "./schemas";
-import { checkPreviews, listFailingPreviews, writePreviewFixture } from "./previews";
+import {
+  checkPreviews,
+  listFailingPreviews,
+  stopPreviewChecks,
+  writePreviewFixture,
+} from "./previews";
 import { mcpToolDescription } from "./toolCatalog";
 import { computeDrift, findingsForPaths, suggestFix } from "./verify-loop";
 
@@ -343,6 +348,21 @@ export async function runMcpServer(config: McpConfig): Promise<void> {
   cache.startDevWatch();
   const server = createDslinterMcpServer(config, cache);
   const transport = new StdioServerTransport();
+
+  // The stdio transport never notices EOF, and the dev-server watch keeps the event loop alive,
+  // so without this the process outlives its client. Stdin closing means the client is gone.
+  let closing = false;
+  const shutdown = () => {
+    if (closing) return;
+    closing = true;
+    cache.stopDevWatch();
+    stopPreviewChecks();
+    void server.close().finally(() => process.exit(0));
+  };
+  process.stdin.once("end", shutdown);
+  process.stdin.once("close", shutdown);
+  server.server.onclose = shutdown;
+
   await server.connect(transport);
 }
 
