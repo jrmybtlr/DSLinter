@@ -113,6 +113,10 @@ async function mountWith(
             continue;
           const callback = props[event];
           props[event] = (value: unknown) => {
+            // A change reported while the preview first mounts is the component settling, not the
+            // user: a Radix submenu shown open reports onOpenChange(false) as its parent menu
+            // takes focus. Keep the sampled value so the example shows what it was built to show.
+            if (mounting) return;
             setValues((current) => ({ ...current, [prop]: value }));
             emit(event, value);
             if (typeof callback === "function") callback(value);

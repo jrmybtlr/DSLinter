@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
-import { dirname, join, resolve, relative, basename } from "node:path";
+import { dirname, join, resolve, relative, basename, isAbsolute } from "node:path";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import {
@@ -686,8 +686,18 @@ function visibilityValue(spec, key) {
   return `Example ${key}`;
 }
 
-export function enrichCatalog(report, root) {
+/**
+ * Report paths are relative to report.root. The scanner can root a report above the folder it was
+ * asked to scan (the workspace that contains it), so prefer report.root over the caller's folder.
+ */
+function catalogRoot(report, fallback) {
+  const root = report.root;
+  return typeof root === "string" && isAbsolute(root) && existsSync(root) ? root : fallback;
+}
+
+export function enrichCatalog(report, scanRoot) {
   if (!Array.isArray(report.components)) return false;
+  const root = catalogRoot(report, scanRoot);
   const before = JSON.stringify(report.components);
   const programs = new Map();
   const vuePrograms = new Map();
