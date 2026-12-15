@@ -8,6 +8,7 @@ import { discoverApps, selectApp } from "../lib/workspace.mjs";
 import { workspaceCacheDir } from "../lib/cache.mjs";
 import { resolveServePort } from "../lib/constants.mjs";
 import { acquireExploreLock, explorerConflictMessage } from "../lib/explore-lock.mjs";
+import { withScannerScanPath } from "../lib/resolve-project.mjs";
 
 export const version = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
@@ -53,7 +54,9 @@ export async function startExplorer(options, settings = {}) {
       });
   };
   const stdio = quiet ? ["ignore", "pipe", "pipe"] : "inherit";
-  const args = [...scannerArgs, "--serve", String(apiPort)];
+  // The scanner must walk the same root the catalog worker and server resolve paths against;
+  // without a path it falls back to its own working directory.
+  const args = [...withScannerScanPath(scannerArgs, scanPath), "--serve", String(apiPort)];
   if (!outputPath) args.push("--output", reportPath);
   const scanner = await spawnScanner(args, {
     projectRoot: scanPath,
