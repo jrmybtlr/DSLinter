@@ -36,6 +36,44 @@ function parent(path: string): ProviderCandidate {
 }
 
 describe("preview explanations", () => {
+  it("explains an empty Vue preview by its strongest evidence", () => {
+    const vue = (preview: Partial<CatalogComponent["preview"]> = {}): CatalogComponent => ({
+      ...target,
+      framework: "vue",
+      preview: { ...target.preview, rel_path: "app/components/Example.vue", ...preview },
+    });
+    const empty = (extras: Partial<PreviewResponse> = {}) =>
+      failure(EMPTY_PREVIEW_MESSAGE, {
+        attempts: [`generated: ${EMPTY_PREVIEW_MESSAGE}`],
+        ...extras,
+      });
+    expect(previewFailureExplanation(vue({ rel_path: "app/app.vue" }), empty()).title).toBe(
+      "Example is the app shell",
+    );
+    const missing = previewFailureExplanation(
+      vue(),
+      empty({ warnings: ['Missing required prop: "handlers"', 'Missing required prop: "index"'] }),
+    );
+    expect(missing.title).toBe("Example is missing required props");
+    expect(missing.nextStep).toContain("handlers and index");
+    expect(
+      previewFailureExplanation(
+        vue(),
+        empty({
+          warnings: [
+            "Component <Example>: setup function returned a promise, but no <Suspense> boundary was found",
+          ],
+        }),
+      ).title,
+    ).toBe("Example needs <Suspense>");
+    const gated = previewFailureExplanation(vue({ render_gates: ["swarm"] }), empty());
+    expect(gated.title).toBe("Example is switched off by its own state");
+    expect(gated.description).toContain('v-if="swarm"');
+    expect(previewFailureExplanation(vue(), empty({ emptyReason: "hidden" })).title).toBe(
+      "Example renders, but nothing is visible",
+    );
+  });
+
   it("explains an empty notification host from source metadata, without guessing by its name", () => {
     const component = {
       ...target,

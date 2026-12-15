@@ -83,6 +83,10 @@ function isPreviewDefinition(value: unknown): value is {
   );
 }
 
+/** Vue warnings that say why a component rendered nothing; shown with an empty preview. */
+const EXPLAINING_WARNING =
+  /^(?:Missing required prop|Invalid prop|Component is missing template|Component <[^>]+>: setup function returned a promise)/;
+
 async function mountWith(
   container: HTMLElement,
   tree: DemoNode | string,
@@ -169,6 +173,8 @@ async function mountWith(
       previousError?.(error, instance, info);
     };
     app.config.warnHandler = (message, instance, trace) => {
+      if (EXPLAINING_WARNING.test(message))
+        (globalThis as { __dslinterWarnings?: string[] }).__dslinterWarnings?.push(message);
       if (
         isMissingInjectionWarning(message) ||
         (isEcosystemWarning(message) && missingEcosystem(message, "vue", []) !== undefined)

@@ -10,6 +10,9 @@ export type PreviewExplanation = {
 export const EMPTY_PREVIEW_MESSAGE =
   "Component produced no visible content; a composition, visibility prop, or explicit fixture may be required";
 
+/** Listed with the library setup a preview received, so the page says the dialog was opened. */
+export const OPENED_DIALOG = "Native <dialog> opened";
+
 export function isNotificationHost(component: CatalogComponent): boolean {
   return (
     component.framework === "react" &&
@@ -129,13 +132,7 @@ export function previewFailureExplanation(
         description: `The ${iconProps.join(", ")} input expects an icon component. No icon was visible in this preview.`,
         nextStep: `Import an icon component in dslinter.preview.tsx and assign it to ${iconProps.join(", ")} in this component's fixtures.`,
       };
-    return {
-      title: `${name} has no visible content`,
-      description:
-        "The available examples did not show any visible content. The component may be hidden, empty, or waiting for data or an interaction.",
-      nextStep:
-        "Check its content and visibility controls. If it needs data or a parent component, supply a custom example in dslinter.preview.tsx.",
-    };
+    return emptyPreviewExplanation(component, status);
   }
   if (/Ambiguous adapter key/.test(errors))
     return {
@@ -173,6 +170,66 @@ export function previewFailureExplanation(
         "Retry first. If it continues, check the missing import in Technical details and the app's Vite errors.",
     };
   return renderErrorExplanation(name, errors, status.failurePhase === "update");
+}
+
+function list(names: string[]): string {
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+}
+
+/** An empty preview, explained by the most specific evidence the frame and the scan have. */
+function emptyPreviewExplanation(
+  component: CatalogComponent,
+  status: PreviewResponse,
+): PreviewExplanation {
+  const name = component.name;
+  const warnings = status.warnings || [];
+  const gates = component.preview.render_gates || [];
+  if (/(?:^|\/)app\.(?:vue|tsx|jsx)$/.test(component.preview.rel_path))
+    return {
+      title: `${name} is the app shell`,
+      description:
+        "It shows the current page through the router (such as <NuxtPage> or <RouterView>), and an isolated preview has no page to show.",
+      nextStep: "Open the page and layout components instead, or hide this one from the explorer.",
+    };
+  const missing = [
+    ...new Set(
+      warnings.flatMap((warning) => warning.match(/^Missing required prop: "([^"]+)"/)?.[1] || []),
+    ),
+  ];
+  if (missing.length)
+    return {
+      title: `${name} is missing ${missing.length > 1 ? "required props" : "a required prop"}`,
+      description: `Vue reported that ${list(missing.map((prop) => `“${prop}”`))} ${missing.length > 1 ? "were" : "was"} not passed, and DSLinter could not generate ${missing.length > 1 ? "values" : "a value"} from the type.`,
+      nextStep: `Add a fixture value for ${list(missing)} in dslinter.preview.tsx. Preview setup below has a starting point when one is available.`,
+    };
+  if (warnings.some((warning) => /setup function returned a promise/.test(warning)))
+    return {
+      title: `${name} needs <Suspense>`,
+      description: "Its setup is async, and Vue only renders an async component inside <Suspense>.",
+      nextStep: "Wrap it in <Suspense> in a custom preview in dslinter.preview.tsx.",
+    };
+  if (gates.length)
+    return {
+      title: `${name} is switched off by its own state`,
+      description: `It only shows content when ${list(gates.map((gate) => `v-if="${gate}"`))} is true. That value comes from the component's own state or a composable, not from a prop, so the preview cannot turn it on.`,
+      nextStep:
+        "Supply that state in dslinter.preview.tsx (a store or composable value through vue.setup), or make it a prop so the controls can switch it on.",
+    };
+  if (status.emptyReason === "hidden")
+    return {
+      title: `${name} renders, but nothing is visible`,
+      description:
+        "Its elements are on the page but transparent, hidden by CSS, or zero size. It may be decorative, shown only on some devices or pointer types, or waiting for an interaction.",
+      nextStep:
+        "If that is intended, hide it from the explorer. Otherwise set the props that show it in the controls, or check the CSS that hides it.",
+    };
+  return {
+    title: `${name} has no visible content`,
+    description:
+      "The available examples did not show any visible content. The component may be hidden, empty, or waiting for data or an interaction.",
+    nextStep:
+      "Check its content and visibility controls. If it needs data or a parent component, supply a custom example in dslinter.preview.tsx.",
+  };
 }
 
 const attemptLabels: Record<string, string> = {

@@ -389,6 +389,7 @@ function vueMetadata(spec, path, compiler, bundle) {
   spec.slots = [];
   spec.models = [];
   spec.emits = [];
+  const models = [];
   function optionsApiProps(options) {
     if (!ts.isObjectLiteralExpression(options)) return;
     for (const property of options.properties)
@@ -413,10 +414,17 @@ function vueMetadata(spec, path, compiler, bundle) {
         spec.models.push(key);
         if (!spec.declared_props.includes(key)) spec.declared_props.push(key);
         spec.declared_prop_kinds ||= {};
-        spec.declared_prop_kinds[key] = node.typeArguments?.[0]
-          ? classifyPropType(checker, checker.getTypeFromTypeNode(node.typeArguments[0])) ||
-            "string"
-          : "string";
+        const type = node.typeArguments?.[0] && checker.getTypeFromTypeNode(node.typeArguments[0]);
+        const options = node.arguments.find(ts.isObjectLiteralExpression);
+        const runtime = options?.properties.find(
+          (property) => ts.isPropertyAssignment(property) && property.name.getText(sf) === "type",
+        )?.initializer;
+        const constructor =
+          runtime && ts.isIdentifier(runtime) ? RUNTIME_PROP_TYPES[runtime.text] : undefined;
+        spec.declared_prop_kinds[key] = type
+          ? classifyPropType(checker, type) || "string"
+          : constructor?.[0] || "string";
+        models.push({ key, type, constructor });
       }
       if (name === "defineSlots" && node.typeArguments?.[0])
         spec.slots.push(
@@ -457,6 +465,19 @@ function vueMetadata(spec, path, compiler, bundle) {
     ts.forEachChild(node, visit);
   }
   visit(sf);
+  // A model is state the parent owns, so it needs a value just like a prop: without one,
+  // `items[index]` or `scene.activity` reads undefined and the preview crashes. defineProps
+  // may run after defineModel and reset the samples, so models are sampled last.
+  spec.sample_props ||= {};
+  for (const { key, type, constructor } of models) {
+    if (spec.sample_props[key] !== undefined) continue;
+    const sample = type
+      ? sampleForType(checker, type, key)
+      : constructor
+        ? constructor[1](key)
+        : undefined;
+    if (sample !== undefined) spec.sample_props[key] = sample;
+  }
   if (descriptor.template) {
     const template = compiler.compileTemplate({
       source: descriptor.template.content,
@@ -472,6 +493,8 @@ function vueMetadata(spec, path, compiler, bundle) {
       for (const child of node.children || []) slots(child);
     }
     if (template.ast) slots(template.ast);
+    const parsed = descriptor.template.ast || template.ast;
+    if (parsed) spec.render_gates = renderGates(parsed, spec.declared_props);
   }
   spec.slots = [...new Set(spec.slots)];
   spec.emits = [...new Set(spec.emits)];
@@ -617,6 +640,35 @@ const REVEAL_NAME =
 const DEGRADED_NAME =
   /^(?:is)?(?:loading|pending|error|errors|disabled|hidden|empty|readonly|skeleton|busy|failed|offline|collapsed)$/i;
 const REVEAL_KINDS = ["boolean", "string", "node"];
+/**
+ * `v-if`/`v-show` conditions near the top of a Vue template that read no prop: internal state
+ * or a composable (`v-if="swarm"`, `v-if="open"` set by a method). Props cannot switch these
+ * on, so an empty preview can name them instead of guessing.
+ */
+function renderGates(ast, props) {
+  const gates = [];
+  const identifiers = (source) =>
+    [...source.replace(/(['"`]).*?\1/g, "").matchAll(/(?<![.\w$])[A-Za-z_$][\w$]*/g)].map(
+      (match) => match[0],
+    );
+  (function walk(nodes, depth) {
+    for (const node of nodes || []) {
+      if (node.type !== 1 || gates.length >= 3) continue;
+      const condition = node.props?.find(
+        (prop) => prop.type === 7 && ["if", "else-if", "show"].includes(prop.name),
+      )?.exp?.content;
+      if (condition) {
+        const names = identifiers(condition);
+        if (names.length && !names.some((name) => props.includes(name)))
+          gates.push(condition.trim());
+        continue;
+      }
+      if (depth < 3) walk(node.children, depth + 1);
+    }
+  })(ast.children, 0);
+  return [...new Set(gates)];
+}
+
 const TEMPLATE_KINDS = ["boolean", "string", "number", "object", "stringArray", "numberArray"];
 
 function visibilityProps(path, spec) {

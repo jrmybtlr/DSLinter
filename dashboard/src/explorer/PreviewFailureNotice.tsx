@@ -201,6 +201,14 @@ export function PreviewFailureNotice({
               </pre>
             </div>
           ))}
+          {status.warnings?.length ? (
+            <div>
+              <p className="font-medium">Framework warnings</p>
+              <pre className="mt-1 max-h-48 overflow-auto text-xs break-words whitespace-pre-wrap">
+                {status.warnings.join("\n")}
+              </pre>
+            </div>
+          ) : null}
           {status.contextDiagnostic && (
             <div className="space-y-2">
               {!attempts.some(

@@ -27,10 +27,10 @@ import {
 } from "./providerRecovery";
 import type { ContextDiagnostic } from "./providerRecovery";
 import { includesTarget } from "./familyRecipes";
-import { hasVisiblePreview } from "./previewVisibility";
+import { hasVisiblePreview, openClosedDialogs, settleAnimations } from "./previewVisibility";
 import { applyPreviewInset } from "./previewInset";
 import { observePreviewSize } from "./previewSizing";
-import { EMPTY_PREVIEW_MESSAGE, summarizeProps } from "./previewMessages";
+import { EMPTY_PREVIEW_MESSAGE, OPENED_DIALOG, summarizeProps } from "./previewMessages";
 import { fixtureAdapterExample } from "./fixtureExample";
 import { reviveSamples } from "./sampleValues";
 import type { ProviderCandidate } from "../types/report";
@@ -209,6 +209,10 @@ export function boot(context: Context): void {
     // Props from the most recent attempt, so a failure can show what the component received.
     let attemptedProps: Record<string, unknown> | undefined;
     let contextDiagnostic: ContextDiagnostic | undefined;
+    let emptyReason: PreviewResponse["emptyReason"];
+    // Framework warnings (a missing required prop, async setup without <Suspense>) explain
+    // an empty preview better than the bare fact that nothing showed.
+    const warnings = ((globalThis as { __dslinterWarnings?: string[] }).__dslinterWarnings = []);
     let adapterExample: string | undefined;
     try {
       for (const style of adapter.styles || [])
@@ -415,6 +419,7 @@ export function boot(context: Context): void {
                 session.unmount();
                 throw new Error("Preview superseded");
               }
+              settleAnimations(document);
               if (!hasVisiblePreview(root) && !authoritative) {
                 const candidates = (component.preview.visibility_props || [])
                   .filter(
@@ -435,6 +440,7 @@ export function boot(context: Context): void {
                     session.unmount();
                     throw new Error("Preview superseded");
                   }
+                  settleAnimations(document);
                   if (hasVisiblePreview(root)) {
                     revealedValues[key] = reveal;
                     break;
@@ -442,7 +448,19 @@ export function boot(context: Context): void {
                   values = original;
                 }
               }
+              // A native <dialog> that the app opens from elsewhere renders closed on its own.
+              if (!hasVisiblePreview(root) && !authoritative && openClosedDialogs(document)) {
+                await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+                settleAnimations(document);
+                if (hasVisiblePreview(root))
+                  session.environment = [...(session.environment || []), OPENED_DIALOG];
+              }
               if (!hasVisiblePreview(root)) {
+                emptyReason = [root, ...document.querySelectorAll("dialog")].some((node) =>
+                  node.querySelector("*"),
+                )
+                  ? "hidden"
+                  : "nothing";
                 session.unmount();
                 throw new Error(EMPTY_PREVIEW_MESSAGE);
               }
@@ -561,6 +579,8 @@ export function boot(context: Context): void {
           message: error instanceof Error ? error.message : String(error),
           attempts,
           attemptedProps: attemptedProps ? summarizeProps(attemptedProps) : undefined,
+          emptyReason,
+          warnings: warnings.length ? [...new Set(warnings)].slice(0, 5) : undefined,
           contextDiagnostic,
           adapterExample: adapterExample || notificationExample || fixtureExample,
           setupAction:
@@ -645,13 +665,15 @@ export function boot(context: Context): void {
       });
     } else void render(next);
   });
-  window.addEventListener("error", (event) =>
+  window.addEventListener("error", (event) => {
+    // Browsers report this when a ResizeObserver callback changes layout; it is harmless.
+    if (event.message?.startsWith("ResizeObserver loop")) return;
     send({
       type: "error",
       failurePhase: active ? "update" : "render",
       message: event.message,
-    }),
-  );
+    });
+  });
   window.addEventListener("unhandledrejection", (event) =>
     send({
       type: "error",

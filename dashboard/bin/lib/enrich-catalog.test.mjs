@@ -100,6 +100,42 @@ describe("catalog metadata", () => {
       children: [{ type: "text", value: "Saved footer" }],
     });
   });
+  it("samples defineModel values so a model the template reads is never undefined", () => {
+    const { root, report, component } = project(
+      `<script setup lang="ts">
+      const scene = defineModel<{ activity: string; zoom: number }>("scene", { required: true });
+      const index = defineModel<number>("index", { required: true });
+      const open = defineModel("open", { type: Boolean });
+      defineProps<{ items: { name: string }[] }>();
+      </script><template><p v-if="open">{{ items[index].name }} {{ scene.activity }}</p></template>`,
+      "vue",
+    );
+    enrichCatalog(report, root);
+    expect(component.metadata_error).toBeUndefined();
+    expect(component.preview.models).toEqual(["scene", "index", "open"]);
+    expect(component.preview.declared_prop_kinds.open).toBe("boolean");
+    expect(component.preview.sample_props).toMatchObject({
+      scene: { activity: expect.any(String), zoom: expect.any(Number) },
+      index: expect.any(Number),
+      open: false,
+      items: expect.any(Array),
+    });
+  });
+
+  it("names template conditions that only internal state can satisfy", () => {
+    const { root, report, component } = project(
+      `<script setup lang="ts">
+      const props = defineProps<{ active: boolean }>();
+      const swarm = computed(() => props.active && isNight());
+      </script><template><Teleport to="body"><div :class="active && 'on'"><canvas v-if="swarm && ready" />
+      <p v-if="active">shown by a prop</p></div></Teleport></template>`,
+      "vue",
+    );
+    enrichCatalog(report, root);
+    expect(component.metadata_error).toBeUndefined();
+    expect(component.preview.render_gates).toEqual(["swarm && ready"]);
+  });
+
   it("infers props when the root tsconfig only references app projects", () => {
     const { root, report, component } = project(
       "export default function Example({label}: {label: string}) { return <button>{label}</button> }",
