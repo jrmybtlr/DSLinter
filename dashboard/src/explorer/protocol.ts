@@ -17,7 +17,6 @@ export type PreviewCommand = {
 export type PreviewResponse = {
   protocol: typeof PREVIEW_PROTOCOL;
   type: "ready" | "rendered" | "error" | "event" | "resize" | "a11y" | "quality";
-  warnings?: string[];
   provenance?: PreviewProvenance;
   message?: string;
   failurePhase?: "connect" | "render" | "update";
@@ -29,7 +28,7 @@ export type PreviewResponse = {
   setupAction?: "notification" | "fixture";
   /** Why the last empty attempt was empty: nothing was rendered, or what rendered is hidden. */
   emptyReason?: "nothing" | "hidden";
-  /** Framework warnings logged while the preview mounted, such as a missing required prop. */
+  /** Framework warnings on errors or advisory checks on quality messages. */
   warnings?: string[];
   /** Summaries of the props the last render attempt passed, keyed by prop name. */
   attemptedProps?: Record<string, string>;
