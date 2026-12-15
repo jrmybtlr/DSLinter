@@ -67,7 +67,7 @@ export function summarizePreviewStatus(
   const catalog = catalogFromReport(report);
   const byId = new Map(catalog.map((component) => [component.id, component]));
   const checked = new Set<string>();
-  let rendered = 0;
+  const failing = new Set<string>();
   const failures: FailingPreview[] = [];
   for (const [app, entries] of Object.entries(status.apps)) {
     if (options.app && app !== options.app) continue;
@@ -75,10 +75,8 @@ export function summarizePreviewStatus(
       const component = byId.get(id);
       if (!component) continue;
       checked.add(id);
-      if (entry.status === "rendered") {
-        rendered++;
-        continue;
-      }
+      if (entry.status === "rendered") continue;
+      failing.add(id);
       failures.push({
         id,
         name: component.name,
@@ -94,8 +92,8 @@ export function summarizePreviewStatus(
   failures.sort((a, b) => a.path.localeCompare(b.path) || a.name.localeCompare(b.name));
   const summary: PreviewStatusSummary = {
     catalog: catalog.length,
-    rendered,
-    failing: failures.length,
+    rendered: checked.size - failing.size,
+    failing: failing.size,
     unchecked: catalog.length - checked.size,
     failures: failures.slice(0, options.limit ?? 100),
   };
@@ -154,7 +152,7 @@ export function writePreviewFixture(
       `No ${target.framework === "vue" ? "Vue" : "React"} app with a Vite or Nuxt config contains ${target.preview.rel_path}.`,
     );
   const saved = addPreviewSetup(app, scanRoot, enriched, target.id, "fixture");
-  clearPreviewStatus(options.statusPath ?? previewStatusPath(enriched.root), target.id);
+  clearPreviewStatus(options.statusPath ?? previewStatusPath(enriched.root), app.id, target.id);
   return {
     component: target.id,
     app: app.id,

@@ -54,7 +54,7 @@ const plugin: Plugin = {
         onSaved: async (app, componentId) => {
           // The recorded failure predates the new setup; the next render records again.
           try {
-            clearPreviewStatus(previewStatusPath(currentScan().root), componentId);
+            clearPreviewStatus(previewStatusPath(currentScan().root), app.id, componentId);
           } catch {}
           const pending = previews.get(app.id);
           previews.delete(app.id);

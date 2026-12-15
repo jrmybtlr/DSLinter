@@ -82,6 +82,7 @@ export async function waitForCatalog(
       // A report left from an earlier run is replaced once the new scan finishes.
       if (statSync(reportPath).mtimeMs < notBefore) throw new Error("scan in progress");
       const text = readFileSync(reportPath, "utf8");
+      lastError = "waiting for catalog metadata to settle";
       const report = JSON.parse(text) as WorkspaceReport;
       if (Array.isArray(report.components) && !enrichCatalog(JSON.parse(text), scanRoot))
         return report;

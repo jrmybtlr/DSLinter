@@ -1,3 +1,4 @@
+import { candidateGroups } from "../report/tokenCandidates";
 import { useState } from "react";
 import {
   Table,
@@ -11,12 +12,6 @@ import { EmptyCard } from "../components/EmptyCard";
 import type { TokenCandidate, TokenCandidateSummary } from "../types/report";
 import { SourceLocationLink } from "./SourceLocationLink";
 import { pluralize } from "usemods";
-
-const groups: { key: keyof TokenCandidateSummary; title: string }[] = [
-  { key: "colors", title: "Hardcoded colors" },
-  { key: "arbitrary_classes", title: "Arbitrary Tailwind classes" },
-  { key: "inline_styles", title: "Inline styles" },
-];
 
 function swatchColor(candidate: TokenCandidate): string | undefined {
   if (candidate.category !== "color") return undefined;
@@ -103,7 +98,7 @@ export function TokenCandidatesList({
   root: string;
 }) {
   const [showAll, setShowAll] = useState(false);
-  const visible = groups
+  const visible = candidateGroups
     .map((g) => ({
       ...g,
       rows: (candidates?.[g.key] ?? []).filter((c) => showAll || c.recommended),

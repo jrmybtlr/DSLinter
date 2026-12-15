@@ -59,6 +59,24 @@ describe("dslinter_failing_previews", () => {
     expect(summary.note).toContain("npx dslinter");
   });
 
+  it("counts components once while keeping each app's failure details", () => {
+    const { report, statusPath } = workspace();
+    for (const app of ["web", "docs"]) {
+      recordPreviewStatus(statusPath, app, card.id, { status: "error" });
+      recordPreviewStatus(statusPath, app, badge.id, { status: "rendered" });
+    }
+    recordPreviewStatus(statusPath, "mobile", card.id, { status: "rendered" });
+    const status = readPreviewStatus(statusPath);
+    const summary = summarizePreviewStatus(report, status);
+    expect(summary).toMatchObject({ rendered: 1, failing: 1, unchecked: 1 });
+    expect(summary.failures.map((failure) => failure.app).sort()).toEqual(["docs", "web"]);
+    expect(summarizePreviewStatus(report, status, { app: "mobile" })).toMatchObject({
+      rendered: 1,
+      failing: 0,
+      unchecked: 2,
+    });
+  });
+
   it("lists failures with their suggested setup and drops removed components", () => {
     const { report, statusPath } = workspace();
     recordPreviewStatus(statusPath, "web", card.id, {
@@ -101,6 +119,7 @@ describe("dslinter_write_preview_fixture", () => {
   it("writes the sample fixture into the app's adapter and clears the stale failure", () => {
     const { root, report, app, statusPath } = workspace();
     recordPreviewStatus(statusPath, "web", card.id, { status: "error", setupAction: "fixture" });
+    recordPreviewStatus(statusPath, "docs", card.id, { status: "error" });
     const result = writePreviewFixture(report, root, "Card", { apps: [app], statusPath });
     expect(result).toMatchObject({
       component: card.id,
@@ -112,6 +131,7 @@ describe("dslinter_write_preview_fixture", () => {
     expect(adapter).toContain("fixtures: {");
     expect(adapter).toContain('title: "Quarterly report"');
     expect(readPreviewStatus(statusPath).apps.web).toEqual({});
+    expect(readPreviewStatus(statusPath).apps.docs[card.id].status).toBe("error");
   });
 
   it("explains when a component cannot get a fixture", () => {

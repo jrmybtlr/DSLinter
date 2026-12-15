@@ -6,8 +6,15 @@ export type PreviewInsetNode = {
 };
 
 const CONTROLS = new Set(["BUTTON", "INPUT", "TEXTAREA", "SELECT"]);
-const LANDMARKS = new Set(["NAV", "HEADER", "FOOTER", "ASIDE"]);
-const CHROME_ROLES = new Set(["navigation", "banner", "contentinfo", "complementary", "menubar"]);
+const LANDMARKS = new Set(["MAIN", "NAV", "HEADER", "FOOTER", "ASIDE"]);
+const CHROME_ROLES = new Set([
+  "main",
+  "navigation",
+  "banner",
+  "contentinfo",
+  "complementary",
+  "menubar",
+]);
 const CHROME_SLOTS = new Set(["navigation-menu", "sidebar"]);
 
 function isBreadcrumb(node: PreviewInsetNode): boolean {
@@ -47,11 +54,33 @@ export function previewBleeds(root: PreviewInsetNode): boolean {
 
 export function previewPadding(compact: boolean, bleeds: boolean): string {
   if (bleeds) return "0";
-  return compact ? "32px" : "64px";
+  return compact ? "24px min(4vw, 24px)" : "40px min(5vw, 48px)";
 }
 
 export function applyPreviewInset(root: HTMLElement, compact: boolean): void {
-  root.style.padding = previewPadding(compact, previewBleeds(asInsetNode(root)));
+  const bleeds = previewBleeds(asInsetNode(root));
+  // Keep fragments in normal flow so inline siblings stay on the same line.
+  const content = [...root.childNodes].filter(
+    (node) =>
+      node.nodeType === Node.ELEMENT_NODE ||
+      (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
+  );
+  const single = !bleeds && content.length === 1;
+  Object.assign(root.style, {
+    boxSizing: "border-box",
+    padding: previewPadding(compact, bleeds),
+    minHeight: bleeds ? "0" : compact ? "128px" : "224px",
+    display: single ? "grid" : "block",
+    gridTemplateColumns: single ? "minmax(0, 1fr)" : "",
+    // Oversized examples must start at the scroll origin, never off the left edge.
+    justifyItems: single ? "safe center" : "",
+    alignContent: bleeds ? "normal" : "safe center",
+  });
+  // Empty tracks and responsive charts may have no intrinsic width to center.
+  const child = root.firstElementChild;
+  if (single && child && child.getBoundingClientRect().width === 0) {
+    root.style.justifyItems = "stretch";
+  }
 }
 
 function asInsetNode(element: Element): PreviewInsetNode {

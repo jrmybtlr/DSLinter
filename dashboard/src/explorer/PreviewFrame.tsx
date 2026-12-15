@@ -61,6 +61,7 @@ export function PreviewFrame({
   const [visible, setVisible] = useState(!compact);
   const [revision, setRevision] = useState(0);
   const [height, setHeight] = useState<number>();
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [heightLimited, setHeightLimited] = useState(false);
   const [status, setStatus] = useState<PreviewResponse | null>(null);
   const compatible =
@@ -122,7 +123,12 @@ export function PreviewFrame({
       )
         return;
       const message = event.data;
+      if (message.type === "quality") {
+        setWarnings(message.warnings ?? []);
+        return;
+      }
       if (message.type === "ready") {
+        setWarnings([]);
         clearTimeout(timeout);
         origin.current = event.origin;
         send({
@@ -263,6 +269,16 @@ export function PreviewFrame({
         <p className="border-t border-border p-3 text-xs text-muted-foreground">
           Scroll within the preview to see more.
         </p>
+      )}
+      {compatible && status?.type === "rendered" && warnings.length > 0 && (
+        <details className="border-t border-border p-3 text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Preview checks ({warnings.length})</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-4">
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </details>
       )}
       {failed && (
         <PreviewFailureNotice

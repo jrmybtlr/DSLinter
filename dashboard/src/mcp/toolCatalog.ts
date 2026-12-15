@@ -61,8 +61,9 @@ export const MCP_TOOLS: McpToolInfo[] = [
   {
     name: "dslinter_get_tokens",
     group: "context",
-    args: "category?",
-    description: "CSS design tokens: definitions, usage counts, and unused tokens.",
+    args: "category?, candidate_limit?",
+    description:
+      "List CSS token definitions, usage and unused counts. Set candidate_limit (1–100) to include repeated hardcoded values ranked by usage, suggested replacements and source locations. The category filter applies to both lists.",
   },
   {
     name: "dslinter_get_policy",
@@ -106,7 +107,7 @@ export const MCP_TOOLS: McpToolInfo[] = [
     group: "previews",
     args: "app?, limit?",
     description:
-      "List components whose zero-config preview failed in the DSLinter explorer, with the error and the setup the explorer suggests. Results come from previews opened in `npx dslinter` or checked with dslinter_check_previews (`npx dslinter check`); `unchecked` counts components not checked yet.",
+      "List components whose zero-config preview failed in the DSLinter explorer, with the error and the setup the explorer suggests. Counts are per component. A failure in any selected app takes precedence over a success. Each failing app is listed separately. Use dslinter_check_previews or open previews in `npx dslinter` to check remaining components.",
   },
   {
     name: "dslinter_check_previews",

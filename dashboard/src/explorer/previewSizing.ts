@@ -204,6 +204,7 @@ type PreviewSizeObserver = {
 export function observePreviewSize(
   root: HTMLElement,
   publish: (height: number) => void,
+  onSettled?: () => void,
 ): PreviewSizeObserver {
   const document = root.ownerDocument;
   const view = document.defaultView!;
@@ -297,6 +298,7 @@ export function observePreviewSize(
       }
     }
     if (remaining > 0) frame = view.requestAnimationFrame(measure);
+    else onSettled?.();
   }
 
   const mutations = new MutationObserver((records) => {
@@ -318,7 +320,7 @@ export function observePreviewSize(
   function onContentChange(): void {
     schedule();
   }
-  const events = ["load", "transitionend", "animationend", "input", "change", "toggle"];
+  const events = ["load", "error", "transitionend", "animationend", "input", "change", "toggle"];
   for (const event of events) document.addEventListener(event, onContentChange, true);
   document.addEventListener("scroll", onScroll, true);
   document.fonts?.addEventListener("loadingdone", onContentChange);

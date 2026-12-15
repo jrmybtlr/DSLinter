@@ -51,8 +51,8 @@ describe("catalog metadata", () => {
     expect(user).toEqual({
       name: expect.stringMatching(/^[A-Z][\w'-]+ [A-Z][\w'-]+/),
       email: expect.stringMatching(/@example\.test$/),
-      roles: ["Example item", "Example item 2", "Example item 3"],
-      age: 1,
+      roles: ["Admin", "Editor", "Viewer"],
+      age: 34,
     });
     // Seeded: the same props always produce the same people.
     enrichCatalog(report, root);
@@ -284,7 +284,7 @@ it("samples optional collections but leaves optional flags and error state alone
       { label: expect.any(String) },
       { label: expect.any(String) },
     ],
-    tags: ["Example item", "Example item 2", "Example item 3"],
+    tags: ["Design", "Engineering", "Research"],
   });
 });
 
@@ -405,4 +405,133 @@ describe("values JSON cannot carry", () => {
       count: expect.any(Number),
     });
   });
+});
+
+it("keeps chart labels and series aligned and respects declared status choices", () => {
+  const { root, report, component } = project(
+    `export default function Example(props: {
+      months: string[];
+      visitors: number[];
+      rows: { status: "paid" | "refunded"; date: string }[];
+    }) { return null }`,
+  );
+  enrichCatalog(report, root);
+  const { months, visitors, rows } = component.preview.sample_props;
+  expect(months).toEqual(["Jan", "Feb", "Mar"]);
+  expect(visitors).toEqual([1240, 980, 1560]);
+  expect(new Set(rows.map((row) => row.status))).toEqual(new Set(["paid", "refunded"]));
+  expect(new Set(rows.map((row) => row.date)).size).toBe(3);
+});
+
+describe("context-aware dashboard samples", () => {
+  it("balances invoice rows and preserves constrained fields", () => {
+    const { root, report, component } = project(
+      `export default function Example(props: { invoices: {
+        number: string; subtotal: number; tax: number; total: number;
+        issueDate: Date; due_date: string; status: "open" | "closed"; id: number;
+      }[] }) { return null }`,
+    );
+    enrichCatalog(report, root);
+    const { invoices } = component.preview.sample_props;
+    expect(new Set(invoices.map((invoice) => invoice.number)).size).toBe(3);
+    for (const invoice of invoices) {
+      expect(invoice.number).toMatch(/^INV-/);
+      expect(invoice.total).toBe(invoice.subtotal + invoice.tax);
+      expect(invoice.issueDate.$dslinter).toBe("date");
+      const issued = invoice.issueDate.value.slice(0, 10);
+      expect(Date.parse(invoice.due_date) - Date.parse(issued)).toBe(30 * 86_400_000);
+      expect(["open", "closed"]).toContain(invoice.status);
+      expect(typeof invoice.id).toBe("number");
+      expect(invoice.customer).toBeUndefined();
+    }
+  });
+
+  it("uses the component name for generic Vue chart data", () => {
+    const { root, report, component } = project(
+      `<script setup lang="ts">
+        defineProps<{ data: { label: string; value: number; conversions: number; conversionRate: number }[] }>()
+      </script><template><div /></template>`,
+      "vue",
+    );
+    component.name = "TrafficChart";
+    enrichCatalog(report, root);
+    const { data } = component.preview.sample_props;
+    expect(data.map((point) => point.label)).toEqual(["Jan", "Feb", "Mar"]);
+    for (const point of data) expect(point.conversionRate).toBe(point.conversions / point.value);
+  });
+
+  it("matches team roles and availability without changing unrelated collections", () => {
+    const { root, report, component } = project(
+      `export default function Example(props: {
+        members: { department: string; jobTitle: string; status: string; isOnline: boolean }[];
+        filters: { status: string }[];
+      }) { return null }`,
+    );
+    enrichCatalog(report, root);
+    const { members, filters } = component.preview.sample_props;
+    expect(members[1]).toEqual({
+      department: "Engineering",
+      jobTitle: "Software Engineer",
+      status: "Away",
+      isOnline: false,
+    });
+    expect(filters[0]).toEqual({ status: "Active" });
+  });
+});
+
+describe("structural preview inference", () => {
+  it("uses the exported component's guards and keeps related values consistent", () => {
+    const { root, report, component } = project(`
+      function Other({ rows }) { return rows.length > 99 }
+      export default function Example({ rows: lines, status, selectedId, amount }: {
+        rows: { id: string; price: number; quantity: number; total: number }[];
+        selectedId: string; amount: number; status: "draft" | "published";
+        startDate: string; endDate: string; min: 5; max: 10; value: number;
+      }) { return lines.length > 5 && status === "published" && <p>{amount.toFixed(2)}</p> }
+    `);
+    enrichCatalog(report, root);
+    expect(component.metadata_error).toBeUndefined();
+    const props = component.preview.sample_props;
+    expect(props.rows).toHaveLength(6);
+    expect(enrichCatalog(JSON.parse(JSON.stringify(report)), root)).toBe(false);
+    expect(props.status).toBe("published");
+    expect(props.rows.map((row) => row.id)).toContain(props.selectedId);
+    for (const row of props.rows) expect(row.total).toBeCloseTo(row.price * row.quantity);
+    expect(props.endDate > props.startDate).toBe(true);
+    expect(props.value).toBe(10);
+    expect(Number.isInteger(props.amount)).toBe(false);
+  });
+
+  it("reads Vue template guards and bounds indexed access without changing optional controls", () => {
+    const { root, report, component } = project(
+      `
+      <script setup lang="ts">
+        defineProps<{ labels: string[]; values: number[]; mode: string; compact?: boolean }>()
+      </script>
+      <template><div v-if="labels.length > 4 && mode === 'summary'">{{ values[99] }}</div></template>
+    `,
+      "vue",
+    );
+    enrichCatalog(report, root);
+    expect(component.metadata_error).toBeUndefined();
+    const props = component.preview.sample_props;
+    expect(component.preview.sample_min_rows).toEqual({ labels: 5, values: 100 });
+    expect(props.labels).toHaveLength(12);
+    expect(props.values).toHaveLength(12);
+    expect(props.mode).toBe("summary");
+    expect(props.compact).toBeUndefined();
+  });
+});
+
+it("keeps nullable tree roots acyclic and honors exact collection sizes", () => {
+  const { root, report, component } = project(`
+    export default function Example(props: { nodes: { id: number; parentId: number | null }[] }) {
+      return props.nodes.length === 2 && <span>Pair</span>
+    }
+  `);
+  enrichCatalog(report, root);
+  expect(component.preview.sample_props.nodes).toEqual([
+    { id: 1, parentId: null },
+    { id: 2, parentId: 1 },
+  ]);
 });

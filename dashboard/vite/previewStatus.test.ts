@@ -42,8 +42,14 @@ describe("preview status store", () => {
     expect(readPreviewStatus(path).apps.web).toEqual({
       "src/Card.tsx#Card": { status: "rendered", recordedAt: "2026-12-13T00:00:00.000Z" },
     });
-    clearPreviewStatus(path, "src/Card.tsx#Card");
+    clearPreviewStatus(path, "web", "src/Card.tsx#Card");
     expect(readPreviewStatus(path).apps.web).toEqual({});
+  });
+
+  it("keeps results for apps named like inherited object properties", () => {
+    const path = statusFile();
+    recordPreviewStatus(path, "__proto__", "Card", { status: "rendered" });
+    expect(readPreviewStatus(path).apps["__proto__"].Card.status).toBe("rendered");
   });
 
   it("accepts only known apps and scanned components", () => {

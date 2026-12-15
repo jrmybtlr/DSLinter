@@ -28,6 +28,7 @@ import {
 import type { ContextDiagnostic } from "./providerRecovery";
 import { includesTarget } from "./familyRecipes";
 import { hasVisiblePreview, openClosedDialogs, settleAnimations } from "./previewVisibility";
+import { previewQuality } from "./previewQuality";
 import { applyPreviewInset } from "./previewInset";
 import { observePreviewSize } from "./previewSizing";
 import { EMPTY_PREVIEW_MESSAGE, OPENED_DIALOG, summarizeProps } from "./previewMessages";
@@ -53,7 +54,6 @@ export function boot(context: Context): void {
   if (!parentOrigin) return;
   const root = document.getElementById("dslinter-preview")!;
   document.body.style.margin = "0";
-  root.style.cssText = "padding:64px;box-sizing:border-box";
   let active: FrameworkMount | undefined;
   let activeProviders: ProviderCandidate[] = [];
   let generation = 0;
@@ -93,9 +93,33 @@ export function boot(context: Context): void {
     }
     parent.postMessage({ protocol: PREVIEW_PROTOCOL, ...message }, parentOrigin!);
   }
-  const sizing = observePreviewSize(root, (height) => send({ type: "resize", height }));
+  let qualityTimer: number | undefined;
+  let previewValues: Record<string, unknown> = {};
+  let previousWarnings = "";
+  const sizing = observePreviewSize(
+    root,
+    (height) => send({ type: "resize", height }),
+    () => {
+      if (!active || command?.compact || qualityTimer !== undefined) return;
+      qualityTimer = window.setTimeout(() => {
+        qualityTimer = undefined;
+        if (!active || command?.compact) return;
+        const warnings = previewQuality(
+          root,
+          previewValues,
+          command?.component?.preview.sample_min_rows,
+        );
+        const key = JSON.stringify(warnings);
+        if (previousWarnings !== key) send({ type: "quality", warnings });
+        previousWarnings = key;
+      }, 250);
+    },
+  );
   window.addEventListener("pagehide", (event) => {
-    if (!event.persisted) sizing.disconnect();
+    if (!event.persisted) {
+      window.clearTimeout(qualityTimer);
+      sizing.disconnect();
+    }
   });
   function reportActiveFailure(error: unknown): void {
     const component = command?.component;
@@ -200,7 +224,7 @@ export function boot(context: Context): void {
     publishSnippet = undefined;
     if (next.type === "unmount" || !next.component) return;
     // Stage padding until mount; chrome surfaces replace it after render.
-    root.style.padding = next.compact ? "32px" : "64px";
+    applyPreviewInset(root, Boolean(next.compact));
     sizing.reset(Boolean(next.compact));
     applyTheme(next.theme);
     const component = next.component;
@@ -520,6 +544,8 @@ export function boot(context: Context): void {
                 }
               )?.playgroundControls,
             });
+          previewValues = values;
+          previousWarnings = "";
           publishSnippet(values);
           requestAnimationFrame(() => {
             if (generation === token) sizing.schedule();
@@ -650,7 +676,9 @@ export function boot(context: Context): void {
           await session.update(reviveSamples(next.values || {}));
           if (generation !== token || active !== session) return;
           applyPreviewInset(root, Boolean(command?.compact));
+          previewValues = { ...previewValues, ...values };
           publishSnippet?.(values);
+          sizing.schedule();
         } catch (error) {
           if (generation !== token || active !== session) return;
           reportActiveFailure(error);

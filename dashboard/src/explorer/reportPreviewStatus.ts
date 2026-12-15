@@ -1,4 +1,4 @@
-import type { PreviewResponse } from "./protocol";
+import { MAX_PREVIEW_MESSAGE, type PreviewResponse } from "./protocol";
 
 /**
  * Tell the explorer server how a default preview ended, so the MCP server can list failing
@@ -18,7 +18,7 @@ export function reportPreviewStatus(
           app,
           componentId,
           status: "error",
-          message: message.message,
+          message: message.message?.slice(0, MAX_PREVIEW_MESSAGE),
           failurePhase: message.failurePhase,
           setupAction: message.setupAction,
         };

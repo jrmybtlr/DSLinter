@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { workspaceCacheDir } from "../bin/lib/cache.mjs";
+import { MAX_PREVIEW_MESSAGE } from "../src/explorer/protocol";
 
 /**
  * Preview results the explorer saw for each component, so agents (the MCP server) can
@@ -23,7 +24,6 @@ export type PreviewStatusFile = {
   apps: Record<string, Record<string, PreviewStatusEntry>>;
 };
 
-const MAX_MESSAGE = 2000;
 const FAILURE_PHASES = new Set(["connect", "render", "update"]);
 const SETUP_ACTIONS = new Set(["notification", "fixture"]);
 
@@ -57,20 +57,19 @@ export function recordPreviewStatus(
   now = new Date(),
 ) {
   const file = readPreviewStatus(path);
-  (file.apps[app] ||= {})[componentId] = { ...entry, recordedAt: now.toISOString() };
+  if (!Object.hasOwn(file.apps, app)) file.apps = { ...file.apps, [app]: {} };
+  file.apps[app][componentId] = { ...entry, recordedAt: now.toISOString() };
   writePreviewStatus(path, file);
 }
 
 /** Forget a result once its setup changed, so it is not reported until the explorer checks again. */
-export function clearPreviewStatus(path: string, componentId: string) {
+export function clearPreviewStatus(path: string, app: string, componentId: string) {
   const file = readPreviewStatus(path);
-  let changed = false;
-  for (const entries of Object.values(file.apps))
-    if (componentId in entries) {
-      delete entries[componentId];
-      changed = true;
-    }
-  if (changed) writePreviewStatus(path, file);
+  if (!Object.hasOwn(file.apps, app)) return;
+  const entries = file.apps[app];
+  if (!Object.hasOwn(entries, componentId)) return;
+  delete entries[componentId];
+  writePreviewStatus(path, file);
 }
 
 export class PreviewStatusRejected extends Error {}
@@ -91,7 +90,8 @@ export function parsePreviewStatusInput(
     throw new PreviewStatusRejected("Invalid status");
   const entry: Omit<PreviewStatusEntry, "recordedAt"> = { status: value.status };
   if (value.status === "error") {
-    if (typeof value.message === "string") entry.message = value.message.slice(0, MAX_MESSAGE);
+    if (typeof value.message === "string")
+      entry.message = value.message.slice(0, MAX_PREVIEW_MESSAGE);
     if (typeof value.failurePhase === "string" && FAILURE_PHASES.has(value.failurePhase))
       entry.failurePhase = value.failurePhase as PreviewStatusEntry["failurePhase"];
     if (typeof value.setupAction === "string" && SETUP_ACTIONS.has(value.setupAction))

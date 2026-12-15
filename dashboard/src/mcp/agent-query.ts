@@ -11,11 +11,9 @@ import { findingsForComponent } from "../report/findingsForComponent";
 import { controlsForSpec } from "../playground/controls";
 import { genericUsageSnippet } from "../playground/snippet";
 import { pillarForRule, ruleCatalog } from "./rule-catalog";
-import { findingMatchesPath } from "./normalize-paths";
+import { matchingPaths } from "./normalize-paths";
 import type {
   ConfigSnapshot,
-  CssTokenCategory,
-  CssTokenSummary,
   LintFinding,
   PlaygroundSpec,
   Severity,
@@ -267,7 +265,7 @@ export function findingsQuery(report: WorkspaceReport, filters: FindingsQuery): 
   }
 
   if (filters.path) {
-    rows = rows.filter((f) => findingMatchesPath(f, filters.path!));
+    rows = rows.filter(matchingPaths([filters.path], report.root));
   }
 
   const severityOrder: Record<Severity, number> = {
@@ -287,9 +285,8 @@ export function findingsQuery(report: WorkspaceReport, filters: FindingsQuery): 
 }
 
 export function findingsForPaths(report: WorkspaceReport, paths: string[]): LintFinding[] {
-  const normalized = paths.map((p) => p.replace(/\\/g, "/"));
   return (report.findings ?? [])
-    .filter((f) => normalized.some((p) => findingMatchesPath(f, p)))
+    .filter(matchingPaths(paths, report.root))
     .sort(
       (a, b) =>
         a.path.localeCompare(b.path) ||
@@ -298,43 +295,7 @@ export function findingsForPaths(report: WorkspaceReport, paths: string[]): Lint
     );
 }
 
-export type TokenSummaryEntry = {
-  name: string;
-  category: CssTokenCategory;
-  value: string;
-  reference_count: number;
-  unused: boolean;
-};
-
-export function tokenSummary(
-  report: WorkspaceReport,
-  category?: CssTokenCategory,
-): { tokens: TokenSummaryEntry[]; unused_count: number } {
-  const css: CssTokenSummary | undefined = report.css_tokens;
-  if (!css) return { tokens: [], unused_count: 0 };
-
-  const unusedSet = new Set(css.unused_tokens ?? []);
-  const usageByName = new Map((css.usage_by_token ?? []).map((u) => [u.name, u.reference_count]));
-
-  let tokens: TokenSummaryEntry[] = css.definitions.map((d) => ({
-    name: d.name,
-    category: d.category,
-    value: d.value,
-    reference_count: usageByName.get(d.name) ?? 0,
-    unused: unusedSet.has(d.name),
-  }));
-
-  if (category) {
-    tokens = tokens.filter((t) => t.category === category);
-  }
-
-  tokens.sort((a, b) => a.name.localeCompare(b.name));
-
-  return {
-    tokens,
-    unused_count: (css.unused_tokens ?? []).length,
-  };
-}
+export { tokenSummary, type TokenSummaryEntry } from "./tokenSummary";
 
 export function governanceSummary(report: WorkspaceReport): GovernanceSummary {
   const finding_counts: Record<string, number> = {

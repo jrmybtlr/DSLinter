@@ -130,6 +130,30 @@ async function run(): Promise<void> {
     results.push(`${framework}: configured wrapper precedence`);
 
     reset();
+    show(target, { label: "Invalid Date" });
+    await until(() => host.textContent!.includes("invalid value"), `${framework} quality warning`);
+    assert(!host.querySelector('[role="alert"]'), "quality checks keep the preview usable");
+    show(target, { label: "June 2" });
+    await until(
+      () => frameText().includes("June 2") && !host.textContent!.includes("Preview checks"),
+      `${framework} clears resolved warnings`,
+    );
+    const doc = host.querySelector("iframe")!.contentDocument!;
+    const image = doc.createElement("img");
+    image.src = "data:image/png,invalid";
+    image.style.width = "200vw";
+    doc.getElementById("dslinter-preview")!.append(image);
+    await until(
+      () =>
+        host.textContent!.includes("image failed") &&
+        host.textContent!.includes("beyond the frame"),
+      `${framework} detects broken and overflowing images`,
+    );
+    image.remove();
+    await until(() => !host.textContent!.includes("Preview checks"), `${framework} image removed`);
+    results.push(`${framework}: advisory checks clear after a valid update`);
+
+    reset();
     const absent = { ...target, preview: { ...target.preview, provider_candidates: [] } };
     show(absent);
     await until(
@@ -325,6 +349,15 @@ async function run(): Promise<void> {
         iframe.getBoundingClientRect().height < limit,
         `${framework} small previews shrink again`,
       );
+      await until(() => {
+        const doc = iframe.contentDocument!;
+        const box = doc.querySelector("button")?.getBoundingClientRect();
+        if (!box) return false;
+        return (
+          Math.abs(box.left + box.right - doc.documentElement.clientWidth) < 2 &&
+          Math.abs(box.top + box.bottom - doc.documentElement.clientHeight) < 2
+        );
+      }, `${framework} centers the recovered button (compact=${compact})`);
     }
     results.push(
       `${framework}: viewport height loops are bounded; tall content scrolls and normal previews shrink`,
@@ -375,7 +408,8 @@ async function run(): Promise<void> {
     "notification setup contains a working local trigger",
   );
   assert(
-    notificationAlert.innerText.includes(notification.id),
+    notificationAlert.innerText.includes(`${notification.name} as PreviewTarget`) &&
+      notificationAlert.innerText.includes(`${notification.name}: preview(PreviewTarget`),
     "notification setup targets this component",
   );
   results.push("notifications: clear empty state and component-specific setup example");
