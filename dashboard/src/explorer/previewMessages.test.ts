@@ -67,8 +67,9 @@ describe("preview explanations", () => {
       ).title,
     ).toBe("Example needs <Suspense>");
     const gated = previewFailureExplanation(vue({ render_gates: ["swarm"] }), empty());
-    expect(gated.title).toBe("Example is switched off by its own state");
-    expect(gated.description).toContain('v-if="swarm"');
+    expect(gated.title).toBe("Example is hidden");
+    expect(gated.description).toContain("swarm");
+    expect(gated.nextStep).toContain('v-if="swarm"');
     expect(previewFailureExplanation(vue(), empty({ emptyReason: "hidden" })).title).toBe(
       "Example renders, but nothing is visible",
     );

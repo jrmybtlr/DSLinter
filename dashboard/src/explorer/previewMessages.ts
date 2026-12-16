@@ -5,6 +5,7 @@ export type PreviewExplanation = {
   title: string;
   description: string;
   nextStep: string;
+  internalState?: boolean;
 };
 
 export const EMPTY_PREVIEW_MESSAGE =
@@ -55,8 +56,8 @@ export function renderErrorExplanation(
   return {
     title,
     description: updating
-      ? "The component reported an error after the preview opened."
-      : "The component reported an error while DSLinter was preparing its preview.",
+      ? "Undo your last change or retry the preview."
+      : "Check the original error in Technical details.",
     nextStep:
       "Check the original error in Technical details, update the component or its preview setup, then retry.",
   };
@@ -118,9 +119,9 @@ export function previewFailureExplanation(
     if (isNotificationHost(component))
       return {
         title: "No notification to show",
-        description: `${name} displays notifications after one is triggered. No notification appeared in this preview.`,
+        description: `${name} displays notifications after one is triggered. Use a button that shows a sample notification.`,
         nextStep: status.adapterExample
-          ? "Use a custom preview with a button that shows a sample notification. Open Preview setup below for a copyable example."
+          ? "Use a custom preview with a button that shows a sample notification. See Preview setup below."
           : "Add a custom preview in dslinter.preview.tsx with a button that shows a sample notification.",
       };
     const iconProps = Object.entries(component.preview.declared_prop_kinds || {})
@@ -208,25 +209,27 @@ function emptyPreviewExplanation(
       description: "Its setup is async, and Vue only renders an async component inside <Suspense>.",
       nextStep: "Wrap it in <Suspense> in a custom preview in dslinter.preview.tsx.",
     };
-  if (gates.length)
+  if (gates.length) {
+    const simple = gates.length === 1 && /^[a-z_$][\w$.]{0,40}$/i.test(gates[0]);
     return {
-      title: `${name} is switched off by its own state`,
-      description: `It only shows content when ${list(gates.map((gate) => `v-if="${gate}"`))} is true. That value comes from the component's own state or a composable, not from a prop, so the preview cannot turn it on.`,
-      nextStep:
-        "Supply that state in dslinter.preview.tsx (a store or composable value through vue.setup), or make it a prop so the controls can switch it on.",
+      internalState: true,
+      title: `${name} is hidden`,
+      description: simple
+        ? `Set “${gates[0]}” in the component’s own state to show it.`
+        : "Set the component’s visibility conditions in its own state to show it.",
+      nextStep: `Vue checks ${list(gates.map((gate) => `v-if="${gate}"`))}. Sample props cannot change this internal state. Configure the store or composable in vue.setup, or expose the state as a prop.`,
     };
+  }
   if (status.emptyReason === "hidden")
     return {
       title: `${name} renders, but nothing is visible`,
-      description:
-        "Its elements are on the page but transparent, hidden by CSS, or zero size. It may be decorative, shown only on some devices or pointer types, or waiting for an interaction.",
+      description: "Check the component’s size and visibility styles.",
       nextStep:
         "If that is intended, hide it from the explorer. Otherwise set the props that show it in the controls, or check the CSS that hides it.",
     };
   return {
     title: `${name} has no visible content`,
-    description:
-      "The available examples did not show any visible content. The component may be hidden, empty, or waiting for data or an interaction.",
+    description: "Check the visibility controls or supply sample data.",
     nextStep:
       "Check its content and visibility controls. If it needs data or a parent component, supply a custom example in dslinter.preview.tsx.",
   };

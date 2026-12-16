@@ -312,6 +312,24 @@ async function run(): Promise<void> {
     );
     results.push(`${framework}: empty output receives separate guidance`);
 
+    if (framework === "vue") {
+      reset();
+      const gated = component(framework, "EmptyComponent");
+      gated.preview.render_gates = ["flight"];
+      gated.preview.declared_props = ["box", "active"];
+      gated.preview.sample_props = { box: { width: 1 }, active: true };
+      show(gated);
+      await until(() => host.innerText.includes("flight"), "internal state summary");
+      const notice = host.querySelector<HTMLElement>('[role="alert"]')!;
+      assert(notice.querySelectorAll("details").length === 1, "one disclosure for diagnostics");
+      assert(!notice.innerText.includes("Props passed"), "prop values start collapsed");
+      assert(!notice.textContent!.includes("Save sample props"), "props cannot set internal state");
+      notice.querySelector("summary")!.click();
+      assert(notice.innerText.includes("Props passed"), "details retain props");
+      assert(notice.innerText.includes('v-if="flight"'), "details explain the condition");
+      results.push("vue: internal state failures show a short explanation before diagnostics");
+    }
+
     for (const compact of [false, true]) {
       reset();
       show(component(framework, "ViewportFill"), {}, framework, [], compact);
@@ -400,7 +418,7 @@ async function run(): Promise<void> {
     "notification guidance describes a concrete action",
   );
   const setup = [...notificationAlert.querySelectorAll("details")].find(
-    (details) => details.querySelector("summary")?.textContent === "Preview setup",
+    (details) => details.querySelector("summary")?.textContent === "Technical details",
   )!;
   setup.querySelector("summary")!.click();
   assert(
