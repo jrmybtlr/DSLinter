@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.11.0
+
+[compare changes](https://github.com/jrmybtlr/DSLinter/compare/v0.10.0...v0.11.0)
+
+### Enhancements
+
+- Generate related sample data from prop types and common React and Vue rendering conditions.
+- Center standalone previews, adapt spacing to the viewer width and flag potential rendering problems.
+- Request ranked token recommendations with the MCP `dslinter_get_tokens` tool.
+
+### Fixes
+
+- Keep preview results separate across apps and count shared components once.
+- Match complete file names in MCP verification and respect category filters when counting unused tokens.
+
+[Implementation and tests](https://github.com/jrmybtlr/DSLinter/pull/139)
+
 ## v0.10.0
 
 [compare changes](https://github.com/jrmybtlr/DSLinter/compare/v0.9.3...v0.10.0)
