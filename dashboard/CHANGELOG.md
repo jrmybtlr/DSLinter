@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.11.1
+
+[compare changes](https://github.com/jrmybtlr/DSLinter/compare/v0.11.0...v0.11.1)
+
+### Fixes
+
+- Simplify preview errors and group props, setup examples and diagnostics under Technical details.
+- Explain when Vue components are hidden by internal state and avoid suggesting sample props that cannot change it.
+
 ## v0.11.0
 
 [compare changes](https://github.com/jrmybtlr/DSLinter/compare/v0.10.0...v0.11.0)
